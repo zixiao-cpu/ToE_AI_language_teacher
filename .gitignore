@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+dist/
+build/
+.build/
+.swiftpm/
+.vite/
+*.xcuserstate
+xcuserdata/
+.env
+.env.*
+*.log
+*.p12
+*.pem
