@@ -1,5 +1,29 @@
 import Foundation
 
+/// LM Studio can return HTTP 200 followed by an SSE error instead of a choice.
+/// Never relay a server message verbatim. It can include the input or credentials.
+enum ModelFailure: LocalizedError {
+    case template, context, generation
+
+    static func parse(_ data: Data) -> ModelFailure? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let error = object["error"], !(error is NSNull) else { return nil }
+        let detail = (error as? [String: Any])?["message"] as? String ?? error as? String ?? ""
+        let message = detail.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if message.hasPrefix("error rendering prompt with jinja template") { return .template }
+        if message.contains("context length") || message.contains("context window") { return .context }
+        return .generation
+    }
+
+    var errorDescription: String? {
+        switch self {
+        case .template: return "模型的对话模板解析失败。请在设置中换一个模型，或在模型服务中修复提示模板。"
+        case .context: return "模型的上下文长度不足。请缩短原文或调大模型的上下文长度。"
+        case .generation: return "模型生成译文失败。请检查模型服务的运行状态，或在设置中换一个模型。"
+        }
+    }
+}
+
 /// Feed bytes, not AsyncBytes.lines, which omits empty SSE delimiters.
 struct TranslationStream {
     let streaming: Bool
@@ -27,7 +51,15 @@ struct TranslationStream {
             done = true
             return false
         }
-        let response = try JSONDecoder().decode(ChatResponse.self, from: data)
+        let response: ChatResponse
+        do {
+            response = try JSONDecoder().decode(ChatResponse.self, from: data)
+        } catch {
+            guard let failure = ModelFailure.parse(data) else { throw error }
+            // A retry must never append to a translation that has already started.
+            guard text.isEmpty else { throw ToEError(failure.localizedDescription) }
+            throw failure
+        }
         if let reason = response.finishReason, !reason.isEmpty {
             guard reason == "stop" else { throw ToEError("模型提前停止，请缩短原文或检查模型设置。") }
             done = true

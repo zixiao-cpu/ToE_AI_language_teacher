@@ -13,6 +13,7 @@ final class Overlay: ObservableObject {
     var onOpen: () -> Void = {}
     var onCancel: () -> Void = {}
     var onTranslate: () -> Void = {}
+    var onSwitchTarget: () -> Void = {}
 
     private var outside: Any?
     private var inside: Any?
@@ -41,6 +42,7 @@ final class Overlay: ObservableObject {
         panel.contentView = nil
         onCancel()
         onTranslate = {}
+        onSwitchTarget = {}
         source = ""
         result = ""
         copied = false
@@ -126,6 +128,9 @@ private struct Card: View {
                     }.disabled(overlay.busy)
                     Spacer()
                     if !overlay.result.isEmpty && !overlay.busy {
+                        Button(action: overlay.onSwitchTarget) {
+                            Label(overlay.target == .zh ? "译成英文" : "译成中文", systemImage: "arrow.left.arrow.right")
+                        }
                         Button(action: overlay.copy) {
                             Label(overlay.copied ? "已复制" : "复制译文", systemImage: overlay.copied ? "checkmark" : "doc.on.doc")
                         }.foregroundStyle(accent)

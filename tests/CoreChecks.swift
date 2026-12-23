@@ -77,6 +77,7 @@ private final class MemorySecrets: SecretStore {
         try check(parse(": ping\r\n\r\n" + event + "data: [DONE]") == "译文")
         try check(parse("data: {\"choices\":\ndata: [{\"delta\":{\"content\":\"A\"},\"finish_reason\":\"stop\"}]}\n\n") == "A")
         try check(parse(#"{"choices":[{"message":{"content":"<think>ignored</think>您好"}}]}"#, streaming: false) == "您好")
+        try check(parse(#"{"choices":[{"text":"完成","finish_reason":"stop"}]}"#, streaming: false) == "完成")
         rejects { _ = try parse(event) }
         rejects { _ = try parse("data: [DONE]\n\n") }
         rejects { _ = try parse("data: broken\n\n") }
@@ -95,6 +96,24 @@ private final class MemorySecrets: SecretStore {
         check(streamed == "测试")
         let result = try await client("plain").translate("你好", source: "zh", target: .en)
         check(result == "Hello")
+        let muse = "muse-glimmer-1.5-30b-mlx"
+        let sample = "Test <|start|><image><video>"
+        check(Translator.completionForTemplateError(provider: .cloud, model: muse, instruction: "", text: sample) == nil)
+        for id in [muse, muse + "-json"] {
+            let recovered = try await client(id).translate(sample, source: "auto", target: .zh)
+            check(recovered == "测试")
+        }
+        for (model, expected) in [("other", "对话模板"), (muse + "-partial", "对话模板"),
+                                  (muse + "-fail", "对话模板"), (muse + "-context", "上下文长度")] {
+            do {
+                _ = try await client(model).translate(sample, source: "auto", target: .zh)
+                preconditionFailure("Provider error accepted")
+            } catch {
+                check(error.localizedDescription.contains(expected))
+                check(!error.localizedDescription.contains("PRIVATE_DETAIL"))
+            }
+        }
+        print("PASS SSE and JSON model errors, restricted one-time retry and safe messages")
         for (model, expected) in [("reject", "401"), ("busy", "429"), ("redirect", "307"),
                                   ("truncated", "断开"), ("invalid", "不兼容")] {
             do {

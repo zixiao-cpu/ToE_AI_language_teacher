@@ -85,6 +85,61 @@ struct Translator {
         return available
     }
 
+    private func generate(_ resource: String, body: [String: Any], update: Update) async throws -> String {
+        try Task.checkCancellation()
+        var request = try request(for: resource)
+        request.httpMethod = "POST"
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("text/event-stream, application/json", forHTTPHeaderField: "Accept")
+        let (bytes, response) = try await session.bytes(for: request)
+        defer { bytes.task.cancel() }
+        // Some servers reject the prompt before opening a stream.
+        if let status = (response as? HTTPURLResponse)?.statusCode, [400, 422, 500].contains(status),
+           response.mimeType == "application/json" {
+            var data = Data()
+            for try await byte in bytes {
+                try Task.checkCancellation()
+                if data.count >= 32_768 { break }
+                data.append(byte)
+            }
+            if let failure = ModelFailure.parse(data), failure != .generation { throw failure }
+        }
+        try check(response)
+        var decoder = TranslationStream(streaming: response.mimeType == "text/event-stream")
+        var last = ContinuousClock.now - .seconds(1)
+        for try await byte in bytes {
+            try Task.checkCancellation()
+            if try decoder.push(byte), ContinuousClock.now - last >= .milliseconds(35) {
+                let output = decoder.visible
+                if !output.isEmpty { await update(output) }
+                last = .now
+            }
+            if decoder.done { break }
+        }
+        try Task.checkCancellation()
+        return try decoder.finish()
+    }
+
+    // The raw endpoint skips LM Studio's Jinja renderer. Use this framing only
+    // for a known local model and only after an explicit template failure.
+    static func completionForTemplateError(provider: Provider, model: String,
+                                           instruction: String, text: String) -> [String: Any]? {
+        guard provider == .local,
+              let name = model.lowercased().split(separator: "/").last,
+              name.hasPrefix("muse-glimmer-1.5-") else { return nil }
+        let input = text.replacingOccurrences(of: "<|", with: "< |")
+            .replacingOccurrences(of: "<image>", with: "< image>")
+            .replacingOccurrences(of: "<video>", with: "< video>")
+        let prompt = "<|start|>system<|message|>\(instruction)<|eot|>"
+            + "<|start|>user<|message|>\(input)<|eot|>"
+            + "<|start|>assistant to=user<|message|>"
+        return [
+            "model": model, "stream": true, "prompt": prompt, "temperature": 0.1,
+            "stop": ["<|eot|>", "<|eom|>", "<|start|>", "<|end_of_text|>"]
+        ]
+    }
+
     // Each instance is scoped to one translation, so cancellation also stops discovery.
     func translate(_ input: String, source: String, target: Target, update: @escaping Update = { _ in }) async throws -> String {
         defer { session.finishTasksAndInvalidate() }
@@ -109,27 +164,15 @@ struct Translator {
                 "model": model, "stream": true,
                 "messages": [["role": "system", "content": instruction], ["role": "user", "content": text]]
             ]
-            var request = try request(for: "chat/completions")
-            request.httpMethod = "POST"
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.setValue("text/event-stream, application/json", forHTTPHeaderField: "Accept")
-            let (bytes, response) = try await session.bytes(for: request)
-            defer { bytes.task.cancel() }
-            try check(response)
-            var decoder = TranslationStream(streaming: response.mimeType == "text/event-stream")
-            var last = ContinuousClock.now - .seconds(1)
-            for try await byte in bytes {
-                try Task.checkCancellation()
-                if try decoder.push(byte), ContinuousClock.now - last >= .milliseconds(35) {
-                    let output = decoder.visible
-                    if !output.isEmpty { await update(output) }
-                    last = .now
+            do {
+                return try await generate("chat/completions", body: body, update: update)
+            } catch ModelFailure.template {
+                guard let fallback = Self.completionForTemplateError(provider: settings.provider, model: model,
+                                                                     instruction: instruction, text: text) else {
+                    throw ModelFailure.template
                 }
-                if decoder.done { break }
+                return try await generate("completions", body: fallback, update: update)
             }
-            try Task.checkCancellation()
-            return try decoder.finish()
         } catch is DecodingError {
             throw ToEError("服务回复格式不兼容，请使用支持 OpenAI Chat Completions 的模型。")
         } catch let error as URLError {

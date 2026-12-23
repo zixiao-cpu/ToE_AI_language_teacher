@@ -31,10 +31,11 @@ public struct ChatResponse: Decodable {
         public struct Content: Decodable { public let content: String? }
         public let delta: Content?
         public let message: Content?
+        public let text: String? // Plain completions, added for local template compatibility.
         public let finish_reason: String?
     }
     public let choices: [Choice]
-    public var text: String { choices.first?.delta?.content ?? choices.first?.message?.content ?? "" }
+    public var text: String { choices.first?.delta?.content ?? choices.first?.message?.content ?? choices.first?.text ?? "" }
     public var finishReason: String? { choices.first?.finish_reason }
 }
 

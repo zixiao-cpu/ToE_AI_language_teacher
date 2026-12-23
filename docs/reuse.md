@@ -8,7 +8,7 @@
 
 | 候选 | 适用范围 | 接入和测试要点 |
 | --- | --- | --- |
-| Flow Translate [`SSEParser`、`ChatResponse`](https://github.com/xyizhan/flow-translate/blob/6644b924cd1af9c19f2562512ce25993fd825705/Sources/FlowCore/Core.swift#L26-L58) | OpenAI 兼容的流式和完整回复 | 只取译文 `content`。逐行传入时保留空行，处理 CRLF、多行 `data:` 和文件末尾。调用方另行检查 HTTP 状态、结束原因、响应大小和取消。 |
+| Flow Translate [`SSEParser`、`ChatResponse`](https://github.com/xyizhan/flow-translate/blob/6644b924cd1af9c19f2562512ce25993fd825705/Sources/FlowCore/Core.swift#L26-L58) | OpenAI 兼容的流式和完整回复 | 读取译文 `content`，并为本机文本补全增加 `text` 支持。逐行传入时保留空行，处理 CRLF、多行 `data:` 和文件末尾。调用方另行检查 HTTP 状态、结束原因、响应大小和取消。 |
 | Flow Translate [`ScreenGeometry.popupOrigin`](https://github.com/xyizhan/flow-translate/blob/6644b924cd1af9c19f2562512ce25993fd825705/Sources/FlowCore/Core.swift#L103-L110) | 鼠标附近显示翻译卡片 | 输入同一 AppKit 坐标系的锚点、窗口大小与当前屏幕可见区。右侧空间不足时向左放置。窗口比可见区大时，需要调用方先限宽、限高。 |
 | 句译 [`NativeTranslationOverlayAnchorPolicy.place`](https://github.com/Eim-aa/juyi/blob/2efe2acc8aa55cc0e41285f8fb58f3e2adf3b6f5/macos/NativeTranslationOverlayAnchorPolicy.swift#L67-L145) | 后续若要避开整段选文、动态展开卡片或锁定屏幕 | 纯 Swift，可单文件引入。内置宽度限制偏向译文卡片，窄小的划词按钮不适合直接套用。与上一行的定位实现二选一即可。 |
 

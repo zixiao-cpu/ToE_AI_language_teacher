@@ -48,7 +48,9 @@ private final class Controller: NSObject, NSApplicationDelegate {
         updateSelection()
         main.show()
         #if TOE_SMOKE
-        SmokeCheck.run(main, hotkeysOK: shortcuts?.conflicts.isEmpty == true, overlay: overlay)
+        SmokeCheck.run(main, hotkeysOK: shortcuts?.conflicts.isEmpty == true, overlay: overlay) { text, point in
+            self.translateSelection(text, at: point)
+        }
         #endif
     }
 
@@ -117,21 +119,24 @@ private final class Controller: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func translateSelection(_ text: String, at point: NSPoint) {
+    private func translateSelection(_ text: String, at point: NSPoint, target: Target? = nil) {
         overlay.dismiss()
-        popupTask = Task { await render(text, at: point) }
+        popupTask = Task { await render(text, at: point, target: target) }
     }
 
-    private func render(_ text: String, at point: NSPoint) async {
+    private func render(_ text: String, at point: NSPoint, target: Target? = nil) async {
         guard !Task.isCancelled else { return }
-        let settings = preferences.get()
-        overlay.title = settings.target == .zh ? "ToE  ·  中文" : "ToE  ·  English"
-        overlay.target = settings.target
+        let target = target ?? preferences.get().target
+        overlay.title = target == .zh ? "ToE  ·  中文" : "ToE  ·  English"
+        overlay.target = target
+        overlay.onSwitchTarget = { [weak self] in
+            self?.translateSelection(text, at: point, target: target == .zh ? .en : .zh)
+        }
         overlay.busy = true
         overlay.source = text
         overlay.display(at: point)
         do {
-            let result = try await Translator(preferences.service()).translate(text, source: "auto", target: settings.target) { [weak self] value in
+            let result = try await Translator(preferences.service()).translate(text, source: "auto", target: target) { [weak self] value in
                 if !Task.isCancelled { self?.overlay.result = value }
             }
             try Task.checkCancellation()

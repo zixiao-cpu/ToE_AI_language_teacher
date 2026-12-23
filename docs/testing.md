@@ -4,8 +4,8 @@
 
 | 入口 | 覆盖内容 |
 | --- | --- |
-| `npm test` | TypeScript、地址和密钥隔离、流式分片、错误与取消、负坐标显示器定位、手势和敏感应用过滤、Vision 合成图识别。 |
-| `npm run test:desktop` | 启动独立测试包，用固定英文句子检查 WKWebView 读写设置、读取本地模型、请求翻译、关闭主窗口后保留进程、浮窗回填。仅保存测试应用自己的 Web 视图到 `.build/translation.png`。模型服务需已启动且支持列出模型。 |
+| `npm test` | TypeScript、地址和密钥隔离、流式分片、模板失败时的单次本机重试、错误与取消、负坐标显示器定位、手势和敏感应用过滤、Vision 合成图识别。 |
+| `npm run test:desktop` | 启动独立测试包，用固定中英文句子检查 WKWebView 读写设置、读取本地模型、请求翻译、关闭主窗口后保留进程、浮窗切换目标语言和回填。仅保存测试应用自己的视图到 `.build/translation.png` 和 `.build/popup.png`。模型服务需已启动且支持列出模型。 |
 | `npm run test:selection` | 开启一个单独进程的原生文本框，检查是否只读到预选子串，不访问其他应用的选区。没有权限时跳过。 |
 | `npm run test:model` | 向本地模型发送固定中英文样例，检查输出是否包含目标文字。需要人工判断译文语义。 |
 
@@ -19,6 +19,8 @@
 | --- | --- |
 | The release was delayed by two weeks. | 发布推迟了两周。 |
 | 我喜欢读书。 | I like reading books. |
+
+第 2 次构建还用本地 Muse Glimmer 1.5 复现了 HTTP 200 流中的 Jinja 模板错误。修复后，同一模型通过文本补全接口返回了「发布推迟了两周。」和「I like reading.」。浮窗测试直接传入固定文字，实际选区读取由独立的 `test:selection` 验证。
 
 ## 仍需在目标环境手动核对
 
