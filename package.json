@@ -13,9 +13,11 @@
     "build:web": "npm run check && vite build",
     "build": "npm run build:web && bash scripts/build-app.sh",
     "start": "npm run build && open build/ToE.app",
+    "signing:local": "bash scripts/setup-local-signing.sh",
     "test": "npm run check && bash scripts/test.sh",
     "test:desktop": "npm run build:web && bash scripts/build-app.sh --smoke && .build/ToE-Smoke.app/Contents/MacOS/ToE",
     "test:selection": "bash scripts/test.sh selection",
+    "test:signing": "bash scripts/test-signing.sh",
     "test:model": "bash scripts/test.sh model"
   },
   "dependencies": {

@@ -27,8 +27,7 @@ swiftc -swift-version 5 -target "$(uname -m)-apple-macos14.0" -module-cache-path
 swift -module-cache-path .build/modules scripts/icon.swift "$stage/ToE.iconset"
 iconutil --convert icns --output "$resources/ToE.icns" "$stage/ToE.iconset"
 plutil -lint "$contents/Info.plist"
-codesign --force --sign "${TOE_SIGN_IDENTITY:--}" --timestamp=none "$bundle"
-codesign --verify --strict "$bundle"
+bash scripts/sign-app.sh "$bundle" "$target"
 if [[ -e "$target" ]]; then
     # Only replace output built by this project.
     test -f "$target/Contents/Resources/licenses/FlowTranslate.LICENSE" || { echo "不能覆盖未知应用 $target" >&2; exit 1; }

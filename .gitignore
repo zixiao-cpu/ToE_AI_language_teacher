@@ -12,3 +12,4 @@ xcuserdata/
 *.log
 *.p12
 *.pem
+.toe-signing-identity
