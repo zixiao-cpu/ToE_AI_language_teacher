@@ -1,0 +1,36 @@
+{
+  "defaults": {
+    "run": "Meta+Enter",
+    "selection": "Alt+KeyD",
+    "capture": "Alt+KeyS",
+    "toggle": "Alt+Shift+KeyD"
+  },
+  "reserved": [
+    "Meta+KeyA", "Meta+KeyC", "Meta+KeyV", "Meta+KeyX", "Meta+KeyZ", "Shift+Meta+KeyZ",
+    "Meta+KeyH", "Meta+KeyM", "Meta+KeyW", "Meta+KeyQ", "Meta+Tab", "Meta+Space"
+  ],
+  "keyCodes": {
+    "KeyA": 0, "KeyB": 11, "KeyC": 8, "KeyD": 2, "KeyE": 14, "KeyF": 3, "KeyG": 5,
+    "KeyH": 4, "KeyI": 34, "KeyJ": 38, "KeyK": 40, "KeyL": 37, "KeyM": 46,
+    "KeyN": 45, "KeyO": 31, "KeyP": 35, "KeyQ": 12, "KeyR": 15, "KeyS": 1, "KeyT": 17,
+    "KeyU": 32, "KeyV": 9, "KeyW": 13, "KeyX": 7, "KeyY": 16, "KeyZ": 6,
+    "Digit0": 29, "Digit1": 18, "Digit2": 19, "Digit3": 20, "Digit4": 21,
+    "Digit5": 23, "Digit6": 22, "Digit7": 26, "Digit8": 28, "Digit9": 25,
+    "Minus": 27, "Equal": 24, "BracketLeft": 33, "BracketRight": 30, "Backslash": 42,
+    "Semicolon": 41, "Quote": 39, "Backquote": 50, "Comma": 43, "Period": 47, "Slash": 44,
+    "Enter": 36, "Space": 49, "Tab": 48, "Backspace": 51, "Delete": 117,
+    "ArrowLeft": 123, "ArrowRight": 124, "ArrowDown": 125, "ArrowUp": 126,
+    "Home": 115, "End": 119, "PageUp": 116, "PageDown": 121,
+    "F1": 122, "F2": 120, "F3": 99, "F4": 118, "F5": 96, "F6": 97, "F7": 98, "F8": 100,
+    "F9": 101, "F10": 109, "F11": 103, "F12": 111, "F13": 105, "F14": 107, "F15": 113,
+    "F16": 106, "F17": 64, "F18": 79, "F19": 80, "F20": 90
+  },
+  "labels": {
+    "Control": "⌃", "Alt": "⌥", "Shift": "⇧", "Meta": "⌘",
+    "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]", "Backslash": "\\",
+    "Semicolon": ";", "Quote": "'", "Backquote": "`", "Comma": ",", "Period": ".", "Slash": "/",
+    "Enter": "↵", "Space": "空格", "Tab": "⇥", "Backspace": "⌫", "Delete": "⌦",
+    "ArrowLeft": "←", "ArrowRight": "→", "ArrowDown": "↓", "ArrowUp": "↑",
+    "Home": "↖", "End": "↘", "PageUp": "⇞", "PageDown": "⇟"
+  }
+}

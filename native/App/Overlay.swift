@@ -1,145 +1,136 @@
 import AppKit
 import SwiftUI
 
-@MainActor
-final class Overlay: ObservableObject {
-    @Published var title = ""
-    @Published var source = ""
-    @Published var result = ""
-    @Published var error = ""
-    @Published var busy = false
-    @Published var target = Target.zh
-    @Published var copied = false
-    var onOpen: () -> Void = {}
-    var onCancel: () -> Void = {}
-    var onTranslate: () -> Void = {}
-    var onSwitchTarget: () -> Void = {}
+// Both panels follow the pointer across displays. Only a titled result panel
+// can take keyboard focus, so a transient chooser leaves the source app active.
+final class ToolPanel: NSPanel {
+    override var canBecomeKey: Bool { styleMask.contains(.titled) }
 
-    private var outside: Any?
-    private var inside: Any?
-    private var expire: Task<Void, Never>?
-    private lazy var panel: NSPanel = {
-        let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
-                            backing: .buffered, defer: false)
-        panel.isReleasedWhenClosed = false
-        panel.hidesOnDeactivate = false
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.level = .floating
-        panel.isMovableByWindowBackground = true
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        return panel
-    }()
-
-    func dismiss() {
-        if let outside { NSEvent.removeMonitor(outside) }
-        if let inside { NSEvent.removeMonitor(inside) }
-        outside = nil
-        inside = nil
-        expire?.cancel()
-        panel.orderOut(nil)
-        panel.contentView = nil
-        onCancel()
-        onTranslate = {}
-        onSwitchTarget = {}
-        source = ""
-        result = ""
-        copied = false
-        busy = false
-        error = ""
+    init(title: String? = nil) {
+        let style: StyleMask = title == nil ? .borderless : [.titled, .closable, .resizable]
+        let size = title == nil ? NSSize(width: 438, height: 116) : NSSize(width: 456, height: 460)
+        super.init(contentRect: NSRect(origin: .zero, size: size), styleMask: style.union(.nonactivatingPanel),
+                   backing: .buffered, defer: false)
+        isReleasedWhenClosed = false
+        hidesOnDeactivate = false
+        level = .floating
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
+        if let title {
+            self.title = "\(AppBrand.name) · \(title)"
+            contentMinSize = NSSize(width: 360, height: 360)
+            isFloatingPanel = true
+        } else {
+            isOpaque = false
+            backgroundColor = .clear
+            hasShadow = true
+            isMovableByWindowBackground = true
+        }
     }
 
-    func display(at point: NSPoint, button: Bool = false) {
+    func place(at point: NSPoint) {
         let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) ?? NSScreen.main
-        guard let frame = screen?.visibleFrame else { return }
-        let size = button ? NSSize(width: 38, height: 36) :
-            NSSize(width: min(frame.width - 24, 396), height: min(frame.height - 24, 262))
-        let position = ScreenGeometry.popupOrigin(anchor: NSRect(origin: point, size: .zero), size: size, visibleFrame: frame)
-        panel.setFrame(NSRect(origin: position, size: size), display: false)
-        panel.contentView = NSHostingView(rootView: Card(overlay: self, button: button).frame(width: size.width, height: size.height))
-        panel.orderFrontRegardless()
-        outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown, .scrollWheel]) { [weak self] event in
-            if event.type == .keyDown && event.keyCode != 53 { return }
+        guard let area = screen?.visibleFrame else { return }
+        let size = NSSize(width: min(frame.width, area.width - 24), height: min(frame.height, area.height - 24))
+        let origin = ScreenGeometry.popupOrigin(anchor: NSRect(origin: point, size: .zero), size: size, visibleFrame: area)
+        setFrame(NSRect(origin: origin, size: size), display: false)
+    }
+}
+
+// Only the chooser is transient. Opening a result transfers the source to an
+// independent panel so editing, model requests and confirmation share one UI.
+@MainActor final class Overlay {
+    var onCancel: () -> Void = {}
+    private(set) var actions: [MicroAction] = []
+    private(set) var choose: (MicroAction) -> Void = { _ in }
+    private var monitors: [Any] = []
+    private lazy var panel = ToolPanel()
+
+    func dismiss() {
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors.removeAll()
+        panel.orderOut(nil)
+        panel.contentView = nil
+        actions = []
+        choose = { _ in }
+        onCancel()
+    }
+
+    func display(at point: NSPoint, text: String, actions: [MicroAction], title: String,
+                 onChoose: @escaping (MicroAction) -> Void, manage: @escaping () -> Void) {
+        self.actions = actions
+        choose = onChoose
+        panel.place(at: point)
+        let size = panel.frame.size
+        let bar = Chooser(title: title, text: text, actions: actions, choose: onChoose, manage: { [weak self] in
             self?.dismiss()
+            manage()
+        }, close: { [weak self] in self?.dismiss() })
+        panel.contentView = CardHost(rootView: bar.frame(width: size.width, height: size.height))
+        panel.orderFrontRegardless()
+        #if TOE_SMOKE
+        // The fixture drives the chooser directly. Keep other apps' input out of the test.
+        panel.ignoresMouseEvents = true
+        #else
+        let outside = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown, .scrollWheel]) { [weak self] event in
+            if event.type != .keyDown || event.keyCode == 53 { self?.dismiss() }
         }
-        inside = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { [weak self] event in
+        let inside = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .keyDown]) { [weak self] event in
             if event.type == .keyDown {
                 if event.keyCode == 53 { self?.dismiss(); return nil }
-            } else if event.window !== self?.panel {
+            } else if event.window !== self?.panel, event.window?.level == .normal {
                 self?.dismiss()
             }
             return event
         }
-        if button {
-            expire = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(7))
-                if !Task.isCancelled { self?.dismiss() }
-            }
-        }
-    }
-
-    func copy() {
-        NSPasteboard.general.clearContents()
-        copied = NSPasteboard.general.setString(result, forType: .string)
+        monitors = [outside, inside].compactMap { $0 }
+        #endif
     }
 }
 
-private struct Card: View {
-    @ObservedObject var overlay: Overlay
-    let button: Bool
-    private let accent = Color(red: 0.31, green: 0.35, blue: 0.88)
+private final class CardHost<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
+private struct Chooser: View {
+    let title: String
+    let text: String
+    let actions: [MicroAction]
+    let choose: (MicroAction) -> Void
+    let manage: () -> Void
+    let close: () -> Void
 
     var body: some View {
-        if button {
-            Button(action: overlay.onTranslate) {
-                Image(systemName: "character.bubble.fill").font(.system(size: 19))
-                    .foregroundStyle(.white).frame(width: 36, height: 34)
-                    .background(accent.gradient, in: RoundedRectangle(cornerRadius: 10))
-            }.buttonStyle(.plain).help("翻译所选文字")
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Image(systemName: "character.bubble.fill").foregroundStyle(accent)
-                    Text(overlay.title).font(.headline)
-                    Spacer()
-                    if overlay.busy { ProgressView().controlSize(.small) }
-                    Button(action: overlay.dismiss) { Image(systemName: "xmark").frame(width: 22, height: 22) }
-                        .help("关闭")
-                }
-                if !overlay.source.isEmpty {
-                    Text(verbatim: overlay.source).font(.system(size: 13)).foregroundStyle(.secondary)
-                        .lineLimit(2).textSelection(.enabled)
-                }
-                Divider()
-                ScrollView {
-                    if !overlay.error.isEmpty {
-                        Text(verbatim: overlay.error).foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        Text(verbatim: overlay.busy && overlay.result.isEmpty ? "正在翻译…" : overlay.result)
-                            .font(.system(size: 16)).lineSpacing(4).textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-                HStack {
-                    Button(action: overlay.onOpen) {
-                        Label(overlay.error.isEmpty ? "在主窗口打开" : "打开设置", systemImage: "arrow.up.right.square")
-                    }.disabled(overlay.busy)
-                    Spacer()
-                    if !overlay.result.isEmpty && !overlay.busy {
-                        Button(action: overlay.onSwitchTarget) {
-                            Label(overlay.target == .zh ? "译成英文" : "译成中文", systemImage: "arrow.left.arrow.right")
-                        }
-                        Button(action: overlay.copy) {
-                            Label(overlay.copied ? "已复制" : "复制译文", systemImage: overlay.copied ? "checkmark" : "doc.on.doc")
-                        }.foregroundStyle(accent)
-                    }
-                }.font(.system(size: 13, weight: .medium))
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                Image(nsImage: AppBrand.menuIcon).renderingMode(.template).foregroundStyle(.indigo).accessibilityHidden(true)
+                Text(title).font(.headline)
+                Spacer()
+                Button(action: close) { Image(systemName: "xmark").frame(width: 22, height: 22) }.help("关闭")
             }
-            .buttonStyle(.plain).padding(16).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.primary.opacity(0.09)))
+            Text(verbatim: text).lineLimit(1).foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                ForEach(actions.prefix(4), id: \.id) { action in
+                    Button { choose(action) } label: {
+                        Text(verbatim: action.name).lineLimit(1).frame(maxWidth: .infinity, minHeight: 31)
+                            .foregroundStyle(action == actions.first ? Color.white : Color.primary)
+                            .background(action == actions.first ? Color.indigo : Color.primary.opacity(0.07),
+                                        in: RoundedRectangle(cornerRadius: 8))
+                    }.help(action.name)
+                }
+                if actions.isEmpty {
+                    Button(title == "取文失败" ? "打开设置" : "管理可用动作", action: manage)
+                } else {
+                    Menu {
+                        ForEach(actions.dropFirst(4), id: \.id) { action in Button(action.name) { choose(action) } }
+                        Divider()
+                        Button("管理动作…", action: manage)
+                    } label: { Image(systemName: "ellipsis.circle").frame(width: 30, height: 30) }
+                    .menuStyle(.borderlessButton).fixedSize().help("更多")
+                }
+            }
         }
+        .buttonStyle(.plain).padding(.horizontal, 14).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 15))
+        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(.primary.opacity(0.09)))
     }
 }

@@ -13,3 +13,4 @@ xcuserdata/
 *.p12
 *.pem
 .toe-signing-identity
+.snug-relay/

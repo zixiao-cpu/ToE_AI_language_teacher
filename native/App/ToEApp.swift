@@ -4,34 +4,54 @@ import AppKit
 enum ToEApp {
     @MainActor static func main() {
         let app = NSApplication.shared
+        #if TOE_SMOKE
+        if CommandLine.arguments.contains("--models-smoke") {
+            app.setActivationPolicy(.prohibited)
+            Task { await ModelSmoke.run() }
+            app.run()
+            return
+        }
+        if CommandLine.arguments.contains("--offline-smoke") {
+            app.setActivationPolicy(.prohibited)
+            Task { await OfflineChecks.run() }
+            app.run()
+            return
+        }
+        #endif
         let controller = Controller()
         app.delegate = controller
-        app.setActivationPolicy(.regular)
+        app.setActivationPolicy(controller.menuOnly ? .accessory : .regular)
         withExtendedLifetime(controller) { app.run() }
     }
 }
 
 @MainActor
 private final class Controller: NSObject, NSApplicationDelegate {
+    #if TOE_SMOKE
+    private let preferences = Preferences(defaults: UserDefaults(suiteName: "ToE-testid-" + UUID().uuidString)!, secrets: OfflineChecks.NoSecrets())
+    #else
     private let preferences = Preferences(secrets: Keychain())
+    #endif
+    var menuOnly: Bool { preferences.get().menuOnly == true }
     private let capture = CaptureService()
     private let overlay = Overlay()
     private lazy var main = WebWindow(preferences: preferences, capture: capture)
+    private var panels = Set<WebWindow>()
+    private weak var automaticPanel: WebWindow?
     private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private var shortcuts: Shortcuts?
+    private lazy var shortcuts = Shortcuts { [weak self] id, binding in
+        guard let self, !main.recordShortcut(binding) else { return }
+        switch id {
+        case .selection: selection()
+        case .capture: screenshot()
+        case .toggle: togglePause()
+        case .run: break
+        }
+    }
     private var popupTask: Task<Void, Never>?
-    private var paused = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         overlay.onCancel = { [weak self] in self?.popupTask?.cancel() }
-        overlay.onOpen = { [weak self] in
-            guard let self else { return }
-            let data = overlay.error.isEmpty
-                ? ["page": "translate", "text": overlay.source, "result": overlay.result, "target": overlay.target.rawValue]
-                : ["page": "settings"]
-            overlay.dismiss()
-            main.show(data)
-        }
         #if TOE_SMOKE
         var testSettings = Settings()
         testSettings.baseURL = ProcessInfo.processInfo.environment["TOE_TEST_URL"] ?? testSettings.baseURL
@@ -39,120 +59,162 @@ private final class Controller: NSObject, NSApplicationDelegate {
         testSettings.selectionMode = .shortcut
         _ = try! preferences.save(testSettings, apiKey: nil)
         #endif
-        main.didSave = { [weak self] in
-            self?.overlay.dismiss()
-            self?.updateSelection()
+        main.onChange = { [weak self] change in
+            guard let self, change == .actions || change == .settings else { return }
+            overlay.dismiss()
+            panels.forEach { $0.refresh(change) }
+            if change == .settings {
+                NSApp.setActivationPolicy(menuOnly ? .accessory : .regular)
+                updateSelection()
+            }
         }
+        main.shortcuts = shortcuts
         installMenu()
-        shortcuts = Shortcuts { [weak self] id in self?.invoke(screenshot: id == 2) }
         updateSelection()
-        main.show()
+        if !menuOnly { main.show() }
         #if TOE_SMOKE
-        SmokeCheck.run(main, hotkeysOK: shortcuts?.conflicts.isEmpty == true, overlay: overlay) { text, point in
-            self.translateSelection(text, at: point)
-        }
+        SmokeCheck.run(main, hotkeysOK: shortcuts.conflicts.isEmpty, overlay: overlay,
+                       chooseAction: { self.chooseAction($0, at: $1, trigger: .capture, region: $2) })
         #endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        main.show()
+        if main.window.isVisible || main.window.isMiniaturized { main.show() }
+        else { openMain() }
         return true
     }
 
     private func updateSelection() {
         let setting = preferences.get()
+        let paused = preferences.recognitionPaused
+        shortcuts.apply(setting, paused: paused)
+        main.recognitionChanged()
         let enabled = !paused && setting.selectionMode != .shortcut
         capture.setMonitoring(enabled) { [weak self] text, point in
-            guard let self, !paused, !text.isEmpty else { return }
+            guard let self, !preferences.recognitionPaused, !text.isEmpty else { return }
             let current = preferences.get()
-            if current.selectionMode == .auto && current.provider == .local {
-                translateSelection(text, at: point)
-            } else if current.selectionMode == .button {
-                overlay.dismiss()
-                overlay.onTranslate = { [weak self] in self?.translateSelection(text, at: point) }
-                overlay.display(at: point, button: true)
+            if current.selectionMode == .auto, current.provider == .local,
+               let translation = try? preferences.catalog.find("translate", at: .selection) {
+                automaticPanel?.window.close()
+                automaticPanel = openPanel(translation, text: text, at: point, trigger: .selection)
+            } else {
+                chooseAction(text, at: point, trigger: .selection)
             }
         }
+        func command(_ title: String, _ action: Selector, _ id: ShortcutID) -> NSMenuItem {
+            let hint = setting.shortcut(id).map { "    " + $0.label } ?? ""
+            return item(title + hint, action)
+        }
         let menu = NSMenu()
-        menu.addItem(item("打开 ToE", #selector(openMain)))
+        menu.addItem(item("打开工作台", #selector(openMain)))
+        menu.addItem(item("问答", #selector(openQuestions)))
+        menu.addItem(item("箱子", #selector(openVault)))
+        menu.addItem(item("记忆", #selector(openMemory)))
+        menu.addItem(item("模型", #selector(openModels)))
         menu.addItem(.separator())
-        menu.addItem(item("翻译选中文字      ⌥ D", #selector(selection)))
-        menu.addItem(item("截图翻译             ⌥ S", #selector(screenshot)))
-        if let conflicts = shortcuts?.conflicts, !conflicts.isEmpty {
-            menu.addItem(NSMenuItem(title: "快捷键被占用  " + conflicts.joined(separator: " / "), action: nil, keyEquivalent: ""))
+        menu.addItem(command(paused ? "开启识别" : "关闭识别", #selector(togglePause), .toggle))
+        if !paused {
+            menu.addItem(command("处理选中文字", #selector(selection), .selection))
+            menu.addItem(command("截图取文与处理", #selector(screenshot), .capture))
         }
-        if setting.selectionMode != .shortcut {
-            menu.addItem(item(paused ? "恢复鼠标划词" : "暂停鼠标划词", #selector(togglePause)))
+        if !shortcuts.conflicts.isEmpty {
+            menu.addItem(NSMenuItem(title: "快捷键被占用  " + shortcuts.conflicts.joined(separator: " / "), action: nil, keyEquivalent: ""))
         }
         menu.addItem(.separator())
-        menu.addItem(item("设置…", #selector(settings), key: ","))
-        menu.addItem(item("退出 ToE", #selector(quit), key: "q"))
-        status.button?.image = NSImage(systemSymbolName: paused ? "pause.circle" : "character.bubble",
-                                       accessibilityDescription: "ToE 翻译")
-        if status.button?.image == nil { status.button?.title = "ToE" }
-        status.button?.toolTip = "ToE 翻译"
+        menu.addItem(item("设置…", #selector(settings)))
+        menu.addItem(item("退出 \(AppBrand.name)", #selector(quit), key: "q"))
+        let description = AppBrand.name + (paused ? " · 识别已关闭" : " · 识别已开启")
+        status.button?.image = paused
+            ? NSImage(systemSymbolName: "pause.circle", accessibilityDescription: description)
+            : AppBrand.menuIcon
+        status.button?.toolTip = description
+        status.button?.setAccessibilityLabel(description)
         status.menu = menu
     }
 
     private func invoke(screenshot: Bool) {
+        guard !preferences.recognitionPaused else { return }
         overlay.dismiss()
-        popupTask = Task {
+        popupTask = Task { [self] in
             do {
+                try Task.checkCancellation()
                 let text: String
+                var region: Screenshot?
                 if screenshot {
-                    if !capture.screenCaptureGranted { capture.requestScreenCapture() }
-                    text = try await capture.captureText()
+                    capture.requestScreenCapture()
+                    let shot = try await capture.captureRegion()
+                    text = shot.text
+                    region = shot
+                    if text.isEmpty {
+                        guard shot.canUseImage, preferences.get().provider == .local,
+                              (try? preferences.catalog.find("ocr", at: .capture)) != nil else { throw CaptureError.noText }
+                    }
                 } else {
-                    if !capture.accessibilityGranted { capture.requestAccessibility() }
+                    capture.requestAccessibility()
                     text = try await capture.selectedText()
                 }
                 try Task.checkCancellation()
-                await render(text, at: NSEvent.mouseLocation)
+                let point = NSEvent.mouseLocation
+                chooseAction(text, at: point, trigger: screenshot ? .capture : .selection, region: region)
             } catch {
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
-                overlay.title = screenshot ? "截图翻译" : "划词翻译"
-                overlay.error = error.localizedDescription
-                overlay.display(at: NSEvent.mouseLocation)
+                overlay.display(at: NSEvent.mouseLocation, text: error.localizedDescription, actions: [],
+                                title: "取文失败", onChoose: { _ in }, manage: { [weak self] in self?.settings() })
             }
         }
     }
 
-    private func translateSelection(_ text: String, at point: NSPoint, target: Target? = nil) {
+    private func chooseAction(_ text: String, at point: NSPoint, trigger: EntryPoint, region: Screenshot? = nil) {
         overlay.dismiss()
-        popupTask = Task { await render(text, at: point, target: target) }
+        var actions = preferences.catalog.actions.filter { $0.available(at: trigger) }
+        if trigger == .capture {
+            let first = ["translate", "ask", "ocr"]
+            actions.sort { (first.firstIndex(of: $0.id) ?? 3) < (first.firstIndex(of: $1.id) ?? 3) }
+        }
+        let save = MicroAction(id: "save", name: "存到箱子", enabled: true, triggers: [trigger], prompt: "",
+                               memoryKinds: [], memoryScope: .general, outputMode: .stream)
+        actions.insert(save, at: trigger == .capture ? min(3, actions.count) : actions.count)
+        if text.isEmpty { actions.removeAll { $0.id != "ocr" } }
+        let source = trigger == .capture ? "截图文字" : "所选文字"
+        let model = preferences.get().provider == .local ? "本机" : "云端 · 发送前确认"
+        overlay.display(at: point, text: text.isEmpty ? "未识别出文字，可用本机看图模型直接转写原图。" : text,
+            actions: actions, title: source + " · " + model,
+            onChoose: { [weak self] in self?.openPanel($0, text: text, at: point, trigger: trigger, region: region) },
+            manage: { [weak self] in self?.openActions() })
     }
 
-    private func render(_ text: String, at point: NSPoint, target: Target? = nil) async {
-        guard !Task.isCancelled else { return }
-        let target = target ?? preferences.get().target
-        overlay.title = target == .zh ? "ToE  ·  中文" : "ToE  ·  English"
-        overlay.target = target
-        overlay.onSwitchTarget = { [weak self] in
-            self?.translateSelection(text, at: point, target: target == .zh ? .en : .zh)
+    @discardableResult private func openPanel(_ action: MicroAction, text: String, at point: NSPoint, trigger: EntryPoint,
+                                              region: Screenshot? = nil) -> WebWindow {
+        overlay.dismiss()
+        var event = ["page": action.id == "save" ? "save" : action.outputMode == .chat ? "ask" : "translate", "text": text,
+                     "actionID": action.id, "title": action.name, "trigger": trigger.rawValue]
+        if action.id == "ocr", let source = try? region?.conversionSource(local: preferences.get().provider == .local) {
+            event.merge(source) { _, value in value }
         }
-        overlay.busy = true
-        overlay.source = text
-        overlay.display(at: point)
-        do {
-            let result = try await Translator(preferences.service()).translate(text, source: "auto", target: target) { [weak self] value in
-                if !Task.isCancelled { self?.overlay.result = value }
-            }
-            try Task.checkCancellation()
-            overlay.result = result
-        } catch {
-            guard !Task.isCancelled else { return }
-            overlay.result = ""
-            overlay.error = error.localizedDescription
-        }
-        overlay.busy = false
+        let panel = WebWindow(preferences: preferences, capture: capture, trigger: trigger, panel: event)
+        panels.insert(panel)
+        panel.onPanelClose = { [weak self] panel in self?.panels.remove(panel) }
+        panel.onChange = { [weak self] in self?.main.refresh($0) }
+        panel.mainWindow = main
+        panel.showPanel(at: point)
+        return panel
     }
 
-    @objc private func togglePause() { paused.toggle(); overlay.dismiss(); updateSelection() }
+    @objc private func togglePause() {
+        preferences.recognitionPaused.toggle()
+        overlay.dismiss()
+        updateSelection()
+    }
     @objc private func selection() { invoke(screenshot: false) }
     @objc private func screenshot() { invoke(screenshot: true) }
     @objc private func openMain() { main.show(["page": "translate"]) }
+    @objc private func openQuestions() { main.show(["page": "ask"]) }
+    @objc private func openVault() { main.show(["page": "vault"]) }
+    @objc private func openMemory() { main.show(["page": "memory"]) }
+    @objc private func openModels() { main.show(["page": "modelHub"]) }
+    @objc private func openActions() { main.show(["page": "actions"]) }
     @objc private func settings() { main.show(["page": "settings"]) }
     @objc private func quit() { NSApp.terminate(nil) }
 
@@ -164,11 +226,11 @@ private final class Controller: NSObject, NSApplicationDelegate {
 
     private func installMenu() {
         let menu = NSMenu()
-        let app = NSMenu(title: "ToE")
-        app.addItem(item("设置…", #selector(settings), key: ","))
+        let app = NSMenu(title: AppBrand.name)
+        app.addItem(item("设置…", #selector(settings)))
         app.addItem(.separator())
-        app.addItem(withTitle: "隐藏 ToE", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(item("退出 ToE", #selector(quit), key: "q"))
+        app.addItem(withTitle: "隐藏 \(AppBrand.name)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(item("退出 \(AppBrand.name)", #selector(quit), key: "q"))
         menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
         let edit = NSMenu(title: "编辑")
         for (label, command, key) in [("撤销", "undo:", "z"), ("重做", "redo:", "Z"),
@@ -179,7 +241,11 @@ private final class Controller: NSObject, NSApplicationDelegate {
         let window = NSMenu(title: "窗口")
         window.addItem(withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         window.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        window.addItem(item("打开 ToE", #selector(openMain), key: "0"))
+        window.addItem(item("工作台", #selector(openMain)))
+        window.addItem(item("问答", #selector(openQuestions)))
+        window.addItem(item("箱子", #selector(openVault)))
+        window.addItem(item("记忆", #selector(openMemory)))
+        window.addItem(item("模型", #selector(openModels)))
         menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = window
         NSApp.mainMenu = menu
         NSApp.windowsMenu = window

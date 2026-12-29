@@ -1,7 +1,7 @@
 import AppKit
 
-// Rasterize the same SVG as the React header, with macOS icon margins.
-let logo = NSImage(contentsOfFile: "src/ui/logo.svg")!
+// The original includes a transparent margin. The web UI uses the 128px export.
+let logo = NSImage(contentsOfFile: "native/Resources/snug.png")!
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
 for points in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
@@ -11,7 +11,9 @@ for points in [16, 32, 128, 256, 512] {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
         let rect = NSRect(x: 0, y: 0, width: pixels, height: pixels)
-        let pad = CGFloat(pixels) * 0.088
+        NSGraphicsContext.current?.imageInterpolation = .high
+        // Its tile occupies 86.4% of the canvas. Fit the Dock's 82.4% footprint.
+        let pad = CGFloat(pixels) * 0.024
         logo.draw(in: rect.insetBy(dx: pad, dy: pad))
         NSGraphicsContext.restoreGraphicsState()
         let suffix = scale == 1 ? "" : "@2x"

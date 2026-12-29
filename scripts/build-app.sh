@@ -2,36 +2,39 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .build/modules build
-stage="$(mktemp -d .build/stage.XXXXXXXX)"
-trap '[[ "$stage" == .build/stage.* ]] && rm -rf -- "$stage"' EXIT
-bundle="$stage/ToE.app"
+flags=(-swift-version 5 -target "$(uname -m)-apple-macos14.0" -module-cache-path .build/modules -parse-as-library)
+sources=(native/Brand.swift native/{Vendor,Core,Capture,App}/*.swift)
+case "${1:-}" in
+    --verify-only) exec swiftc "${flags[@]}" -O "${sources[@]}" -o .build/toe-verify ;;
+    --smoke) exec swiftc "${flags[@]}" -D TOE_SMOKE tests/{SmokeCheck,OfflineChecks,ModelSmoke,SampleImage}.swift "${sources[@]}" -o .build/toe-smoke ;;
+esac
+source scripts/bundle-stage.sh
+target="build/snug.app"
+begin_bundle_stage
 contents="$bundle/Contents"
 resources="$contents/Resources"
-mkdir -p "$contents/MacOS" "$resources/web" "$resources/licenses" "$stage/ToE.iconset"
+mkdir -p "$contents/MacOS" "$resources/web" "$resources/licenses" "$stage/snug.iconset"
 cp -R dist/. "$resources/web/"
 cp native/Resources/Info.plist "$contents/"
+if [[ -n "${SNUG_API_BASE_URL:-}" ]]; then
+    node scripts/platform-url.mjs
+    plutil -insert SnugAPIBaseURL -string "$SNUG_API_BASE_URL" "$contents/Info.plist"
+fi
+cp native/Resources/{Actions,Shortcuts}.json "$resources/"
 cp LICENSE native/Vendor/FlowTranslate.LICENSE "$resources/licenses/"
-for dep in react react-dom scheduler lucide-react; do
+for dep in preact lucide-preact; do
     cp "node_modules/$dep/LICENSE" "$resources/licenses/$dep.LICENSE"
 done
 
-target=build/ToE.app
-extra=(-O)
-if [[ "${1:-}" == "--smoke" ]]; then
-    target=.build/ToE-Smoke.app
-    extra=(-D TOE_SMOKE tests/SmokeCheck.swift)
-    plutil -replace CFBundleIdentifier -string com.zixiaocpu.toe.smoke "$contents/Info.plist"
-fi
-swiftc -swift-version 5 -target "$(uname -m)-apple-macos14.0" -module-cache-path .build/modules \
-    -parse-as-library "${extra[@]}" native/{Vendor,Core,Capture,App}/*.swift -o "$contents/MacOS/ToE"
-swift -module-cache-path .build/modules scripts/icon.swift "$stage/ToE.iconset"
-iconutil --convert icns --output "$resources/ToE.icns" "$stage/ToE.iconset"
+swiftc "${flags[@]}" -O "${sources[@]}" -o "$contents/MacOS/snug"
+swift -module-cache-path .build/modules scripts/icon.swift "$stage/snug.iconset"
+iconutil --convert icns --output "$resources/snug.icns" "$stage/snug.iconset"
 plutil -lint "$contents/Info.plist"
-bash scripts/sign-app.sh "$bundle" "$target"
-if [[ -e "$target" ]]; then
-    # Only replace output built by this project.
-    test -f "$target/Contents/Resources/licenses/FlowTranslate.LICENSE" || { echo "不能覆盖未知应用 $target" >&2; exit 1; }
-    mv "$target" "$stage/previous.app"
-fi
-mv "$bundle" "$target"
+# On first build after a rename, check the most recent previous app's signature.
+previous="$target"
+for legacy in "build/Snug 小满.app" build/ToE.app; do
+    if [[ ! -e "$previous" && -d "$legacy" ]]; then previous="$legacy"; fi
+done
+bash scripts/sign-app.sh "$bundle" "$previous"
+install_staged_bundle
 echo "$target"

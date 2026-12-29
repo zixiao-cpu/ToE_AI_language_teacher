@@ -15,7 +15,7 @@ struct Keychain: SecretStore {
         let status = SecItemCopyMatching(attributes as CFDictionary, &item)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess, let data = item as? Data else {
-            throw ToEError("无法读取钥匙串，请允许 ToE 访问已保存的密钥。")
+            throw ToEError("无法读取钥匙串，请允许「\(AppBrand.name)」访问已保存的密钥。")
         }
         return String(data: data, encoding: .utf8)
     }

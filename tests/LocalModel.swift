@@ -1,6 +1,6 @@
 import Foundation
 
-// An opt-in end-to-end check. Only sends these two fixed phrases to loopback.
+// An opt-in end-to-end check. Only sends fixed examples and one follow-up to loopback.
 @main struct LocalModel {
     static func main() async throws {
         var settings = Settings()
@@ -15,6 +15,16 @@ import Foundation
                 print("\(sample) → \(result)")
                 let script = target == .zh ? #"\p{Han}"# : "[A-Za-z]"
                 guard result.range(of: script, options: .regularExpression) != nil else { exit(1) }
+            }
+            let sample = QuestionRequest(source: "The sea was still half asleep.", history: [],
+                                         question: "这里的 still 是什么意思？")
+            let answer = try await Translator(service).answer(sample)
+            let next = QuestionRequest(source: sample.source, history: [.init(question: sample.question, answer: answer)],
+                                       question: "那把它去掉会有什么变化？")
+            let followUp = try await Translator(service).answer(next)
+            for reply in [answer, followUp] {
+                print("问答 → \(reply)")
+                guard reply.range(of: #"\p{Han}"#, options: .regularExpression) != nil else { exit(1) }
             }
         } catch {
             print(error.localizedDescription)

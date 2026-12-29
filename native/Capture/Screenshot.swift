@@ -2,7 +2,22 @@ import Foundation
 import CoreGraphics
 import Vision
 
-enum Screenshot {
+struct Screenshot {
+    private let image: Data
+    private let blocks: [Block]
+    var text: String { Self.readingOrder(blocks) }
+    var canUseImage: Bool { image.count <= 12 * 1024 * 1024 }
+
+    // Only the conversion view gets a transient original. Other actions get plain text.
+    func conversionSource(local: Bool) throws -> [String: String] {
+        var source = ["text": Self.readingOrder(blocks, preserveColumns: true)]
+        if local, canUseImage {
+            let mime = image.first == 0xff ? "jpeg" : "png"
+            source["image"] = "data:image/\(mime);base64," + image.base64EncodedString()
+        } else if blocks.isEmpty { throw CaptureError.noText }
+        return source
+    }
+
     /// Use the built-in interactive picker, which handles multiple displays,
     /// Retina scaling and Esc. No shell, clipboard read or background recording.
     @MainActor
@@ -53,7 +68,8 @@ enum Screenshot {
         return data
     }
 
-    static func recognize(_ image: Data) async throws -> String {
+    init(_ image: Data) async throws {
+        self.image = image
         try Task.checkCancellation()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
@@ -67,13 +83,11 @@ enum Screenshot {
             throw CaptureError.recognitionFailed
         }
         try Task.checkCancellation()
-        let blocks = (request.results ?? []).compactMap { observation -> Block? in
+        blocks = (request.results ?? []).compactMap { observation -> Block? in
             guard let text = observation.topCandidates(1).first?.string
                 .trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
             return Block(rect: observation.boundingBox, text: text)
         }
-        guard !blocks.isEmpty else { throw CaptureError.noText }
-        return readingOrder(blocks)
     }
 
     struct Block {
@@ -82,7 +96,7 @@ enum Screenshot {
     }
 
     // Vision uses a bottom-left origin and may split one line into several observations.
-    static func readingOrder(_ blocks: [Block]) -> String {
+    static func readingOrder(_ blocks: [Block], preserveColumns: Bool = false) -> String {
         var lines: [[Block]] = []
         for block in blocks.sorted(by: { $0.rect.midY > $1.rect.midY }) {
             if let first = lines.last?.first?.rect,
@@ -93,7 +107,14 @@ enum Screenshot {
             }
         }
         return lines.map { line in
-            line.sorted { $0.rect.minX < $1.rect.minX }.map(\.text).joined(separator: " ")
+            let row = line.sorted { $0.rect.minX < $1.rect.minX }
+            var value = row[0].text
+            for (left, right) in zip(row, row.dropFirst()) {
+                let width = min(left.rect.width / CGFloat(left.text.count), right.rect.width / CGFloat(right.text.count))
+                let gap = right.rect.minX - left.rect.maxX
+                value += (preserveColumns && gap > width * 2 ? "\t" : " ") + right.text
+            }
+            return value
         }.joined(separator: "\n")
     }
 }

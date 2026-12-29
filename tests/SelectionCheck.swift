@@ -10,7 +10,7 @@ import AppKit
             app.setActivationPolicy(.accessory)
             let window = NSWindow(contentRect: NSRect(x: 80, y: 140, width: 480, height: 140),
                                   styleMask: [.titled], backing: .buffered, defer: false)
-            window.title = "ToE · 划词测试"
+            window.title = "\(AppBrand.name) · 划词测试"
             let text = NSTextView(frame: window.contentView!.bounds)
             text.font = NSFont.systemFont(ofSize: 24)
             text.string = "Start: \(sample). End."

@@ -1,0 +1,27 @@
+{
+  "channels": [
+    {
+      "baseURL": "https://api.openai.com/v1",
+      "apiKeyEnv": "SNUG_OPENAI_KEY",
+      "format": "openai_chat",
+      "models": { "openai-chat": "gpt-4o-mini" }
+    },
+    {
+      "baseURL": "https://api.deepseek.com/v1",
+      "apiKeyEnv": "SNUG_DEEPSEEK_KEY",
+      "models": { "deepseek": "deepseek-chat" }
+    },
+    {
+      "baseURL": "https://api.anthropic.com/v1",
+      "apiKeyEnv": "SNUG_CLAUDE_KEY",
+      "format": "anthropic",
+      "models": { "claude": "replace-with-your-model-id" }
+    },
+    {
+      "baseURL": "https://generativelanguage.googleapis.com/v1beta",
+      "apiKeyEnv": "SNUG_GEMINI_KEY",
+      "format": "gemini_native",
+      "models": { "gemini": "replace-with-your-model-id" }
+    }
+  ]
+}

@@ -8,28 +8,20 @@ enum CaptureError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .accessibilityDenied:
-            return "请在「系统设置 → 隐私与安全性 → 辅助功能」中允许 ToE 读取所选文字。"
-        case .screenDenied:
-            return "请在「系统设置 → 隐私与安全性 → 屏幕录制」中允许 ToE 截图，必要时退出并重新打开应用。"
-        case .protectedContent:
-            return "为保护隐私，已跳过安全输入框或受保护的应用。"
-        case .noSelection:
-            return "未能读取选中文字。请在原应用中重新选中后按快捷键，或改用截图翻译。"
-        case .captureInProgress:
-            return "正在截图，请先完成框选或按 Esc 取消。"
-        case .screenshotFailed:
-            return "无法截取所选区域。请检查屏幕录制权限后重试。"
-        case .recognitionFailed:
-            return "本机文字识别失败，请缩小截图区域后重试。"
-        case .noText:
-            return "没有识别到文字。请放大原文后重新框选。"
+        case .accessibilityDenied: return "请在「系统设置 → 隐私与安全性 → 辅助功能」中允许「\(AppBrand.name)」读取所选文字。"
+        case .screenDenied: return "请在「系统设置 → 隐私与安全性 → 屏幕录制」中允许「\(AppBrand.name)」截图，必要时退出并重新打开应用。"
+        case .protectedContent: return "为保护隐私，已跳过安全输入框或受保护的应用。"
+        case .noSelection: return "未能读取选中文字。请在原应用中重新选中后按快捷键，或改用截图翻译。"
+        case .captureInProgress: return "正在截图，请先完成框选或按 Esc 取消。"
+        case .screenshotFailed: return "无法截取所选区域。请检查屏幕录制权限后重试。"
+        case .recognitionFailed: return "本机文字识别失败，请缩小截图区域后重试。"
+        case .noText: return "没有识别到文字。请放大原文后重新框选。"
         }
     }
 }
 
 @MainActor
-final class CaptureService: NSObject {
+final class CaptureService {
     private var mouseMonitor: Any?
     private var dragStart: NSPoint?
     private var pendingSelection: Task<Void, Never>?
@@ -56,7 +48,7 @@ final class CaptureService: NSObject {
     }
 
     /// The system picker reports Esc as CancellationError, not an OCR failure.
-    func captureText() async throws -> String {
+    func captureRegion() async throws -> Screenshot {
         guard !capturing else { throw CaptureError.captureInProgress }
         guard screenCaptureGranted else { throw CaptureError.screenDenied }
         pendingSelection?.cancel()
@@ -65,7 +57,7 @@ final class CaptureService: NSObject {
         defer { capturing = false }
         let image = try await Screenshot.pickRegion()
         try Task.checkCancellation()
-        return try await Screenshot.recognize(image)
+        return try await Screenshot(image)
     }
 
     /// Mouse-only, opt-in. Never simulates copying or reads the clipboard.

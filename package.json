@@ -1,6 +1,7 @@
 {
-  "name": "toe-translator",
-  "version": "0.1.0",
+  "name": "snug",
+  "productName": "snug",
+  "version": "0.5.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -12,22 +13,24 @@
     "check": "tsc --noEmit",
     "build:web": "npm run check && vite build",
     "build": "npm run build:web && bash scripts/build-app.sh",
-    "start": "npm run build && open build/ToE.app",
+    "start": "npm run build && open build/snug.app",
+    "relay": "node --experimental-sqlite relay/cli.mjs",
     "signing:local": "bash scripts/setup-local-signing.sh",
     "test": "npm run check && bash scripts/test.sh",
-    "test:desktop": "npm run build:web && bash scripts/build-app.sh --smoke && .build/ToE-Smoke.app/Contents/MacOS/ToE",
+    "test:relay": "node --experimental-sqlite tests/relay.mjs",
+    "test:models": "npm run build:web && bash scripts/build-app.sh --smoke && node --experimental-sqlite tests/model-ui.mjs",
+    "test:desktop": "npm run build:web && bash scripts/build-app.sh --smoke && node tests/workflows.mjs --desktop",
+    "test:offline": "npm run build:web && bash scripts/build-app.sh --smoke && node tests/workflows.mjs",
+    "test:qa": "npm run build:web && bash scripts/build-app.sh --smoke && node --experimental-strip-types tests/questions.mjs",
     "test:selection": "bash scripts/test.sh selection",
     "test:signing": "bash scripts/test-signing.sh",
     "test:model": "bash scripts/test.sh model"
   },
   "dependencies": {
-    "lucide-react": "^0.562.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "lucide-preact": "^0.562.0",
+    "preact": "^10.29.8"
   },
   "devDependencies": {
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.1"
   }
