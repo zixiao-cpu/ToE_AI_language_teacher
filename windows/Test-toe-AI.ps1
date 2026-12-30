@@ -7,7 +7,7 @@ Set-StrictMode -Version 3.0
 
 # Filled from the exact file in this ZIP. Always verify the ZIP's own hash first.
 $expectedHash = '__SNUG_EXE_SHA256__'
-$exe = Join-Path $PSScriptRoot 'snug.exe'
+$exe = Join-Path $PSScriptRoot 'toe-AI.exe'
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     Write-Host '本机自检适用于 Windows。请在 Windows 上解压后运行。'
     exit 60
@@ -18,10 +18,10 @@ try {
         exit 61
     }
 } catch {
-    Write-Host '无法读取同目录的 snug.exe。请完整解压，并检查文件读取权限。'
+    Write-Host '无法读取同目录的 toe-AI.exe。请完整解压，并检查文件读取权限。'
     exit 61
 }
-Write-Host '[通过] 同包 snug.exe 文件核对'
+Write-Host '[通过] 同包 toe-AI.exe 文件核对'
 
 $repair = @{
     1  = '检查系统架构、临时目录权限和 Windows 运行环境。'
@@ -75,7 +75,7 @@ if (-not [string]::IsNullOrWhiteSpace($env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER)) 
     $repair[10] = '当前进程指定了 WebView2 目录。请检查固定版文件、架构和权限，或取消目录设置后使用系统运行时。'
 }
 
-function Invoke-SnugLocalCheck {
+function Invoke-ToeLocalCheck {
     param([string]$Label, [string]$Mode)
     Write-Host "[检查] $Label"
     try {
@@ -131,18 +131,18 @@ function Invoke-SnugLocalCheck {
     return $code
 }
 
-$code = Invoke-SnugLocalCheck '内嵌资源、消息、模拟响应、文档、关闭保护、快捷键和跨屏逻辑' '--self-test-core'
+$code = Invoke-ToeLocalCheck '内嵌资源、消息、模拟响应、文档、关闭保护、快捷键和跨屏逻辑' '--self-test-core'
 if ($code -ne 0) { exit $code }
-$code = Invoke-SnugLocalCheck '当前账户 DPAPI 临时密钥的加密、读取、渠道绑定和删除' '--self-test-dpapi'
+$code = Invoke-ToeLocalCheck '当前账户 DPAPI 临时密钥的加密、读取、渠道绑定和删除' '--self-test-dpapi'
 if ($code -ne 0) { exit $code }
 if ($IncludeWindow -or $IncludeWebView) {
-    $code = Invoke-SnugLocalCheck 'Windows 原生控件、异常提示、草稿导出按钮和取消关闭' '--self-test-window'
+    $code = Invoke-ToeLocalCheck 'Windows 原生控件、异常提示、草稿导出按钮和取消关闭' '--self-test-window'
     if ($code -ne 0) { exit $code }
 } else {
     Write-Host '[未执行] 需要检查原生窗口时，请在桌面会话添加 -IncludeWindow。'
 }
 if ($IncludeWebView) {
-    $code = Invoke-SnugLocalCheck '隐藏窗口、WebView2 存储、关闭保护、取词和图片预览' '--self-test'
+    $code = Invoke-ToeLocalCheck '隐藏窗口、WebView2 存储、关闭保护、取词和图片预览' '--self-test'
     if ($code -ne 0) { exit $code }
 } else {
     Write-Host '[未执行] 需要检查工作台时，请在桌面会话添加 -IncludeWebView。'

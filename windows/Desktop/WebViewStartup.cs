@@ -63,7 +63,7 @@ internal sealed class WebViewStartup(Action<int>? armDeadline = null, bool selfT
     {
         if (hasDraft) return reason + "\r\n\r\n可以另存一份暂存草稿。可能缺少最后几次输入，请在退出前导出并核对。";
         if (dirty) reason += "\r\n\r\n没有可导出的暂存草稿，未保存的内容可能已丢失。";
-        return disconnected ? reason + "\r\n请关闭并重新打开 snug。" : reason;
+        return disconnected ? reason + "\r\n请关闭并重新打开 toe-AI。" : reason;
     }
 
     // Keep exception text, profile paths and extended browser error details out

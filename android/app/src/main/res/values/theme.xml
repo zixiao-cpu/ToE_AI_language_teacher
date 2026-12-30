@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">snug</string>
-    <string name="process_text">用 snug 处理</string>
+    <string name="app_name">toe-AI</string>
+    <string name="process_text">用 toe-AI 处理</string>
     <color name="window">#FFFFFF</color>
     <color name="launcher">#F7F0E9</color>
     <style name="Theme.Snug" parent="android:style/Theme.Material.Light.NoActionBar">

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zixiaocpu.snug.smoke">
-    <application android:label="snug WebView smoke" android:allowBackup="false" />
+    <application android:label="toe-AI WebView smoke" android:allowBackup="false" />
     <instrumentation android:name=".WebViewSmoke" android:targetPackage="com.zixiaocpu.snug" />
 </manifest>

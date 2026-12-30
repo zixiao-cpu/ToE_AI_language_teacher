@@ -95,7 +95,7 @@ internal sealed partial class MainWindow
                     // or tray registrations exist yet, so a fresh attempt is safe.
                     panel.Dispose();
                     ExitStatus = 0;
-                    SetNotice("正在打开 snug…");
+                    SetNotice("正在打开 toe-AI…");
                     await InitializeAsync();
                 };
         }
@@ -108,7 +108,7 @@ internal sealed partial class MainWindow
                 try
                 {
                     if (bridge.ExportDraft())
-                        notice.Text = "已另存暂存草稿，可能缺少最后几次输入。\r\n请先核对文件，然后关闭并重新打开 snug。";
+                        notice.Text = "已另存暂存草稿，可能缺少最后几次输入。\r\n请先核对文件，然后关闭并重新打开 toe-AI。";
                 }
                 catch (Exception)
                 {

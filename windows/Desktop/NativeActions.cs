@@ -141,7 +141,7 @@ internal sealed partial class MainWindow
         catch (Exception)
         {
             if (CanCapture) tray?.Notify(region ? "无法读取所选区域。请换一个区域，或从工作台选择图片。"
-                : "未能读取选区。请在其他应用选中文字，或手动复制后粘贴到 snug。");
+                : "未能读取选区。请在其他应用选中文字，或手动复制后粘贴到 toe-AI。");
         }
         finally
         {

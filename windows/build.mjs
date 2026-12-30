@@ -44,13 +44,13 @@ function icon() {
   header.writeUInt16LE(32, 12)
   header.writeUInt32LE(png.length, 14)
   header.writeUInt32LE(header.length, 18)
-  writeFileSync(join(cache, 'snug.ico'), Buffer.concat([header, png]))
+  writeFileSync(join(cache, 'toe-AI.ico'), Buffer.concat([header, png]))
 }
 
 function licenses(web, directory, arch) {
   mkdirSync(directory, { recursive: true })
   const files = readdirSync(join(web, 'licenses'))
-  for (const file of ['snug.LICENSE', 'FlowTranslate.LICENSE', 'preact.LICENSE', 'lucide-preact.LICENSE']) {
+  for (const file of ['toe-AI.LICENSE', 'FlowTranslate.LICENSE', 'preact.LICENSE', 'lucide-preact.LICENSE']) {
     assert(files.includes(file), '工作台缺少许可文件 ' + file + '，请重新运行 npm run build:portable。')
   }
   for (const file of files) {
@@ -107,20 +107,20 @@ export function buildWindows(architectures = supported, web = join(root, 'dist-p
       const rid = 'win-' + arch
       const publish = join(work, rid, 'published')
       const payload = join(work, rid, 'payload')
-      const assembly = join(cache, 'bin/Snug/Release/net10.0-windows', rid, 'snug.dll')
-      const name = 'snug-' + version + '-windows-' + arch + '.zip'
+      const assembly = join(cache, 'bin/Snug/Release/net10.0-windows', rid, 'toe-AI.dll')
+      const name = 'toe-AI-' + version + '-windows-' + arch + '.zip'
       const zip = join(work, name)
       dotnet('publish', 'Snug.csproj', '-c', 'Release', '-r', rid, '--self-contained', '--no-restore',
         '--disable-build-servers', '-p:SnugWebRoot=' + web, '-p:Version=' + version, '-o', publish)
       mkdirSync(payload)
-      copyFileSync(join(publish, 'snug.exe'), join(payload, 'snug.exe'))
+      copyFileSync(join(publish, 'toe-AI.exe'), join(payload, 'toe-AI.exe'))
       licenses(web, join(payload, 'licenses'), arch)
       const guide = readFileSync(join(windows, '使用说明.txt'), 'utf8').replace(/\r?\n/g, '\r\n')
       writeFileSync(join(payload, '使用说明.txt'), '\uFEFF' + guide)
-      const exeDigest = createHash('sha256').update(readFileSync(join(payload, 'snug.exe'))).digest('hex')
-      const tester = readFileSync(join(windows, 'Test-Snug.ps1'), 'utf8').replace(/\r?\n/g, '\r\n')
+      const exeDigest = createHash('sha256').update(readFileSync(join(payload, 'toe-AI.exe'))).digest('hex')
+      const tester = readFileSync(join(windows, 'Test-toe-AI.ps1'), 'utf8').replace(/\r?\n/g, '\r\n')
       assert.equal(tester.split('__SNUG_EXE_SHA256__').length, 2, '自检脚本缺少文件摘要占位符。')
-      writeFileSync(join(payload, 'Test-Snug.ps1'), '\uFEFF' + tester.replace('__SNUG_EXE_SHA256__', exeDigest))
+      writeFileSync(join(payload, 'Test-toe-AI.ps1'), '\uFEFF' + tester.replace('__SNUG_EXE_SHA256__', exeDigest))
       dotnet(join(cache, 'bin/Snug.Pack/Release/net10.0/Snug.Pack.dll'), arch, web, assembly, payload, zip)
       const hash = createHash('sha256').update(readFileSync(zip)).digest('hex')
       writeFileSync(zip + '.sha256', hash + '  ' + name + '\n')

@@ -1,3 +1,4 @@
+import { productName } from '../../package.json'
 import type { Preview } from '../actions/types'
 import type { Allowance } from '../bridge'
 import { resolveAddress, type APIFormat, type Provider } from '../models/catalog'
@@ -142,7 +143,7 @@ async function request(service: Service, path: string, input: object | undefined
       : '服务响应超时，请检查模型是否已加载，或缩短内容再试。')
     if (error instanceof TypeError) {
       if (device === 'web') throw new Error(service.provider === 'local'
-        ? '无法连接本机模型。请检查端口、浏览器的本地网络权限和服务的跨域设置，或用 snug 本地启动器打开。'
+        ? `无法连接本机模型。请检查端口、浏览器的本地网络权限和服务的跨域设置，或用 ${productName} 本地启动器打开。`
         : '无法连接云端。请检查网络、HTTPS 地址及服务是否允许此网页跨域访问。')
       throw new Error('服务回复格式不兼容，请检查接口协议。')
     }

@@ -34,7 +34,7 @@ import WebKit
 
     static func run() async -> Int32 {
         var stage: Int32 = 20
-        let suite = "snug-self-check-" + UUID().uuidString
+        let suite = "toe-AI-self-check-" + UUID().uuidString
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
         guard let defaults = UserDefaults(suiteName: suite) else { return stage }
         defer {
@@ -60,6 +60,7 @@ import WebKit
                 throw ToEError("启动自检超时。")
             }
             try await wait("""
+                document.title === 'toe-AI 工作台' && document.querySelector('.toe-brand')?.textContent === 'toe-AI' &&
                 document.querySelector('.toe-brand img')?.naturalWidth > 0 &&
                 document.querySelectorAll('.toe-tabs button').length === 5 &&
                 document.querySelector('.toe-input textarea')?.offsetHeight > 0 &&
@@ -81,10 +82,10 @@ import WebKit
             try await wait("document.querySelector('.toe-result')?.textContent === '桌面检查通过' && document.querySelector('.toe-output').ariaBusy === 'false'")
             stage = 24
             guard !main.window.isVisible, !main.window.isKeyWindow, prefs.usage.count == 1 else { return stage }
-            print("PASS snug macOS bundled WKWebView, native bridge, paragraphs and offline SSE")
+            print("PASS toe-AI macOS bundled WKWebView, native bridge, paragraphs and offline SSE")
             return 0
         } catch {
-            print("snug macOS 自检未通过，阶段 \(stage)")
+            print("toe-AI macOS 自检未通过，阶段 \(stage)")
             return stage
         }
     }

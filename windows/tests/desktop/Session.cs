@@ -21,7 +21,7 @@ internal sealed record Options(string App, string Output, int Timeout, bool Capt
 
     internal static (int Timeout, bool CaptureOnly) ParseFlags(string[] args)
     {
-        const string usage = @"Usage: Snug.DesktopProbe.exe --isolated-vm C:\lab\snug.exe C:\lab\results [--timeout-seconds 300] [--capture-only]";
+        const string usage = @"Usage: Snug.DesktopProbe.exe --isolated-vm C:\lab\toe-AI.exe C:\lab\results [--timeout-seconds 300] [--capture-only]";
         int timeout = 300;
         bool captureOnly = false, hasTimeout = false;
         if (args.Length < 3 || args[0] != "--isolated-vm") throw new CheckFailed(usage);
@@ -87,11 +87,11 @@ internal sealed record Options(string App, string Output, int Timeout, bool Capt
 
     public void CheckAppAndProfile()
     {
-        if (!File.Exists(App) || !Path.GetFileName(App).Equals("snug.exe", StringComparison.OrdinalIgnoreCase) ||
+        if (!File.Exists(App) || !Path.GetFileName(App).Equals("toe-AI.exe", StringComparison.OrdinalIgnoreCase) ||
             (File.GetAttributes(App) & FileAttributes.ReparsePoint) != 0)
-            throw new CheckFailed("Expected a local unpacked snug.exe.");
-        if (Process.GetProcessesByName("snug").Length != 0)
-            throw new CheckFailed("An existing snug process was detected. Use a fresh VM.");
+            throw new CheckFailed("Expected a local unpacked toe-AI.exe.");
+        if (Process.GetProcessesByName("toe-AI").Length != 0 || Process.GetProcessesByName("snug").Length != 0)
+            throw new CheckFailed("An existing toe-AI or legacy snug process was detected. Use a fresh VM.");
 
         string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         if (string.IsNullOrEmpty(local)) throw new CheckFailed("Guest profile is unavailable.");
@@ -127,7 +127,7 @@ internal sealed class Report(Options options)
     {
         using var file = File.OpenRead(options.App);
         Digest = Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
-        Pass($"Scope={options.Scope}, Windows {Environment.OSVersion.Version} / {RuntimeInformation.OSArchitecture}, snug.exe SHA256 {Digest}");
+        Pass($"Scope={options.Scope}, Windows {Environment.OSVersion.Version} / {RuntimeInformation.OSArchitecture}, toe-AI.exe SHA256 {Digest}");
     }
 
     public void Begin(string stage) { Stage = stage; Log("RUN", stage); }

@@ -146,7 +146,7 @@ internal static class SiteTests
         Check(dirty.Contains("未保存的内容可能已丢失") && dirty.Contains("重新打开"), "无草稿时提示风险及重启");
         string backup = WebViewStartup.RecoveryNotice("通信中断。", true, true, true);
         Check(backup.Contains("暂存草稿") && !backup.Contains("重新打开"), "有草稿时提示先导出");
-        const string retry = "请安装后重新打开 snug。";
+        const string retry = "请安装后重新打开 toe-AI。";
         Check(WebViewStartup.RecoveryNotice(retry, false, false, false) == retry, "保留安装提示");
     }
 

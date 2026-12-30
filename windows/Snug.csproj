@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>snug</AssemblyName>
+    <AssemblyName>toe-AI</AssemblyName>
     <RootNamespace>Snug</RootNamespace>
-    <Product>snug</Product>
-    <Description>snug 本机 AI 助手</Description>
-    <Company>snug contributors</Company>
+    <Product>toe-AI</Product>
+    <Description>toe-AI 本机 AI 助手</Description>
+    <Company>toe-AI contributors</Company>
     <TargetFramework>net10.0-windows</TargetFramework>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <ApplicationIcon>../.build/windows/snug.ico</ApplicationIcon>
+    <ApplicationIcon>../.build/windows/toe-AI.ico</ApplicationIcon>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <SelfContained>true</SelfContained>
@@ -27,7 +27,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
     <Compile Include="Core/*.cs;Desktop/*.cs" />
     <EmbeddedResource Include="$(SnugWebRoot)/**/*" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" WithCulture="false" />
-    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="snug.ico" />
+    <EmbeddedResource Include="$(ApplicationIcon)" LogicalName="toe-AI.ico" />
   </ItemGroup>
   <Target Name="ValidateWebAssets" BeforeTargets="CoreCompile">
     <Error Condition="!Exists('$(SnugWebRoot)/index.html')" Text="请在仓库根目录先运行 npm run build:portable。" />

@@ -40,7 +40,7 @@ internal sealed class DesktopTray : IDisposable
             letter => RegisterHotKey(handle, id, CtrlAltNoRepeat, letter), () => UnregisterHotKey(handle, id));
         textKey = Slot(shortcuts.Selection, SelectId);
         imageKey = Slot(shortcuts.Region, RegionId);
-        menu.Items.Add("打开 snug", null, (_, _) => window.BringUp());
+        menu.Items.Add("打开 toe-AI", null, (_, _) => window.BringUp());
         menu.Items.Add("隐藏到托盘", null, (_, _) => window.Hide());
         menu.Items.Add(new ToolStripSeparator());
         capture = menu.Items.Add("框选图片…", null, (_, _) =>
@@ -53,8 +53,8 @@ internal sealed class DesktopTray : IDisposable
         zoomMenu.DropDownItems.Add("缩小", null, (_, _) => zoom(-0.1));
         zoomMenu.DropDownItems.Add("实际大小", null, (_, _) => zoom(0));
         menu.Items.Add(zoomMenu);
-        menu.Items.Add("退出 snug", null, (_, _) => window.Close());
-        icon = new NotifyIcon { Icon = logo, Text = "snug", ContextMenuStrip = menu, Visible = true };
+        menu.Items.Add("退出 toe-AI", null, (_, _) => window.Close());
+        icon = new NotifyIcon { Icon = logo, Text = "toe-AI", ContextMenuStrip = menu, Visible = true };
         icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) window.BringUp(); };
         pause.Click += (_, _) => Apply(shortcuts with { Paused = !shortcuts.Paused });
         Populate(selection, true);
@@ -138,7 +138,7 @@ internal sealed class DesktopTray : IDisposable
         _ => false
     };
 
-    public void Notify(string message) => icon.ShowBalloonTip(5000, "snug", message, ToolTipIcon.Info);
+    public void Notify(string message) => icon.ShowBalloonTip(5000, "toe-AI", message, ToolTipIcon.Info);
 
     public void Dispose()
     {

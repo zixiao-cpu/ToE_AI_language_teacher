@@ -1,7 +1,7 @@
 import AppKit
 
 // The original includes a transparent margin. The web UI uses the 128px export.
-let logo = NSImage(contentsOfFile: "native/Resources/snug.png")!
+let logo = NSImage(contentsOfFile: "native/Resources/toe-AI.png")!
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
 let web = CommandLine.arguments.contains("--web")
 for points in web ? [192, 512] : [16, 32, 128, 256, 512] {

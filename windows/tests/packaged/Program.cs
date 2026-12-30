@@ -32,10 +32,10 @@ internal static class Program
             throw new InvalidDataException("ZIP 的 SHA-256 不一致。");
         file.Position = 0;
         using var archive = new ZipArchive(file);
-        using var exe = archive.GetEntry("snug.exe")!.Open();
+        using var exe = archive.GetEntry("toe-AI.exe")!.Open();
         using var bytes = new MemoryStream();
         exe.CopyTo(bytes);
-        var app = Assembly.Load(Bundle.Read(bytes, "snug.dll"));
+        var app = Assembly.Load(Bundle.Read(bytes, "toe-AI.dll"));
         if (app.GetName().Version >= new Version(0, 6, 1))
         {
             int core = (int)app.EntryPoint!.Invoke(null, [new[] { "--self-test-core" }])!;

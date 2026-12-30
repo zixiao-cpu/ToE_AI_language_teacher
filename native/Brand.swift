@@ -2,7 +2,7 @@ import AppKit
 
 enum AppBrand {
     // Standalone test executables run without the application bundle.
-    static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "snug"
+    static let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "toe-AI"
 
     // Leave a gap between the crescent and the sun so both survive monochrome tinting.
     @MainActor static let menuIcon: NSImage = {

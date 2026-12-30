@@ -328,6 +328,8 @@ async function execute(browser, archive) {
       page.setDefaultTimeout(6500)
       await page.goto(site.home)
       await page.locator('[data-platform=windows] .toe-tabs').waitFor()
+      assert.equal(await page.title(), 'toe-AI 工作台')
+      assert.equal(await page.locator('.toe-header .toe-brand').textContent(), 'toe-AI')
     }
     const button = (name, root = page) => root.getByRole('button', { name, exact: true })
     const tab = name => button(name, page.locator('.toe-tabs')).click()

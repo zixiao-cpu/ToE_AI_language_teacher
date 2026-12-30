@@ -1,13 +1,13 @@
-snug {version}  桌面试用版
+toe-AI {version}  桌面试用版
 
 选择一个压缩包，完整解压后再运行
 
-  Intel 或 AMD 的 Windows 电脑    windows/snug-{version}-windows-x64.zip
-  ARM 处理器的 Windows 电脑       windows/snug-{version}-windows-arm64.zip
-  Apple 芯片或 Intel 的 Mac       macos/snug-{version}-macOS-universal.zip
+  Intel 或 AMD 的 Windows 电脑    windows/toe-AI-{version}-windows-x64.zip
+  ARM 处理器的 Windows 电脑       windows/toe-AI-{version}-windows-arm64.zip
+  Apple 芯片或 Intel 的 Mac       macos/toe-AI-{version}-macOS-universal.zip
 
 Windows 11
-  在「设置 → 系统 → 系统信息」查看系统类型。完整解压后双击 snug.exe。
+  在「设置 → 系统 → 系统信息」查看系统类型。完整解压后双击 toe-AI.exe。
   包内含 .NET 运行时，需另有 Microsoft Edge WebView2 Evergreen Runtime。
   如缺少组件，请按窗口指引从微软官网安装。目录中另有「使用说明.txt」和自检脚本。
   如启动失败，可在窗口标题栏查看诊断码。若使用管理员指定的固定版，请核对目录和版本。
@@ -18,7 +18,7 @@ Windows 11
   笔记导入后保存在箱子内，编辑不会改动原文件。需要独立文件时请导出。
 
 macOS 14 及以上
-  退出已经运行的旧版，解压后打开 snug.app。临时签名可能需要重新授权。
+  退出已经运行的旧版，解压后打开 toe-AI.app。临时签名可能需要重新授权。
   已有固定签名的开发版请保留原件，按原签名方式升级。
   按 ⌥ D 取词，⌥ S 框选截图。取词和截图分别需要辅助功能和屏幕录制权限。
   也可直接粘贴原文使用。箱子可以打开自己选定的 Markdown 文件夹。
@@ -39,5 +39,5 @@ macOS 14 及以上
   对照可信来源提供的 SHA-256 核对压缩包。SHA256SUMS 列出三个内包的摘要。
   Windows 程序没有发布者签名，Mac 使用临时签名且未经公证。请遵循设备安全策略。
   本版本为本机测试包，尚未在原生 Windows 环境完成 WebView2 和系统集成验收。
-  Mac 自检可在解压目录的终端执行 ./snug.app/Contents/MacOS/snug --self-test
-  Windows 完整自检可在解压目录的 PowerShell 执行 .\Test-Snug.ps1 -IncludeWebView
+  Mac 自检可在解压目录的终端执行 ./toe-AI.app/Contents/MacOS/toe-AI --self-test
+  Windows 完整自检可在解压目录的 PowerShell 执行 .\Test-toe-AI.ps1 -IncludeWebView

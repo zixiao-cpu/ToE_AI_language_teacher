@@ -1,3 +1,4 @@
+import { productName } from '../../package.json'
 import type { JSX } from 'preact'
 import { useRef, useState } from 'preact/hooks'
 import { ChevronRight, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-preact'
@@ -20,7 +21,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
   const enteringFirstAddress = useRef(false)
   const [clear, setClear] = useState(false)
   const [show, setShow] = useState(false)
-  const [name, setName] = useState(channel?.name ?? (platform ? 'snug AI' : ''))
+  const [name, setName] = useState(channel?.name ?? (platform ? productName : ''))
   const [format, setFormat] = useState<APIFormat | ''>(channel?.apiFormat ?? '')
   const [models, setModels] = useState(channel?.manual.join('\n') ?? '')
   const [manual, setManual] = useState(!!channel?.manual.length && !channel.models.length)
@@ -35,7 +36,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
   const same = channel && address.trim() === channel.baseURL && channel.apiFormat === resolved?.apiFormat
   const savedKey = same && channel.hasKey && !clear
   const checkList = !manual && (!same || !!secret || clear || !channel?.models.length)
-  const title = channel ? '编辑渠道' : platform ? '接入 snug AI' : '添加渠道'
+  const title = channel ? '编辑渠道' : platform ? '接入 ' + productName : '添加渠道'
   const presets = services[mode === 'local' ? 'local' : 'cloud']
 
   function editKey(value: string, destination = address) {
@@ -75,7 +76,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
       e.preventDefault()
       if (data.address) {
         const target = resolveAddress(data.address, platform ? 'openai_chat' : data.format)
-        if (fixed && target.baseURL !== platformURL) throw new Error('粘贴的地址与 snug AI 服务不一致。')
+        if (fixed && target.baseURL !== platformURL) throw new Error(`粘贴的地址与 ${productName} 服务不一致。`)
         if (channel && channel.provider !== target.provider) throw new Error('渠道类型不同，请新建渠道。')
         if (!fixed) editAddress(data.address)
         if (!channel && !platform) setMode('auto')
@@ -95,7 +96,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
     void task.run(async signal => {
       const target = resolveAddress(address, picked)
       if ((mode === 'local' || mode === 'cloud') && target.provider !== mode) throw new Error('地址与渠道类型不一致，请检查地址或切换渠道类型。')
-      if (platform && target.provider !== 'cloud') throw new Error('snug AI 需要使用运营方提供的 HTTPS 地址。')
+      if (platform && target.provider !== 'cloud') throw new Error(`${productName} 需要使用运营方提供的 HTTPS 地址。`)
       if (!local && !secret.trim() && !savedKey) throw new Error('请填写这个平台的 API Key。')
       const ids = models.split(/[\n,，]/).map(id => id.trim()).filter(Boolean)
       if (manual && !ids.length) {
@@ -123,7 +124,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
             setName(''); setManual(false); editKey('')
           }}>{['自动识别', '常用平台', '本地模型'][i]}</button>)}
       </div>}
-      {platform && <p>{fixed ? '使用 snug AI 分配的 Key 读取可用模型。' : '请填写运营方提供的中转地址和专属 Key。请勿填写上游服务商的 Key。'}</p>}
+      {platform && <p>{fixed ? `使用 ${productName} 分配的 Key 读取可用模型。` : '请填写运营方提供的中转地址和专属 Key。请勿填写上游服务商的 Key。'}</p>}
       {!platform && !channel && mode !== 'auto' && <label>选择平台
         <select value={presets.find(item => item.url === address)?.url ?? ''} onChange={e => editAddress(e.currentTarget.value)}>
           {presets.map(p => <option key={p.url} value={p.url}>{p.name}</option>)}

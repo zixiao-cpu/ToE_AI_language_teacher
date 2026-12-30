@@ -19,7 +19,7 @@ case "${1:-}" in
     --universal) arch=universal ;;
     *) echo '用法：bash scripts/package-macos.sh [--universal]' >&2; exit 64 ;;
 esac
-name="snug-$version-macOS-$arch.zip"
+name="toe-AI-$version-macOS-$arch.zip"
 for path in native dist node_modules LICENSE package.json; do ln -s "$root/$path" "$stage/$path"; done
 # A real directory keeps the build in this stage even with physical cd resolution.
 mkdir "$stage/scripts"
@@ -29,12 +29,12 @@ cp scripts/{build-app.sh,bundle-stage.sh,icon.swift,sign-app.sh} "$stage/scripts
     unset TOE_SIGN_IDENTITY SNUG_API_BASE_URL
     # build-app.sh changes working directory relative to its invocation path.
     bash scripts/build-app.sh "$@"
-    codesign --verify --all-architectures --strict --deep build/snug.app
-    ditto -c -k --norsrc --keepParent build/snug.app "$name"
+    codesign --verify --all-architectures --strict --deep build/toe-AI.app
+    ditto -c -k --norsrc --keepParent build/toe-AI.app "$name"
     ditto -x -k "$name" verify
-    codesign --verify --all-architectures --strict --deep verify/snug.app
-    diff -rq dist verify/snug.app/Contents/Resources/web
-    exe=verify/snug.app/Contents/MacOS/snug
+    codesign --verify --all-architectures --strict --deep verify/toe-AI.app
+    diff -rq dist verify/toe-AI.app/Contents/Resources/web
+    exe=verify/toe-AI.app/Contents/MacOS/toe-AI
     if [[ "$arch" == universal ]]; then
         lipo "$exe" -verify_arch arm64
         lipo "$exe" -verify_arch x86_64

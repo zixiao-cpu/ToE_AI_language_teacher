@@ -153,7 +153,7 @@ function buildSmoke(tmp) {
   if (cli[1]) {
     const app = resolve(cli[1])
     if (!read(sdk.aapt, ['dump', 'badging', app]).includes("package: name='com.zixiaocpu.snug'")) {
-      throw Error('测试目标必须是 snug 应用。')
+      throw Error('测试目标必须是 toe-AI 应用。')
     }
     run('java', ['-cp', tmp + ':' + sdk.apksig, 'SignAndVerify', '--same-cert', app, signed])
   }
@@ -167,12 +167,12 @@ function build(tmp) {
   else if (cli.length !== 2 || cli[0] !== '--assets') throw Error('用法  bash android/build.sh [--assets dist-portable]')
   const stage = join(tmp, 'stage')
   stageWeb(resolve(cli[1] || 'dist-portable'), stage)
-  const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+  const { version, productName } = JSON.parse(readFileSync('package.json', 'utf8'))
   if (!/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(version)) throw Error('不支持此包版本。')
   const versionCode = String(version.split('.').reduce((code, part) => code * 1000 + Number(part), 0))
   const { aapt, android, d8, apksig } = getTools(tmp)
   const unsigned = join(tmp, 'unsigned.apk')
-  const fileName = 'snug-' + version + '-android.apk'
+  const fileName = productName + '-' + version + '-android.apk'
   const signed = join(tmp, fileName)
   const manifest = join(tmp, 'AndroidManifest.xml')
   const xml = readFileSync(join(source, 'AndroidManifest.xml'), 'utf8')
@@ -187,7 +187,7 @@ function build(tmp) {
   verifyResourceAlignment(signed)
   const info = read(aapt, ['dump', 'badging', signed])
   for (const expected of ["package: name='com.zixiaocpu.snug'", "versionName='" + version + "'", "versionCode='" + versionCode + "'",
-    "minSdkVersion:'26'", "targetSdkVersion:'36'", "launchable-activity: name='com.zixiaocpu.snug.MainActivity'"]) {
+    "application-label:'" + productName + "'", "minSdkVersion:'26'", "targetSdkVersion:'36'", "launchable-activity: name='com.zixiaocpu.snug.MainActivity'"]) {
     if (!info.includes(expected)) throw Error('应用清单检查失败 ' + expected)
   }
   const permissions = [...info.matchAll(/^uses-permission: name='([^']+)'/gm)].map(match => match[1])

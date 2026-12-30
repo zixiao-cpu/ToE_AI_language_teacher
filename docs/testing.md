@@ -1,15 +1,15 @@
-# snug 0.6.2 验收说明
+# toe-AI 0.6.3 验收说明
 
 首次在源码根目录用 Node.js 22.12 或更新版本执行 `npm ci`。常规回归使用临时存储、固定示例和本机模拟模型。需要真实设备或服务的检查单独列出。
 
-## 0.6.2 桌面包
+## 0.6.3 桌面包
 
-本轮只产出 Windows x64、Windows ARM64 和 macOS 通用版。[交付记录](desktop-0.6.2.md)列出本机实测、模拟范围与仍需实机验收的项目。
+桌面合集包括 Windows x64、Windows ARM64 和 macOS 通用包。安卓和网页单独发布。核对各端启动后的应用名称、主界面和下载文件名，均应显示 `toe-AI`。
 
-1. 在 Mac 上执行 `npm run package:macos:universal`。工具会从临时签名的压缩包中重新解压应用，检查两套架构的签名、资源和本机运行结果，原来的 `build/snug.app` 保持不变。
+1. 在 Mac 上执行 `npm run package:macos:universal`。工具会从临时签名的压缩包中重新解压应用，检查两套架构的签名、资源和本机运行结果，原来的 `build/toe-AI.app` 保持不变。
 2. 在安装了 .NET 10 SDK 的开发机执行 `npm run build:windows`。脚本使用独立的 `.build/windows/ui/`。单一架构可以运行 `npm run build:windows -- x64` 或 `npm run build:windows -- arm64`。
-3. 三个压缩包都位于同一份 `build/` 下时，执行 `npm run package:desktop`。工具检查版本、摘要、CPU 架构、许可和自检脚本，再把原包放入桌面合集。运行 `cd build` 后，可用 `shasum -a 256 -c snug-0.6.2-desktop-SHA256SUMS` 核验三份原包。
-4. 从实际交付的 ZIP 再运行一次。Mac 使用 `./snug.app/Contents/MacOS/snug --self-test`。Windows 在设备策略允许时运行 `.\Test-Snug.ps1 -IncludeWebView`，分步说明见 [Windows 实机验收](../windows/README.md#windows-实机验收)。
+3. 三个压缩包都位于同一份 `build/` 下时，执行 `npm run package:desktop`。工具检查版本、摘要、CPU 架构、许可和自检脚本，再把原包放入桌面合集。运行 `cd build` 后，可用 `shasum -a 256 -c toe-AI-0.6.3-desktop-SHA256SUMS` 核验三份原包。
+4. 从实际交付的 ZIP 再运行一次。Mac 使用 `./toe-AI.app/Contents/MacOS/toe-AI --self-test`。Windows 在设备策略允许时运行 `.\Test-toe-AI.ps1 -IncludeWebView`，分步说明见 [Windows 实机验收](../windows/README.md#windows-实机验收)。
 
 Windows 启动、划词和截图分三层检查。
 
@@ -147,4 +147,4 @@ npm run test:model:workspace
 - 在其他应用按默认的 `⌥ ⇧ D`，确认菜单栏变为暂停图标。鼠标划词不弹出动作条，`⌥ D` 和 `⌥ S` 不再取文。重启后仍暂停。再按开关键，核对划词方式与暂停前一致。「仅使用快捷键」模式下也要能切换。改键后验证旧组合已释放。
 - 真实模型服务可用时，`npm run test:model` 会把固定的双向翻译和两轮问答样例发送到本机服务。可用 `TOE_TEST_URL` 和 `TOE_TEST_MODEL` 指定地址与模型。模型质量和生成速度需单独评估。
 - 在目标 Mac 上验证首次辅助功能与屏幕录制授权、全局快捷键、跨屏框选、系统菜单和文件夹选择器。选中云端配置时，核对地址、内容和偏好再确认发送。模拟测试不会提交真实云端请求。
-- 验证正式构建时，`npm run build` 会生成或替换 `build/snug.app`。已有固定签名时使用原身份，`npm run test:signing` 另在临时副本中检查签名连续性。仅需编译检查时使用上面的 `--verify-only`。
+- 验证正式构建时，`npm run build` 会生成或替换 `build/toe-AI.app`。已有固定签名时使用原身份，`npm run test:signing` 另在临时副本中检查签名连续性。仅需编译检查时使用上面的 `--verify-only`。

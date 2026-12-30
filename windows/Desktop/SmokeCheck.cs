@@ -44,7 +44,7 @@ internal sealed partial class MainWindow
             {
                 await Task.Yield();
                 var address = panel.Controls.OfType<TextBox>().Single();
-                if (Text != "snug · 诊断码 10" || !address.ReadOnly || address.Text != WebViewAddress ||
+                if (Text != "toe-AI · 诊断码 10" || !address.ReadOnly || address.Text != WebViewAddress ||
                     !Fits(heading) || !Fits(notice) || !Fits(address) || panel.Top < notice.Bottom ||
                     panel.Top - notice.Bottom > LogicalToDeviceUnits(24))
                     throw new InvalidOperationException();
@@ -53,8 +53,8 @@ internal sealed partial class MainWindow
                 copy.PerformClick(); // Clipboard access is suppressed for all self-tests.
                 if (copy.Text != "已复制地址") throw new InvalidOperationException();
             }
-            SetNotice("正在打开 snug…");
-            if (Text != "snug" || heading.Visible) throw new InvalidOperationException();
+            SetNotice("正在打开 toe-AI…");
+            if (Text != "toe-AI" || heading.Visible) throw new InvalidOperationException();
             testStage = 52;
             await bridge.HandleAsync("""{"id":1,"action":"dirty","payload":{"dirty":true}}""");
             await bridge.HandleAsync("""{"id":2,"action":"vaultDraft","payload":{"name":"演示.md","body":"临时正文"}}""");

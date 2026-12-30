@@ -1,6 +1,6 @@
 # Windows 虚拟机桌面验收
 
-驱动会启动指定的原版 `snug.exe`，操作真实的 Windows 热键、焦点和鼠标，并读取选区和预览像素。**仅在专用、断网、可丢弃的 Windows 虚拟机中执行。** 请使用新的测试账户，断开所有虚拟网卡，关闭共享剪贴板和共享桌面。先在虚拟机中准备好 WebView2 Runtime，使用已解锁的交互桌面。运行过程中不要操作键鼠。驱动不连接网络，不调用剪贴板，不执行模型动作。
+驱动会启动指定的原版 `toe-AI.exe`，操作真实的 Windows 热键、焦点和鼠标，并读取选区和预览像素。**仅在专用、断网、可丢弃的 Windows 虚拟机中执行。** 请使用新的测试账户，断开所有虚拟网卡，关闭共享剪贴板和共享桌面。先在虚拟机中准备好 WebView2 Runtime，使用已解锁的交互桌面。运行过程中不要操作键鼠。驱动不连接网络，不调用剪贴板，不执行模型动作。
 
 ## 准备测试工具
 
@@ -27,11 +27,11 @@ dotnet publish windows/tests/desktop/Snug.DesktopProbe.csproj `
 
 ```powershell
 $env:SNUG_DESKTOP_PROBE = 'DISPOSABLE-OFFLINE-VM'
-C:\lab\Snug.DesktopProbe.exe --isolated-vm C:\lab\app\snug.exe C:\lab\results --timeout-seconds 600
+C:\lab\Snug.DesktopProbe.exe --isolated-vm C:\lab\app\toe-AI.exe C:\lab\results --timeout-seconds 600
 $LASTEXITCODE
 ```
 
-程序会在访问测试路径前核对虚拟机固件标识、活动网络适配器和交互会话。程序和结果目录须使用虚拟机本地盘符的完整路径，禁止使用共享目录、符号链接或目录联接。若已有运行中的 snug，或用户目录 `%LOCALAPPDATA%\snug` 已存在且没有本工具首次运行时生成的空文件 `.snug-qa-disposable`，测试会停止。请换用干净的虚拟机快照，不要手动添加标记。重复测试可在同一专用虚拟机内使用新的结果目录。所有用例共用本轮启动的同一个 snug 进程。驱动只为这个子进程开启 WebView2 辅助功能树，不开放调试端口。
+程序会在访问测试路径前核对虚拟机固件标识、活动网络适配器和交互会话。程序和结果目录须使用虚拟机本地盘符的完整路径，禁止使用共享目录、符号链接或目录联接。若已有运行中的 toe-AI 或旧版 snug，或用户目录 `%LOCALAPPDATA%\snug` 已存在且没有本工具首次运行时生成的空文件 `.snug-qa-disposable`，测试会停止。请换用干净的虚拟机快照，不要手动添加标记。重复测试可在同一专用虚拟机内使用新的结果目录。所有用例共用本轮启动的同一个 snug 进程。驱动只为这个子进程开启 WebView2 辅助功能树，不开放调试端口。
 
 ## 单独复测截图
 
@@ -39,7 +39,7 @@ $LASTEXITCODE
 
 ~~~powershell
 $env:SNUG_DESKTOP_PROBE = 'DISPOSABLE-OFFLINE-VM'
-C:\lab\Snug.DesktopProbe.exe --isolated-vm C:\lab\app\snug.exe C:\lab\capture-results --timeout-seconds 600 --capture-only
+C:\lab\Snug.DesktopProbe.exe --isolated-vm C:\lab\app\toe-AI.exe C:\lab\capture-results --timeout-seconds 600 --capture-only
 $LASTEXITCODE
 ~~~
 

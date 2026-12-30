@@ -1,4 +1,4 @@
-// Optional loopback-only launcher for a static snug build. No third-party
+// Optional loopback-only launcher for a static toe-AI build. No third-party
 // dependencies, file writes, request logging, redirects or public listener.
 import { createServer, request } from 'node:http'
 import { readFile } from 'node:fs/promises'
@@ -96,7 +96,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1
   })
   server.listen(Number(values.port), '127.0.0.1', () => {
-    console.log('snug 已启动  http://127.0.0.1:' + server.address().port + '/')
+    console.log('toe-AI 已启动  http://127.0.0.1:' + server.address().port + '/')
     if (local) console.log('本机模型  ' + local + '   使用 --static 可关闭转发')
     console.log('按 Ctrl+C 停止。更换网页端口后，浏览器会使用独立的本地数据。')
   })

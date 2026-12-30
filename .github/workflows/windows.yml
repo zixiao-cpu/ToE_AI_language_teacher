@@ -38,7 +38,7 @@ jobs:
         run: |
           $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
           foreach ($arch in 'x64', 'arm64') {
-            $archive = "build/windows/snug-$version-windows-$arch.zip"
+            $archive = "build/windows/toe-AI-$version-windows-$arch.zip"
             $expected = (Get-Content -LiteralPath "$archive.sha256" -Raw).Split(' ')[0]
             if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
               throw "SHA-256 mismatch for $arch."
@@ -48,8 +48,8 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
-          $archive = Get-Item -LiteralPath "build/windows/snug-$version-windows-x64.zip"
-          $folder = Join-Path $env:RUNNER_TEMP 'snug-check'
+          $archive = Get-Item -LiteralPath "build/windows/toe-AI-$version-windows-x64.zip"
+          $folder = Join-Path $env:RUNNER_TEMP 'toe-AI-check'
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath $folder
-          & (Join-Path $folder 'Test-Snug.ps1') -IncludeWebView
+          & (Join-Path $folder 'Test-toe-AI.ps1') -IncludeWebView
           if ($LASTEXITCODE -ne 0) { throw "Local self-test failed with exit code $LASTEXITCODE." }

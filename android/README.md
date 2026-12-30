@@ -1,16 +1,16 @@
-# snug 安卓版
+# toe-AI 安卓版
 
 适用于 Android 8.0 及以上，界面使用随 APK 打包的共用前端。请保持系统 WebView 为最新版本，页面按 Chromium 105 及以上构建。首次启动无需下载界面，调用模型时需要已配置的服务。
 
 ## 安装与试用
 
-1. 将 `build/android/snug-0.6.0-android.apk` 传到手机，核对相邻的 `.apk.sha256`，用系统安装器打开 APK。开发机已授权 USB 调试时也可运行 `adb install -r build/android/snug-0.6.0-android.apk`。
+1. 将 `build/android/toe-AI-0.6.3-android.apk` 传到手机，核对相邻的 `.apk.sha256`，用系统安装器打开 APK。开发机已授权 USB 调试时也可运行 `adb install -r build/android/toe-AI-0.6.3-android.apk`。
 2. 在工作台打开「管理模型」。云端渠道填写 HTTPS 服务地址和密钥，本机渠道使用手机上的 OpenAI Chat Completions 兼容服务。`127.0.0.1`、`localhost` 和 `[::1]` 均指手机本身。
-3. 输入一段文字并执行，检查流式回复和停止按钮。在其他应用选中文字后，通过「用 snug 处理」或系统分享送入工作台。预览后仍需手动执行，分享本身不会请求模型。
+3. 输入一段文字并执行，检查流式回复和停止按钮。在其他应用选中文字后，通过「用 toe-AI 处理」或系统分享送入工作台。预览后仍需手动执行，分享本身不会请求模型。
 4. 选择或分享 PNG、JPEG、WebP 图片时，单张上限 12 MiB，最多 5000 万像素。原图交给已接入的本机视觉模型处理。APK 没有内置 OCR 引擎或模型权重。
 5. Markdown 文件可通过系统文件选择器导入和另存。支持 UTF-8 编码的 `.md`、`.markdown`，单份上限 2 MiB。笔记、偏好保存在应用私有目录，清除数据或卸载前请先导出需要保留的内容。
 
-手机通过 USB 调试连接到自己的开发机时，可用 `adb reverse tcp:1234 tcp:1234` 临时把手机的本地端口转到开发机。在 snug 中填写 `http://127.0.0.1:1234/v1`，使用后执行 `adb reverse --remove tcp:1234`。请只在可信设备上使用该调试方式。
+手机通过 USB 调试连接到自己的开发机时，可用 `adb reverse tcp:1234 tcp:1234` 临时把手机的本地端口转到开发机。在 toe-AI 中填写 `http://127.0.0.1:1234/v1`，使用后执行 `adb reverse --remove tcp:1234`。请只在可信设备上使用该调试方式。
 
 ## 返回与未保存内容
 
@@ -65,7 +65,7 @@ Gradle 调试包位于 `android/app/build/outputs/apk/debug/`，使用 Gradle �
 
 - `bash android/test.sh` 先检查打包资源边界与启动异常提示，再在宿主机上启动临时回环 HTTP 服务，检查协议与鉴权、真实流式 UTF-8、超时、取消、禁止重定向、密钥绑定与回显拦截、文件格式、8 MiB 传输上限和 12 MiB 图片编码后的完整发送。测试用的是临时数据和 JDK 加密实现。
 - `bash android/build.sh --build-smoke` 可单独构建并验证模拟器测试 APK，产物在 `.build/android/smoke.apk`。该包仅使用本机测试证书，生产 APK 没有 instrumentation 入口。
-- 在已启动且专供测试的单个模拟器上，先构建默认本机测试包，再运行 `bash android/smoke.sh`。它只连接序列号为 `emulator-数字` 的单个模拟器，在安装前比对两个 APK 的签名，运行后移除独立测试包。测试覆盖真实 WebView 启动、样式和页面来源、IndexedDB、系统分享、处理选中文字、Android Keystore、模板错误脱敏、本机模型请求和未保存笔记的返回确认。测试通过会打印 `snug Android smoke PASS`。
+- 在已启动且专供测试的单个模拟器上，先构建默认本机测试包，再运行 `bash android/smoke.sh`。它只连接序列号为 `emulator-数字` 的单个模拟器，在安装前比对两个 APK 的签名，运行后移除独立测试包。测试覆盖真实 WebView 启动、样式和页面来源、IndexedDB、系统分享、处理选中文字、Android Keystore、模板错误脱敏、本机模型请求和未保存笔记的返回确认。测试通过会打印 `toe-AI Android smoke PASS`。
 - [Android CI](../.github/workflows/android.yml) 在 Ubuntu 上构建，使用 [无窗口模拟器](https://developer.android.com/studio/run/emulator-commandline) 运行上述检查。需要运行环境已有对应 SDK 许可。只有测试通过才上传应用和校验文件，测试包与私钥不会上传。每次新的 CI 环境会生成独立的测试证书。
 
 真机验收还应覆盖屏幕旋转、软键盘遮挡、返回键与未保存提示、系统选图、文件选择器取消与另存、剪贴板，以及重新打开应用后笔记和渠道能否继续使用。宿主机测试与 APK 签名检查无法替代这些交互。

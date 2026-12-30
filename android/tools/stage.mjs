@@ -44,9 +44,9 @@ export function stageWeb(source, stage) {
     }
   }
   const launcher = join(web, 'icons/icon_512x512.png')
-  place(existsSync(launcher) ? launcher : join(root, 'src/ui/logo.png'), join(stage, 'res/drawable-nodpi/snug.png'))
+  place(existsSync(launcher) ? launcher : join(root, 'src/ui/logo.png'), join(stage, 'res/drawable-nodpi/toe_ai.png'))
   for (const [file, name] of [
-    ['LICENSE', 'snug'],
+    ['LICENSE', 'toe-AI'],
     ['node_modules/preact/LICENSE', 'preact'],
     ['node_modules/lucide-preact/LICENSE', 'lucide-preact'],
     ['native/Vendor/FlowTranslate.LICENSE', 'FlowTranslate'],

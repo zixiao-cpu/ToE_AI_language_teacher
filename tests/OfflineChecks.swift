@@ -188,10 +188,10 @@ import WebKit
             try await SmokeCheck.checkQuestions(main)
             return
         }
-        guard main.window.title == "snug", AppBrand.menuIcon.isTemplate else {
+        guard main.window.title == "toe-AI", AppBrand.menuIcon.isTemplate else {
             throw ToEError("Unexpected window title or menu bar icon")
         }
-        try await wait("document.title === 'snug 工作台' && q('.toe-brand').textContent === 'snug' && q('.toe-brand img').naturalWidth > 0")
+        try await wait("document.title === 'toe-AI 工作台' && q('.toe-brand').textContent === 'toe-AI' && q('.toe-brand img').naturalWidth > 0")
         try await wait("[...document.querySelectorAll('.toe-tabs button')].map(b=>b.textContent).join(',')==='问答,工作台,记忆,箱子,模型'")
         try await js("input('.toe-input textarea','Draft')")
         try await click(".toe-tabs [title^=问答]")
@@ -665,7 +665,7 @@ import WebKit
         try await click("dialog .toe-destructive")
         try await wait("!q('[aria-label=删除标题]')")
         try await click(".toe-back")
-        try await wait("q('.memory-empty')?.textContent.includes('退出 snug') && q('.memory-page header p').textContent.includes('润色改写')")
+        try await wait("q('.memory-empty')?.textContent.includes('退出 toe-AI') && q('.memory-page header p').textContent.includes('润色改写')")
         try await SmokeCheck.snapshot(web, "memory-empty")
         try await click(".memory-page .toe-primary")
         try await wait("q('dialog [aria-label=记忆类型]')?.value==='shortTerm'")
@@ -750,7 +750,7 @@ import WebKit
         try await wait("q('.memory-kinds [aria-pressed=true]').ariaLabel==='长期记忆' && document.querySelectorAll('.manager-row').length===2")
         try await click("[aria-label^=编辑记忆]")
         try await js("input('dialog [aria-label=记忆类型]','shortTerm')")
-        try await wait("q('dialog .toe-danger')?.textContent.includes('退出 snug')")
+        try await wait("q('dialog .toe-danger')?.textContent.includes('退出 toe-AI')")
         try await click("dialog .toe-outlined")
         try await wait("!q('dialog') && q('.memory-kinds [aria-label=短期记忆] span').textContent==='0'")
         print("PASS micro-action settings isolation, session, personality and long-term memories, search and moves")

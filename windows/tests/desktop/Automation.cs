@@ -6,7 +6,7 @@ using System.Windows.Automation.Text;
 namespace Snug.DesktopProbe;
 
 // All Automation calls run on a worker in the MTA. Search only the explicit
-// handle of our sample control or the snug instance started by this process.
+// handle of our sample control or the toe-AI instance started by this process.
 internal static class Automation
 {
     public static bool Selected(nint control, string expected, bool masked)

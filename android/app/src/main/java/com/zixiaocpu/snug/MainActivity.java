@@ -127,7 +127,7 @@ public final class MainActivity extends Activity {
                 if (view == web && request.isForMainFrame()) errorScreen(STARTUP_RESOURCES);
             }
             @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                if (view == web) errorScreen("页面意外关闭。重新打开 snug 可继续使用已保存的数据。");
+                if (view == web) errorScreen("页面意外关闭。重新打开 toe-AI 可继续使用已保存的数据。");
                 return true;
             }
         });
@@ -176,7 +176,7 @@ public final class MainActivity extends Activity {
         if (text.length() > 350_000) throw new Failure("文字过长，请改用导出功能。");
         ClipboardManager manager = getSystemService(ClipboardManager.class);
         if (manager == null) throw new Failure("无法访问系统剪贴板。");
-        manager.setPrimaryClip(ClipData.newPlainText("snug", text));
+        manager.setPrimaryClip(ClipData.newPlainText(getApplicationInfo().loadLabel(getPackageManager()), text));
     }
 
     void markReady() {

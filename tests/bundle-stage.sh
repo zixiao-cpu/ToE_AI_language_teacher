@@ -8,7 +8,7 @@ trap '[[ "$fixture" == .build/restore-test.* ]] && rm -rf -- "$fixture"' EXIT
 (
     cd "$fixture"
     mkdir -p .build
-    target="snug.app"
+    target="toe-AI.app"
     mkdir -p "$target/Contents/Resources/licenses"
     touch "$target/Contents/Resources/licenses/FlowTranslate.LICENSE" "$target/old"
     # An absent staged app makes the final move fail after the previous app moved.

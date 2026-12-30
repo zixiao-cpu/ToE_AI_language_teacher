@@ -10,7 +10,7 @@ enum ToEApp {
             // The WebKit process can stop replying even to evaluateJavaScript.
             // Bound the diagnostic independently from its main run loop.
             DispatchQueue.global().asyncAfter(deadline: .now() + 65) {
-                fputs("snug macOS 自检超时，请检查 WebKit 和本机可用资源。\n", stderr)
+                fputs("toe-AI macOS 自检超时，请检查 WebKit 和本机可用资源。\n", stderr)
                 exit(25)
             }
             Task { exit(await DesktopCheck.run()) }

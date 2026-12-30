@@ -122,6 +122,6 @@ final class Documents {
         try (Cursor cursor = resolver.query(uri, projection, null, null, null)) {
             if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) return DocumentCodec.importedName(cursor.getString(0));
         } catch (RuntimeException unavailable) { /* A title is optional. */ }
-        return "snug 摘录.md";
+        return "toe-AI 摘录.md";
     }
 }

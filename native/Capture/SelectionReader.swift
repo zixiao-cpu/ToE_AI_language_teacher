@@ -61,7 +61,8 @@ enum SelectionReader {
         // Request only the selected range, never the entire text field.
         for (rangeName, stringName) in [
             (kAXSelectedTextRangeAttribute, kAXStringForRangeParameterizedAttribute),
-            (kAXSelectedTextMarkerRangeAttribute, kAXStringForTextMarkerRangeParameterizedAttribute)
+            // Older macOS SDKs omit the AXWebConstants declarations.
+            ("AXSelectedTextMarkerRange", "AXStringForTextMarkerRange")
         ] {
             guard let range = try attribute(element, rangeName) else { continue }
             var value: CFTypeRef?

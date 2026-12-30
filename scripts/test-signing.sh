@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-app="build/snug.app"
-[[ -d "$app" ]] || { echo "请先构建 snug。" >&2; exit 1; }
+app="build/toe-AI.app"
+[[ -d "$app" ]] || { echo "请先构建 toe-AI。" >&2; exit 1; }
 mkdir -p .build
 stage="$(mktemp -d .build/signing-test.XXXXXXXX)"
 trap '[[ "$stage" == .build/signing-test.* ]] && rm -rf -- "$stage"' EXIT
@@ -12,7 +12,7 @@ cp -R "$app" "$before"
 bash scripts/sign-app.sh "$before" "$stage/absent"
 cp -R "$before" "$after"
 plutil -replace CFBundleVersion -string "900001" "$after/Contents/Info.plist"
-echo "snug update test" > "$after/Contents/Resources/test.txt"
+echo "toe-AI update test" > "$after/Contents/Resources/test.txt"
 bash scripts/sign-app.sh "$after" "$before"
 
 code_hash() { /usr/bin/codesign -dvvv "$1" 2>&1 | sed -n 's/^CDHash=//p'; }

@@ -119,7 +119,7 @@ struct ChannelDraft: Decodable {
         let url = try source.canonicalURL()
         if platform {
             guard provider == .cloud && apiFormat == .chat && (platformURL == nil || platformURL == url)
-            else { throw ToEError("请使用 snug AI 提供的 HTTPS 接口地址。") }
+            else { throw ToEError("请使用 toe-AI 提供的 HTTPS 接口地址。") }
         }
         if let previous, previous.provider != provider || previous.platform != platform {
             throw ToEError("如需更改渠道类型，请新建渠道。")
@@ -177,7 +177,7 @@ enum CodingTool: String, Codable, CaseIterable {
         }
         let model = settings.model
         var parameters = [
-            "resource": "provider", "app": rawValue, "name": settings.channelName ?? "snug",
+            "resource": "provider", "app": rawValue, "name": settings.channelName ?? "toe-AI",
             "endpoint": endpoint, "apiKey": service.key, "model": model, "apiFormat": settings.format.rawValue
         ]
         if self == .claude && (settings.format != .anthropic || !model.lowercased().hasPrefix("claude-")) {

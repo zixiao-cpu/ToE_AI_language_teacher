@@ -1,3 +1,4 @@
+import { productName } from '../../package.json'
 import { useEffect, useState } from 'preact/hooks'
 import { ArrowUpRight, CircleHelp, CodeXml, RefreshCw, Terminal } from 'lucide-preact'
 import { isNative, modelHub, type ModelState } from '../bridge'
@@ -80,7 +81,7 @@ export default function ToolConfig({ state, add }: { state: ModelState; add: () 
           aria-label={'配置 ' + tools[tool]} onClick={() => { send.setError(''); setTarget(tool) }}>一键配置<ArrowUpRight size={13} /></button>
       </div>
     })}
-    <p class="model-explain" role="status">{notice || '仅检测常用安装路径。导入后在 CC Switch 确认是否切换，snug 不直接修改工具配置。'}</p>
+    <p class="model-explain" role="status">{notice || `仅检测常用安装路径。导入后在 CC Switch 确认是否切换，${productName} 不直接修改工具配置。`}</p>
     {guide && <Dialog title={(guide === 'ccswitch' ? 'CC Switch' : tools[guide]) + ' 安装指南'} close={() => setGuide(undefined)}>
       <p>{guide === 'ccswitch' ? '从官方发布页下载适合这台 Mac 的版本，移入“应用程序”并打开一次。'
         : '按照官方指南安装命令行工具，完成后回到这里点“重新检测”。自定义路径下的工具可以直接在 CC Switch 中导入。'}</p>

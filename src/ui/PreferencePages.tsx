@@ -84,7 +84,7 @@ export function GeneralPage({ draft, edit, recognition }: {
           <h2>在此设备上使用</h2>
           <div class="toe-setting-row"><div>快速输入<p>{device === 'windows'
             ? '按 Ctrl + Enter 执行动作。默认可用 Ctrl + Alt + D 读取选区，Ctrl + Alt + S 框选截图。托盘菜单可管理快捷键。'
-            : device === 'android' ? '在其他应用中选中文字或图片，分享给 snug。核对内容后再点执行。'
+            : device === 'android' ? `在其他应用中选中文字或图片，分享给 ${productName}。核对内容后再点执行。`
               : '工作台按 ' + (draft.shortcuts?.run === 'Meta+Enter' ? '⌘' : 'Ctrl') + ' + Enter 执行动作。支持粘贴图片和文字。'}</p></div></div>
           <div class="toe-setting-row"><div>本机数据<p>笔记、动作、长期和个性记忆保存在此设备。清除应用或站点数据前，请导出重要笔记。</p></div></div>
           <div class="toe-setting-row"><div>模型连接<p>{keyPolicy}{device === 'web' ? '直接连接的 API 需允许此页面跨域访问。' : ''}</p></div></div>

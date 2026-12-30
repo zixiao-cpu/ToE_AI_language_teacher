@@ -4,7 +4,7 @@
 
 比如读论文时，只想弄懂眼前这句话。如果选中它就能看译文，就省去了复制原文、切换窗口、再打一遍「帮我翻译」这几步。toe-AI 把你用 LM Studio 或 Ollama 跑起来的本地模型接到划词菜单和截图工具里，也让你把常用指令存成按钮。
 
-[下载桌面版](#062-桌面试用版) · [连接本地模型](#配置模型服务) · [试做一个自己的按钮](#把常用提示词存成按钮)
+[下载 toe-AI](#下载) · [连接本地模型](#配置模型服务) · [试做一个自己的按钮](#把常用提示词存成按钮)
 
 ## 从这几件小事试起
 
@@ -21,27 +21,24 @@
 
 点「保存动作」。下次把会议记录粘贴到工作台，选「提取待办」执行，就不用再写一遍要求了。
 
+![toe-AI 0.6.3 在 macOS 上的微动作设置，右上角可新增动作](docs/desktop/toe-AI-actions.png)
+
 安装包不含模型权重或 API Key。本机模式连接这台设备上的模型服务，连接失败不会自动切到云端。也可以自行接入云端服务，发送前能预览并确认请求。详见[数据流向](#数据流向)。
 
-## 0.6.2 桌面试用版
+## 下载
 
-[Windows x64](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-windows-x64.zip) · [Windows ARM64](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-windows-arm64.zip) · [macOS 通用版](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-macOS-universal.zip) · [桌面合集](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-desktop.zip) · [SHA-256](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/SHA256SUMS.txt)
+[toe-AI 0.6.3 发布页](https://github.com/zixiao-cpu/toe-AI/releases/tag/v0.6.3) · [下载全部桌面版](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/toe-AI-0.6.3-desktop.zip) · [SHA-256 校验值](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/SHA256SUMS.txt)
 
-toe-AI 的 0.6.2 版发布时使用了 **snug** 这个名字，安装包、应用界面和下文的操作说明沿用该名称。Windows 版改进了启动故障提示、取词焦点检查和快速框选。操作步骤与实际验证范围见[桌面版说明](docs/desktop-0.6.2.md)。
-
-| 平台 | 如何打开 | 常用入口 |
+| 平台 | 下载 | 第一次打开 |
 | --- | --- | --- |
-| [Windows 11](windows/README.md) | Intel、AMD 电脑用 x64，Windows on Arm 用 ARM64。完整解压后打开 `snug.exe`。需有 WebView2 Evergreen 运行时。 | `Ctrl + Alt + D` 读取选区，`Ctrl + Alt + S` 框选截图，托盘管理快捷键。 |
-| [macOS 14 及以上](#macos-构建与升级) | Apple 芯片和 Intel 共用通用包。解压后打开 `snug.app`。 | `⌥ D` 取词，`⌥ S` 框选，Apple Vision 识别文字，菜单栏和浮窗。 |
+| [macOS 14 及以上](#macos-构建与升级) | [Apple 芯片和 Intel 通用包](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/toe-AI-0.6.3-macOS-universal.zip) | 解压后打开 `toe-AI.app`。按 `⌥ D` 读取选区，按 `⌥ S` 框选截图。 |
+| [Windows 11](windows/README.md) | [Intel / AMD 选 x64](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/toe-AI-0.6.3-windows-x64.zip) · [Arm 选 ARM64](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/toe-AI-0.6.3-windows-arm64.zip) | 完整解压后打开 `toe-AI.exe`。需安装 WebView2 Evergreen 运行时。按 `Ctrl + Alt + D` 取词，按 `Ctrl + Alt + S` 框选。 |
+| [Android 8.0 及以上](android/README.md) | [APK 安装包](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/toe-AI-0.6.3-android.apk) | 系统 WebView 需支持 Chromium 105 及以上。安装后选中文字，点「用 toe-AI 处理」，也可通过系统分享发送内容。 |
+| [网页版](web/README.md) | [网页和本机启动器](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.3/toe-AI-0.6.3-web.zip) | 解压后在含 `server.mjs` 的目录下用 Node.js 22.12+ 运行 `node server.mjs`，再打开 [127.0.0.1:4186](http://127.0.0.1:4186/)。 |
 
-请核对随包提供的 SHA-256。Windows 程序未做发布者签名，macOS 程序使用临时签名且未经公证。使用固定签名的开发者请保留原应用，按下文说明构建升级。两端分别保存数据，可用 Markdown 文件转移笔记。
+**从旧版升级**时，先保存草稿、备份重要笔记并退出旧版。toe-AI 保留了原应用标识和数据目录。网页版要用原来的浏览器和访问地址才能读取已存数据。各端的笔记可以通过 Markdown 文件转移。
 
-### Android 和网页
-
-本次发布只提供桌面安装包。以下说明适用于已有的 0.6.0 安装包，也可按[源码构建步骤](#从源码生成各端)生成新包。
-
-- [安卓](android/README.md)在 Android 8.0 及以上安装原 APK，系统 WebView 需支持 Chromium 105 及以上。可通过系统分享或「用 snug 处理」送入内容。原包使用本机测试证书。
-- [网页](web/README.md)在旧网页包目录用 Node.js 22.12+ 运行 `node server.mjs`，打开[本机工作台](http://127.0.0.1:4186/)。各网页来源独立保存数据。
+请核对下载文件的 SHA-256。macOS 通用包使用临时签名，未经公证，系统可能要求重新授权。已有固定签名的开发版请按[原签名方式](#在本机固定开发签名)升级。Windows 程序未做发布者签名。Android APK 使用本机测试证书，覆盖安装需要与旧包签名相同。
 
 ### 第一次使用
 
@@ -49,9 +46,7 @@ toe-AI 的 0.6.2 版发布时使用了 **snug** 这个名字，安装包、应�
 2. 在工作台粘贴原文并选择动作。点击执行按钮，或在原文框按 `Ctrl + Enter`（Mac 上按 `⌘ Enter`）。云端生成会先显示目标地址、模型、消息和相关记忆。想继续追问可打开「问答」。
 3. 处理结果需要长期保留时，点「存到箱子」。退出客户端或刷新网页会清空对话、工作台历史和短期记忆。**网页密钥刷新后需重新填写**。
 
-![桌面版连续问答，追问去掉 still 会如何改变句子的意思](docs/desktop/windows-conversation.png)
-
-上图和[翻译工作台](docs/desktop/windows-translation.png)来自 0.6.1 Windows ARM64 包。测试在 Mac 上用 Chrome 加载包内页面，调用同一包内的 C# 服务和本机 Muse Glimmer 模型。[上版记录](docs/desktop-0.6.1.md)保留了模型实测结果。
+[旧版翻译截图](docs/desktop/windows-translation.png)和[连续问答截图](docs/desktop/windows-conversation.png)来自 0.6.1 Windows ARM64 包。测试在 Mac 上用 Chrome 加载包内页面，调用同一包内的 C# 服务和本机 Muse Glimmer 模型。详见[模型实测记录](docs/desktop-0.6.1.md)。
 
 在 macOS 的离屏 WKWebView 中可看到[本机模型等待提示](docs/desktop/mac-local-wait.png)和[双段翻译结果](docs/desktop/mac-local-translation.png)。另保留了[早期 Mac 工作台](docs/translation.png)、0.6.0 网页版[翻译](docs/web-translation.png)、[连续问答](docs/web-conversation.png)和手机宽度的[翻译](docs/mobile-translation.png)、[连续问答](docs/mobile-conversation.png)。
 
@@ -64,16 +59,16 @@ toe-AI 的 0.6.2 版发布时使用了 **snug** 这个名字，安装包、应�
 | `npm run package:web` | 生成 `build/web/`，包含网页、零第三方依赖的启动器和使用说明。源码根目录可直接用 `npm run serve:web` 启动已构建的工作台。 |
 | `npm run build:windows` | 使用 .NET 10 SDK 交叉构建，在 `build/windows/` 生成 x64、ARM64 两份自带运行时的 ZIP。界面单独构建到 `.build/windows/ui/`，不覆盖本机网页目录。 |
 | `npm run build:android` | 在 macOS 或 Linux x64 上使用 JDK 17 或 21，脚本启用无界面模式，输出 `build/android/` 下的已签名 APK。 |
-| `npm run package:macos:universal` | 在 Mac 上打包 Apple 芯片和 Intel 通用版到 `build/macos/`，从成品中执行离屏自检，保留原有 `build/snug.app` 和本机签名配置。只需本机架构可用 `npm run package:macos`。 |
+| `npm run package:macos:universal` | 在 Mac 上打包 Apple 芯片和 Intel 通用版到 `build/macos/`，从成品中执行离屏自检，保留原有 `build/toe-AI.app` 和本机签名配置。只需本机架构可用 `npm run package:macos`。 |
 | `npm run package:desktop` | 校验三个已生成的桌面包和摘要，再汇总到 `build/`。需要 Python 3。只检查现有合集可用 `npm run package:desktop -- --verify`。 |
 
 ### macOS 构建与升级
 
-需要 Apple Command Line Tools（含 Swift 和 macOS SDK）。在安装好依赖的源码根目录运行 `npm start`，构建并打开 `build/snug.app`。如仅需打包，运行 `npm run build`。首次试用可以用临时签名。长期在本机开发，建议在首次授予系统权限之前配置固定签名。
+需要 Apple Command Line Tools（含 Swift 和 macOS SDK）。在安装好依赖的源码根目录运行 `npm start`，构建并打开 `build/toe-AI.app`。如仅需打包，运行 `npm run build`。首次试用可以用临时签名。长期在本机开发，建议在首次授予系统权限之前配置固定签名。
 
 只检查前端构建和原生编译时，运行 `npm run build -- --verify-only`。它不会创建或替换应用包。
 
-snug 沿用 ToE 的应用标识、模型配置、钥匙串服务和本机数据目录。首次切换时，请先保存需要的对话和草稿，再从菜单栏退出 ToE 并打开新版。旧版阅读、单词本与复习功能已移除。程序不会读取、迁移或删除旧版 SQLite 数据。查看历史收藏仍需使用原版应用。
+toe-AI 沿用旧版（snug 和 ToE）的应用标识、模型配置、钥匙串服务和本机数据目录。首次切换时，请先保存需要的对话和草稿，再从菜单栏退出旧版并打开新版。旧版阅读、单词本与复习功能已移除。程序不会读取、迁移或删除旧版 SQLite 数据。查看历史收藏仍需使用原版应用。
 
 ### 在本机固定开发签名
 
@@ -86,11 +81,11 @@ snug 沿用 ToE 的应用标识、模型配置、钥匙串服务和本机数据�
 
 ### 配置模型服务
 
-打开 **模型 → 添加渠道**。可先粘贴 Key 再填写地址，也可从「常用平台」选预设。点击「一键接入」后，snug 会向该地址请求模型列表并启用首个候选。读取列表成功只表示服务返回了模型，实际对话权限以服务商为准。
+打开 **模型 → 添加渠道**。可先粘贴 Key 再填写地址，也可从「常用平台」选预设。点击「一键接入」后，toe-AI 会向该地址请求模型列表并启用首个候选。读取列表成功只表示服务返回了模型，实际对话权限以服务商为准。
 
 ![模型页示例，使用离屏测试渠道展示收藏、切换和接入入口](docs/models.png)
 
-- **智能粘贴**支持整段中文配置、环境变量、简单 JSON 和带明文参数的 CC Switch 供应商链接。在地址框或密钥框粘贴，核对实际目标地址后再接入。snug 不主动读取剪贴板。
+- **智能粘贴**支持整段中文配置、环境变量、简单 JSON 和带明文参数的 CC Switch 供应商链接。在地址框或密钥框粘贴，核对实际目标地址后再接入。toe-AI 不主动读取剪贴板。
 - **高级设置**可修改名称、协议和模型 ID。列表接口不可用时，填写一个或多个 ID 并选择「只保留手填模型」，保存时跳过验证。点模型右侧的测试图标可发送固定短句 `Good morning.` 验证，服务商可能计费。
 - **切换模型**时，点击问答输入框或工作台顶部的模型名称。可以搜索、用方向键选择、回车确认。问答与工作台共用当前选择，箱子的本机问答只列出本地渠道。
 - **管理渠道**时，点击渠道名称，可以刷新、编辑或移除。点星标收藏模型。「设置 → 模型设置」仍可用，换地址或协议会保留原渠道。
@@ -102,17 +97,17 @@ snug 沿用 ToE 的应用标识、模型配置、钥匙串服务和本机数据�
 | [Ollama](https://docs.ollama.com/api/openai-compatibility) | 下载并启动本机模型，选择 Ollama 预设。默认地址为 `http://127.0.0.1:11434/v1`。 |
 | 自定义本机服务 | 填写 OpenAI 兼容接口地址。原生客户端只允许 `localhost`、`127.0.0.1` 和 `[::1]`。网页请使用前两种。 |
 | 云端 API | 使用自己的 Key 直连所填 HTTPS 地址。内置 OpenAI、DeepSeek、Claude、Gemini、通义千问、智谱、Kimi、火山方舟等预设。支持 OpenAI Chat Completions、[Responses](https://developers.openai.com/api/docs/guides/streaming-responses/)、[Anthropic Messages](https://platform.claude.com/docs/en/api/messages/create) 和 [Gemini 原生接口](https://ai.google.dev/api/generate-content)的文本对话。 |
-| snug AI 中转站 | 在「模型服务」点「接入 snug AI」。使用运营方提供的中转地址和用户 Key。预填地址的发行包只需填写 Key，接入后可在渠道详情查询剩余调用次数。[配置桌面发行包和独立 API 服务](relay/README.md)。 |
+| toe-AI 中转站 | 在「模型服务」点「接入 toe-AI」。使用运营方提供的中转地址和用户 Key。预填地址的发行包只需填写 Key，接入后可在渠道详情查询剩余调用次数。[配置桌面发行包和独立 API 服务](relay/README.md)。 |
 
-本地可点击「读取本地模型」选择模型。留空时，snug 通过 `GET /v1/models` 选择第一个候选，跳过常见嵌入、重排和云端模型名。服务不支持列出模型时，请手动填写 ID。首次加载模型可能较慢。
+本地可点击「读取本地模型」选择模型。留空时，toe-AI 通过 `GET /v1/models` 选择第一个候选，跳过常见嵌入、重排和云端模型名。服务不支持列出模型时，请手动填写 ID。首次加载模型可能较慢。
 
-在本机使用 Muse Glimmer 1.5 时，如果模型服务明确报告 Jinja 对话模板解析失败且尚未输出译文，snug 会用同一服务、同一模型的[文本补全接口](https://lmstudio.ai/docs/developer/openai-compat/completions)重试一次。其他模型和云端服务不会触发此重试。遇到模板错误时，也可以在设置中手动选择其他对话模型并测试连接。
+在本机使用 Muse Glimmer 1.5 时，如果模型服务明确报告 Jinja 对话模板解析失败且尚未输出译文，toe-AI 会用同一服务、同一模型的[文本补全接口](https://lmstudio.ai/docs/developer/openai-compat/completions)重试一次。其他模型和云端服务不会触发此重试。遇到模板错误时，也可以在设置中手动选择其他对话模型并测试连接。
 
 ### 在 macOS 用 CC Switch 配置编程工具
 
-打开「模型 → 工具配置」，选择已保存 Key 的渠道和模型。点击 Claude Code、Codex、Gemini CLI 或 OpenCode 旁的「一键配置」。核对后，snug 通过[供应商导入协议](https://github.com/farion1231/cc-switch/blob/main/docs/guides/deeplink-site-integration-guide-zh.md)把地址、模型、协议和明文密钥交给本机已验签的 CC Switch。在 CC Switch 的确认窗口选择是否切换。
+打开「模型 → 工具配置」，选择已保存 Key 的渠道和模型。点击 Claude Code、Codex、Gemini CLI 或 OpenCode 旁的「一键配置」。核对后，toe-AI 通过[供应商导入协议](https://github.com/farion1231/cc-switch/blob/main/docs/guides/deeplink-site-integration-guide-zh.md)把地址、模型、协议和明文密钥交给本机已验签的 CC Switch。在 CC Switch 的确认窗口选择是否切换。
 
-Claude Code 和 Codex 使用非原生协议时要在 CC Switch 启用本地路由。Gemini CLI 只接受 Gemini 原生协议。工具检测只查常用的可执行文件路径。snug 不读取、覆盖 CLI 配置文件，也不自动安装软件。移除 snug 渠道不会撤销已导出的凭据。
+Claude Code 和 Codex 使用非原生协议时要在 CC Switch 启用本地路由。Gemini CLI 只接受 Gemini 原生协议。工具检测只查常用的可执行文件路径。toe-AI 不读取、覆盖 CLI 配置文件，也不自动安装软件。移除 toe-AI 渠道不会撤销已导出的凭据。
 
 ## 常用操作
 
@@ -126,7 +121,7 @@ Claude Code 和 Codex 使用非原生协议时要在 CC Switch 启用本地路�
 | 设置 → 微动作 | 新增或编辑动作，配置提示词、入口、输出方式，勾选记忆类型和适用范围。可排序、停用、删除自定义动作或恢复内置动作的默认配置。变更立即生效。 |
 | 设置 | 在常规中设置默认字号和译文语言。macOS 还可设置划词方式和仅菜单栏运行。修改常规或模型设置后点「保存设置」。 |
 
-macOS 鼠标划词默认显示动作条，也可改为只响应快捷键。本机模式另可自动翻译。动作条的更多菜单显示其余动作。点浮窗上的关闭按钮或按 Esc 退出。问答生成时，第一次按 Esc 停止生成。关闭主窗口后仍可通过菜单栏操作 snug。
+macOS 鼠标划词默认显示动作条，也可改为只响应快捷键。本机模式另可自动翻译。动作条的更多菜单显示其余动作。点浮窗上的关闭按钮或按 Esc 退出。问答生成时，第一次按 Esc 停止生成。关闭主窗口后仍可通过菜单栏操作 toe-AI。
 
 在结果浮窗点「在工作台打开」时，如果工作台已有内容，会先询问是否替换。点「取消」或在确认时关闭主窗口，会回到浮窗，保留两边的内容。
 
@@ -140,7 +135,7 @@ macOS 鼠标划词默认显示动作条，也可改为只响应快捷键。本�
 
 ### 多会话问答
 
-- 点击「新对话」开始另一个话题。切换对话时，正在生成的回答会留在原会话继续。可按标题搜索、重命名或删除对话。对话和草稿只保留到退出 snug，需要长期保留的回答可点书签存到箱子。
+- 点击「新对话」开始另一个话题。切换对话时，正在生成的回答会留在原会话继续。可按标题搜索、重命名或删除对话。对话和草稿只保留到退出 toe-AI，需要长期保留的回答可点书签存到箱子。
 - 点击停止或按 Esc 可中断生成，查看已输出的内容。停止或请求失败后可点「重试」。点最近一条回答下的「重新生成」，成功后才会替换原回答。追问只附带当前会话中已完成的问答。
 - macOS 可在划词或截图动作条中选择「问答」。从箱子点「本机问答」会打开独立的本机会话。
 
@@ -185,7 +180,7 @@ macOS 鼠标划词默认显示动作条，也可改为只响应快捷键。本�
 
 | 类型 | 用途 | 保留时间 |
 | --- | --- | --- |
-| 短期记忆 | 当前任务的背景和临时要求 | 仅本次运行，退出 snug 后清除。Mac 仅关闭主窗口仍保留。 |
+| 短期记忆 | 当前任务的背景和临时要求 | 仅本次运行，退出 toe-AI 后清除。Mac 仅关闭主窗口仍保留。 |
 | 个性记忆 | 常用语气、措辞、格式等偏好 | 保存在本机。旧版偏好自动归入此类。 |
 | 长期记忆 | 长期使用的事实、项目背景或术语 | 保存在本机，直到删除或改为短期记忆。 |
 
@@ -214,7 +209,7 @@ macOS 的模型选项和动作保存在本机偏好设置。`~/Library/Applicati
 
 ## 开发和验证
 
-`npm run dev` 在独立的本机来源启动开发版，可直接连接允许跨域访问的服务并操作该来源的真实数据。`npm run build:web` 同时生成供 macOS 使用的 `dist/` 和供 Windows、安卓及网页使用的 `dist-portable/`。macOS 宿主使用 Swift、AppKit 和 WKWebView，共用界面使用 Preact 和 TypeScript，界面控件图标来自 Lucide。应用图标的[原图](native/Resources/snug.png)用于生成程序坞图标，[工作台图标](src/ui/logo.png)使用同一图标集中的 128 像素版本。
+`npm run dev` 在独立的本机来源启动开发版，可直接连接允许跨域访问的服务并操作该来源的真实数据。`npm run build:web` 同时生成供 macOS 使用的 `dist/` 和供 Windows、安卓及网页使用的 `dist-portable/`。macOS 宿主使用 Swift、AppKit 和 WKWebView，共用界面使用 Preact 和 TypeScript，界面控件图标来自 Lucide。应用图标的[原图](native/Resources/toe-AI.png)用于生成程序坞图标，[工作台图标](src/ui/logo.png)使用同一图标集中的 128 像素版本。
 
 | 模块 | 代码入口 |
 | --- | --- |

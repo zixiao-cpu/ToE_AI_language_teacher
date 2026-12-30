@@ -39,6 +39,8 @@ async function newPage(width = 1280, height = 800, platform = 'web', previous, a
     !/Failed to load resource.*(?:401|400)/.test(message.text())) errors.push(message.text().slice(0, 200)) })
   await page.goto(address)
   await page.locator('[data-platform=' + platform + '] .toe-tabs').waitFor()
+  assert.equal(await page.title(), 'toe-AI 工作台')
+  assert.equal(await page.locator('.toe-header .toe-brand').textContent(), 'toe-AI')
   return page
 }
 async function connect(page, address, key = '', format, manual) {
@@ -446,7 +448,7 @@ async function cloudTests(page) {
   await wait(page, '.toe-output [role=alert]', '原图仅限')
   assert.equal(cloud.length, count)
   await tab(page, '模型')
-  await button(page, '接入 snug AI').click()
+  await button(page, '接入 toe-AI').click()
   await dialog(page).locator('#channel-url').fill('https://relay.invalid/v1')
   await dialog(page).locator('#channel-key').fill(secret)
   await confirm(page, '一键接入')

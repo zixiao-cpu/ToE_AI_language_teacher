@@ -83,7 +83,7 @@ export function gateway(routes, ledger, { timeout = 120000, concurrency = 4, ori
       const client = ledger.authorize(req.headers.authorization)
       if (!client) return reply(res, 401, '无效或已停用的用户密钥。')
       if (req.method === 'GET' && req.url === '/v1/models') {
-        const data = [...routes.keys()].map(id => ({ id, object: 'model', owned_by: 'snug' }))
+        const data = [...routes.keys()].map(id => ({ id, object: 'model', owned_by: 'toe-AI' }))
         return reply(res, 200, { object: 'list', data })
       }
       if (req.method === 'GET' && req.url === '/v1/usage') {

@@ -270,7 +270,7 @@ internal static partial class Program
         var other = new SelectionTarget(900, own + 2, 901);
         const string busy = "前一个应用尚未响应，请稍后再试。";
         const string timedOut = "读取选区超时，请重试或手动粘贴。";
-        const string full = "两次取词仍未返回。请手动粘贴，或保存工作后重启 snug。";
+        const string full = "两次取词仍未返回。请手动粘贴，或保存工作后重启 toe-AI。";
         void Denied(SelectionTarget rejected, string expected, string label)
         {
             try

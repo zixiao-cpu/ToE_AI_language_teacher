@@ -7,7 +7,7 @@ const online = "; connect-src 'self' https: http://127.0.0.1:* http://localhost:
 
 function webShell() {
   return {
-    name: 'snug-installable-web',
+    name: 'toe-AI-installable-web',
     apply: 'build',
     enforce: 'post',
     generateBundle: {
@@ -31,7 +31,7 @@ function webShell() {
         const version = digest.update(worker).digest('hex').slice(0, 20)
         add('sw.js', worker.replace('__SHELL_VERSION__', version).replace('__SHELL_ASSETS__', JSON.stringify(assets.sort())))
         for (const [name, path] of Object.entries({
-          'snug.LICENSE': 'LICENSE', 'FlowTranslate.LICENSE': 'native/Vendor/FlowTranslate.LICENSE', 'preact.LICENSE': 'node_modules/preact/LICENSE',
+          'toe-AI.LICENSE': 'LICENSE', 'FlowTranslate.LICENSE': 'native/Vendor/FlowTranslate.LICENSE', 'preact.LICENSE': 'node_modules/preact/LICENSE',
           'lucide-preact.LICENSE': 'node_modules/lucide-preact/LICENSE',
         })) add('licenses/' + name, readFileSync(path))
       },

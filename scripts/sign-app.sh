@@ -11,7 +11,7 @@ requirement() {
 }
 
 identifier="$(/usr/bin/plutil -extract CFBundleIdentifier raw "$bundle/Contents/Info.plist")"
-[[ "$identifier" == com.zixiaocpu.toe ]] || fail "无法识别的 snug 应用标识。"
+[[ "$identifier" == com.zixiaocpu.toe ]] || fail "无法识别的 toe-AI 应用标识。"
 
 identity="${TOE_SIGN_IDENTITY:--}"
 pinned=""
@@ -40,7 +40,7 @@ if [[ "$identity" == "-" ]]; then
     echo "尚未选择开发证书，本次使用临时签名。可运行 npm run signing:local 固定本机签名。" >&2
 fi
 /usr/bin/codesign --force --sign "$identity" --timestamp=none "$bundle" ||
-    fail "snug 签名失败，请检查证书和钥匙串。已保留原应用。"
+    fail "toe-AI 签名失败，请检查证书和钥匙串。已保留原应用。"
 /usr/bin/codesign --verify --strict "$bundle"
 if [[ -n "$pinned" ]]; then
     /usr/bin/codesign --verify --strict -R="identifier \"$identifier\" and certificate leaf = H\"$pinned\"" "$bundle"
@@ -54,5 +54,5 @@ if [[ "$identity" != "-" ]]; then
             fail "更新前后签名身份不兼容，已保留原应用。"
         fi
     fi
-    echo "snug 固定签名校验通过。"
+    echo "toe-AI 固定签名校验通过。"
 fi

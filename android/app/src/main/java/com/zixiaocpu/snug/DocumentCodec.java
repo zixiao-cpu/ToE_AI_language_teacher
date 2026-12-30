@@ -18,16 +18,16 @@ final class DocumentCodec {
         String suffix = result.toLowerCase(Locale.ROOT).endsWith(".markdown") ? ".markdown" : ".md";
         if (result.toLowerCase(Locale.ROOT).endsWith(suffix)) result = result.substring(0, result.length() - suffix.length());
         result = result.replaceAll("^[. ]+|[. ]+$", "");
-        if (result.isEmpty()) result = "snug 摘录";
+        if (result.isEmpty()) result = "toe-AI 摘录";
         if (result.length() > 220) result = result.substring(0, 220);
         while (!result.isEmpty() && (result.getBytes(StandardCharsets.UTF_8).length > 240 || Character.isHighSurrogate(result.charAt(result.length() - 1)))) {
             result = result.substring(0, result.length() - 1);
         }
-        return (result.isEmpty() ? "snug 摘录" : result) + suffix;
+        return (result.isEmpty() ? "toe-AI 摘录" : result) + suffix;
     }
 
     static String importedName(String value) throws Failure {
-        if (value == null || value.isEmpty()) return "snug 摘录.md";
+        if (value == null || value.isEmpty()) return "toe-AI 摘录.md";
         String ext = value.toLowerCase(Locale.ROOT);
         if (!ext.endsWith(".md") && !ext.endsWith(".markdown")) throw new Failure("请选择 .md 或 .markdown 文件。");
         return markdownName(value);

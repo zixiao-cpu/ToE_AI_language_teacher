@@ -1,3 +1,4 @@
+import { productName } from '../../package.json'
 import { useState } from 'preact/hooks'
 import {
   ArrowRight, Boxes, Check, ChevronRight, Cloud, Heart, History, Monitor, PencilLine, Plus,
@@ -153,10 +154,10 @@ export default function ModelHub({ onSaved, adding }: Props) {
             </div>
           </div> : !directory.channels.some(c => c.platform) && <div class="model-snug">
             <img src={logo} width={44} height={44} alt="" />
-            <div><strong>snug AI 中转站</strong>
+            <div><strong>{productName} 中转站</strong>
               <p>{platformURL ? '使用一个 Key 接入多个模型。' : '已有中转地址和专属 Key？在这里统一接入。'}</p>
             </div>
-            <button class="toe-outlined" onClick={() => setForm({ platform: true })}>接入 snug AI <ArrowRight size={14} /></button>
+            <button class="toe-outlined" onClick={() => setForm({ platform: true })}>接入 {productName} <ArrowRight size={14} /></button>
           </div>}
           <div class="model-list-heading">
             <h2>可用模型</h2>

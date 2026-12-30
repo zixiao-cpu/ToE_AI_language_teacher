@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "snug 工作台",
-  "short_name": "snug",
+  "name": "toe-AI",
+  "short_name": "toe-AI",
   "description": "翻译、润色、问答与本机 Markdown 笔记",
   "lang": "zh-CN",
   "start_url": "./",

@@ -51,7 +51,7 @@ using (var pe = new PEReader(stream))
 }
 
 var files = Files(payload);
-using (var stream = File.OpenRead(files["snug.exe"]))
+using (var stream = File.OpenRead(files["toe-AI.exe"]))
 using (var pe = new PEReader(stream, PEStreamOptions.LeaveOpen))
 {
     var machine = arch switch
@@ -68,7 +68,7 @@ using (var pe = new PEReader(stream, PEStreamOptions.LeaveOpen))
     Verify(loaderPE.PEHeaders.CoffHeader.Machine == machine &&
         loaderPE.PEHeaders.CoffHeader.Characteristics.HasFlag(Characteristics.Dll),
         "WebView2 本机加载器与应用架构不一致。");
-    Verify(Bundle.Read(stream, "snug.dll").AsSpan().SequenceEqual(File.ReadAllBytes(assembly)),
+    Verify(Bundle.Read(stream, "toe-AI.dll").AsSpan().SequenceEqual(File.ReadAllBytes(assembly)),
         "最终 EXE 中的应用程序集与已校验资源不一致。");
     Verify(Bundle.Read(stream, "WebView2Loader.dll").AsSpan().SequenceEqual(File.ReadAllBytes(loader)),
         "最终 EXE 中的本机加载器与已校验架构不一致。");
@@ -78,7 +78,7 @@ using (var pe = new PEReader(stream, PEStreamOptions.LeaveOpen))
     stream.ReadExactly(tail);
     string bundle = Encoding.ASCII.GetString(tail).Replace('\\', '/');
     // CoreCLR itself is linked into the SDK's singlefilehost, not a separate coreclr.dll.
-    foreach (string reference in new[] { "snug.dll", "snug.runtimeconfig.json", "Microsoft.Web.WebView2.WinForms.dll",
+    foreach (string reference in new[] { "toe-AI.dll", "toe-AI.runtimeconfig.json", "Microsoft.Web.WebView2.WinForms.dll",
         $"runtimes/win-{arch}/native/WebView2Loader.dll", "System.Security.Cryptography.ProtectedData.dll",
         "UIAutomationClient.dll", "System.Private.CoreLib.dll" })
         Verify(bundle.Contains(reference, StringComparison.OrdinalIgnoreCase), $"缺少运行时组件 {reference}");
@@ -88,7 +88,7 @@ using (var output = ZipFile.Open(zip, ZipArchiveMode.Create, Encoding.UTF8))
 {
     foreach (var (key, path) in files)
     {
-        var entry = output.CreateEntry(key, key == "snug.exe" ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
+        var entry = output.CreateEntry(key, key == "toe-AI.exe" ? CompressionLevel.NoCompression : CompressionLevel.Optimal);
         entry.LastWriteTime = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero);
         using var source = File.OpenRead(path);
         using var target = entry.Open();

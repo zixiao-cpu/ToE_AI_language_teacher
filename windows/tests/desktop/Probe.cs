@@ -41,7 +41,7 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
             report.Begin("exit");
             if (!app!.CloseMainWindow()) throw new CheckFailed("Could not request a normal exit.");
             await app.WaitForExitAsync(budget.Token);
-            if (app.ExitCode != 0) throw new CheckFailed($"snug exited with status {app.ExitCode}.");
+            if (app.ExitCode != 0) throw new CheckFailed($"toe-AI exited with status {app.ExitCode}.");
             CheckBindings(available: true);
             report.Pass("Application closed normally and released both hotkeys.");
         }
@@ -76,14 +76,14 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
         while (timer.Elapsed.TotalSeconds < seconds)
         {
             budget.Token.ThrowIfCancellationRequested();
-            if (app is { HasExited: true }) throw new CheckFailed($"snug exited early ({app.ExitCode}).");
+            if (app is { HasExited: true }) throw new CheckFailed($"toe-AI exited early ({app.ExitCode}).");
             if (app != null)
             {
                 app.Refresh();
-                const string prefix = "snug · 诊断码 ";
+                const string prefix = "toe-AI · 诊断码 ";
                 string title = app.MainWindowTitle;
                 if (title.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(title.AsSpan(prefix.Length), out int code))
-                    throw new CheckFailed($"snug displayed native diagnostic {code}.");
+                    throw new CheckFailed($"toe-AI displayed native diagnostic {code}.");
             }
             try
             {
@@ -104,7 +104,7 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
         {
             bounds = Automation.Named(main, name);
             if (startup && bounds.IsEmpty && !Automation.Named(main, "复制下载地址").IsEmpty)
-                throw new CheckFailed("snug cannot load WebView2. Prepare the offline runtime inside the guest.");
+                throw new CheckFailed("toe-AI cannot load WebView2. Prepare the offline runtime inside the guest.");
             return bounds.Height >= minHeight && bounds.Width > 0;
         }, automation: true, startup: startup);
         return bounds;
@@ -126,7 +126,7 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
 
     private void SaveWindow(string file)
     {
-        if (app == null || !Desktop.OwnedBy(main, app.Id)) throw new CheckFailed("Lost snug window.");
+        if (app == null || !Desktop.OwnedBy(main, app.Id)) throw new CheckFailed("Lost toe-AI window.");
         using var image = Desktop.Pixels(main, Desktop.Client(main));
         image.Save(report.PathFor(file), ImageFormat.Png);
     }
@@ -141,14 +141,14 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
         // Enable only the accessibility tree on this child, with no debugging port.
         launch.Environment.Remove("WEBVIEW2_USER_DATA_FOLDER");
         launch.Environment["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--force-renderer-accessibility";
-        app = Process.Start(launch) ?? throw new CheckFailed("Unable to start snug.exe.");
+        app = Process.Start(launch) ?? throw new CheckFailed("Unable to start toe-AI.exe.");
         await UntilAsync("main window", () =>
         {
             main = app.MainWindowHandle;
             return Desktop.OwnedBy(main, app.Id) && Desktop.IsWindowVisible(main) &&
-                   app.MainWindowTitle == "snug";
+                   app.MainWindowTitle == "toe-AI";
         }, startup: true);
-        report.Pass($"snug started, guest DPI {fixture.DeviceDpi}, virtual screen {SystemInformation.VirtualScreen.Size}.");
+        report.Pass($"toe-AI started, guest DPI {fixture.DeviceDpi}, virtual screen {SystemInformation.VirtualScreen.Size}.");
         report.Begin("webview");
         await FindAsync("本次记录", startup: true);
         await FindAsync("设置");
@@ -221,7 +221,7 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
         report.Pass("Selection was not shared and the fixture retained focus.");
     }
 
-    private Task MainForegroundAsync() => UntilAsync("snug foreground", () =>
+    private Task MainForegroundAsync() => UntilAsync("toe-AI foreground", () =>
         Desktop.Foreground == main && Desktop.IsWindowVisible(main) && Desktop.OwnedBy(main, app!.Id));
 
     private async Task<nint> PickerAsync(bool verify, bool fast = false)
@@ -238,7 +238,7 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
         }
         Desktop.Press(fixture.Handle, Keys.S);
         nint overlay = 0;
-        await UntilAsync("a full-screen picker belonging to snug", () =>
+        await UntilAsync("a full-screen picker belonging to toe-AI", () =>
         {
             overlay = Desktop.Foreground;
             return overlay != main && Desktop.OwnedBy(overlay, app!.Id) &&
@@ -273,7 +273,7 @@ internal sealed class Probe(Options options, Fixture fixture, Report report)
             throw new CheckFailed("The source window lost focus after capture cancellation.");
         if (!await Task.Run(SampleIntact).WaitAsync(budget.Token))
             throw new CheckFailed("Cancelled capture produced a share or changed the workbench.");
-        report.Pass("Cancellation restored snug without a share or taking focus from the sample window.");
+        report.Pass("Cancellation restored toe-AI without a share or taking focus from the sample window.");
     }
 
     private async Task CheckImageAsync(bool fast)

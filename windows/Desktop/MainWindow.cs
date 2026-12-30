@@ -47,7 +47,7 @@ internal sealed partial class MainWindow : Form, IDesktop
     private readonly Bitmap mark;
     private readonly Label notice = new()
     {
-        Text = "正在打开 snug…",
+        Text = "正在打开 toe-AI…",
         Dock = DockStyle.Fill,
         AutoSize = true,
         Margin = Padding.Empty,
@@ -76,8 +76,8 @@ internal sealed partial class MainWindow : Form, IDesktop
         bridge = new Bridge(this, keys, new ModelClient());
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
-        Text = "snug";
-        using var icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("snug.ico")!;
+        Text = "toe-AI";
+        using var icon = Assembly.GetExecutingAssembly().GetManifestResourceStream("toe-AI.ico")!;
         logo = new Icon(icon);
         Icon = logo;
         BackColor = Color.White;
@@ -293,7 +293,7 @@ internal sealed partial class MainWindow : Form, IDesktop
             else if (testStage == WebViewStartup.Navigation)
                 Fail("无法打开内置工作台，请核对压缩包并重新解压。");
             else if (runtime != null)
-                Fail("无法使用指定的 WebView2 运行时。\r\n\r\n请检查固定版运行时的文件、架构和访问权限。\r\n如需使用系统运行时，请取消进程的目录设置后重新打开 snug。");
+                Fail("无法使用指定的 WebView2 运行时。\r\n\r\n请检查固定版运行时的文件、架构和访问权限。\r\n如需使用系统运行时，请取消进程的目录设置后重新打开 toe-AI。");
             else
                 Fail(RuntimeNotice(testStage == WebViewStartup.RuntimeMissing, creatingEnvironment),
                     runtime: true, retry: creatingEnvironment);
@@ -304,7 +304,7 @@ internal sealed partial class MainWindow : Form, IDesktop
         (missing ? "未找到可用的 WebView2 运行时。"
             : "无法加载 Microsoft Edge WebView2。请检查用户目录写入权限和运行时版本。") +
         "\r\n\r\n复制下方微软官网地址，在浏览器中下载并安装 Evergreen Runtime。\r\n" +
-        (retry ? "安装完成后点击「重试」。" : "安装或更新后，请关闭并重新打开 snug。");
+        (retry ? "安装完成后点击「重试」。" : "安装或更新后，请关闭并重新打开 toe-AI。");
 
     private void PresentPage(WebViewStartup attempt)
     {
@@ -373,7 +373,7 @@ internal sealed partial class MainWindow : Form, IDesktop
     {
         // Keep error codes visible even on a small, high-DPI recovery screen.
         // Never display exceptions, local paths or profile information.
-        Text = diagnostic is int code ? $"snug · 诊断码 {code}" : "snug";
+        Text = diagnostic is int code ? $"toe-AI · 诊断码 {code}" : "toe-AI";
         int split = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
         heading.Text = split > 0 ? text[..split] : "";
         heading.Visible = split > 0;
@@ -402,7 +402,7 @@ internal sealed partial class MainWindow : Form, IDesktop
         {
             if (testing) return false;
             BringUp();
-            return MessageBox.Show(this, "还有未保存的更改。要放弃更改并退出 snug 吗？", "尚未保存",
+            return MessageBox.Show(this, "还有未保存的更改。要放弃更改并退出 toe-AI 吗？", "尚未保存",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
         if (!closing && !exitGuard.Allow(bridge.Dirty && (!testing || checkingClose), Confirm))

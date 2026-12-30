@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
-PREFIX = f"snug-{VERSION}"
+PREFIX = f"toe-AI-{VERSION}"
 SCRIPT = "scripts/package-desktop.py"
 
 
@@ -43,7 +43,7 @@ def test(directory):
     windows = [f"build/windows/{PREFIX}-windows-{arch}.zip" for arch in ("x64", "arm64")]
     packages = windows + [f"build/macos/{PREFIX}-macOS-universal.zip"]
     for relative in (SCRIPT, "package.json", "docs/desktop-start.txt", "windows/使用说明.txt",
-                     "windows/Test-Snug.ps1", *packages, *(name + ".sha256" for name in packages)):
+                     "windows/Test-toe-AI.ps1", *packages, *(name + ".sha256" for name in packages)):
         target = directory / relative
         target.parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(ROOT / relative, target)
@@ -63,11 +63,11 @@ def test(directory):
     run(directory, rejected="EXE 架构不符")
     shutil.copyfile(ROOT / windows[0], x64)
     checksum(x64)
-    tester = directory / "windows/Test-Snug.ps1"
+    tester = directory / "windows/Test-toe-AI.ps1"
     with tester.open("a", encoding="utf-8") as file:
         file.write("\n# changed\n")
     run(directory, rejected="Windows 自检脚本与 EXE 不一致")
-    shutil.copyfile(ROOT / "windows/Test-Snug.ps1", tester)
+    shutil.copyfile(ROOT / "windows/Test-toe-AI.ps1", tester)
     if before != digest(bundle):
         raise AssertionError("打包失败时覆盖了已有合集")
 
@@ -77,7 +77,7 @@ def test(directory):
     run(directory, "--verify", rejected="桌面合集文件清单不符")
     mac = directory / packages[-1]
     with ZipFile(mac, "a") as archive:
-        archive.writestr("snug.app/Contents/Resources/licenses/config.txt", "example")
+        archive.writestr("toe-AI.app/Contents/Resources/licenses/config.txt", "example")
     checksum(mac)
     run(directory, rejected="意外的 Mac 文件")
     with ZipFile(mac, "a") as archive:
@@ -87,5 +87,5 @@ def test(directory):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory(prefix="snug 桌面 ") as temp:
+    with tempfile.TemporaryDirectory(prefix="toe-AI 桌面 ") as temp:
         test(Path(temp))

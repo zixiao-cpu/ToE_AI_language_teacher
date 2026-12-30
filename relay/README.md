@@ -1,6 +1,6 @@
-# snug AI 中转 API
+# toe-AI 中转 API
 
-snug 各端可直接使用自己的 Key，也可以连接这个独立服务。运营方在服务器配置上游服务商和可用模型，给每位用户发独立的 snug Key。snug 和其他兼容客户端用同一个 HTTPS 接口。当前版本提供 API 和本机管理命令，中转站的用户注册、支付和按 Token 结算尚未实现。
+toe-AI 各端可直接使用自己的 Key，也可以连接这个独立服务。运营方在服务器配置上游服务商和可用模型，给每位用户发独立的 toe-AI Key。toe-AI 和其他兼容客户端用同一个 HTTPS 接口。当前版本提供 API 和本机管理命令，中转站的用户注册、支付和按 Token 结算尚未实现。
 
 ## 1. 准备渠道
 
@@ -74,17 +74,17 @@ curl -sS -N "$base/v1/chat/completions" \
 
 `GET /healthz` 只检查服务是否运行。其余接口要求 Bearer 鉴权。`GET /v1/usage` 返回 `quota`、`used`、`remaining` 和 `rpm`。`POST /v1/chat/completions` 支持 JSON 和 SSE，单次上限为 1 MiB、256 条消息、一个候选，默认请求 4096 个输出 Token，最多 16384 个。上游超时为 120 秒，响应最多 8 MiB。具体能力受上游服务和模型限制。
 
-## 4. 接入 snug 和其他客户端
+## 4. 接入 toe-AI 和其他客户端
 
 1. 将自有 HTTPS 域名反向代理到同机回环地址。保留 `/v1` 路径和鉴权头，关闭 SSE 缓冲，设置足够的读取超时。确认代理和监控日志不收集鉴权头或正文。仅向有权使用这些上游服务的用户提供访问。
-2. 在「模型 → 接入 snug AI」填写完整 API 地址和**用户 Key**。其他客户端选择 OpenAI Chat Completions，使用相同地址、Key 和模型别名。用「查询剩余额度」确认账号是否生效。
+2. 在「模型 → 接入 toe-AI」填写完整 API 地址和**用户 Key**。其他客户端选择 OpenAI Chat Completions，使用相同地址、Key 和模型别名。用「查询剩余额度」确认账号是否生效。
 3. 希望用户只填 Key 时，在构建 macOS 应用时预填公开地址。下面的域名仅作示例，打包前替换成自己的地址。
 
 ```sh
 SNUG_API_BASE_URL=https://ai.example.com/v1 npm run build
 ```
 
-未预填地址的版本允许用户手填。各端在使用云端模型处理正文前仍会显示发送预览。中转服务独立运行，关闭 snug 不影响外部调用。可在不接入真实上游的情况下运行 `npm run test:relay` 和 `npm run test:models` 验证模拟调用。
+未预填地址的版本允许用户手填。各端在使用云端模型处理正文前仍会显示发送预览。中转服务独立运行，关闭 toe-AI 不影响外部调用。可在不接入真实上游的情况下运行 `npm run test:relay` 和 `npm run test:models` 验证模拟调用。
 
 ## 5. 允许指定网页连接
 

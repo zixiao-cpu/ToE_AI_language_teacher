@@ -9,11 +9,11 @@ import { tmpdir } from 'node:os'
 import { join, resolve, sep } from 'node:path'
 
 const version = JSON.parse(await readFile('package.json', 'utf8')).version
-const name = 'snug-' + version + '-web.zip'
+const name = 'toe-AI-' + version + '-web.zip'
 const archive = resolve('build/web', name)
 const digest = createHash('sha256').update(await readFile(archive)).digest('hex')
 assert.equal((await readFile(archive + '.sha256', 'utf8')).trim(), digest + '  ' + name)
-const folder = await mkdtemp(join(tmpdir(), 'snug-web-smoke-'))
+const folder = await mkdtemp(join(tmpdir(), 'toe-AI-web-smoke-'))
 
 async function check(args, target) {
   const child = spawn(process.execPath, ['server.mjs', '--port', '0', ...args], {
@@ -32,6 +32,9 @@ async function check(args, target) {
     const request = path => fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(4000) })
     const index = await request('')
     assert.equal(index.status, 200)
+    const manifest = await (await request('manifest.webmanifest')).json()
+    assert.equal(manifest.name, 'toe-AI')
+    assert.equal(manifest.short_name, 'toe-AI')
     assert.match(index.headers.get('content-security-policy'), /frame-ancestors 'none'/)
     const html = await index.text()
     assert.ok(html.includes("script-src 'self'"))

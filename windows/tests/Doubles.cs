@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Snug;
 
-// A reference table, not cryptography. Real DPAPI is exercised by snug.exe --self-test.
+// A reference table, not cryptography. Real DPAPI is exercised by toe-AI.exe --self-test.
 internal sealed class TestProtection : IKeyProtection
 {
     private readonly Dictionary<Guid, (byte[] Plain, byte[] Entropy)> records = [];

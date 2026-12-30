@@ -178,7 +178,7 @@ import WebKit
             try bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: ".build/qa-choices.png"))
         }
         try choose("translate")
-        guard let popup = NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible && $0.title == "snug · 翻译" }),
+        guard let popup = NSApp.windows.first(where: { $0 is NSPanel && $0.isVisible && $0.title == "toe-AI · 翻译" }),
               let result = popup.contentView?.subviews.compactMap({ $0 as? WKWebView }).first else { throw ToEError("Missing result panel") }
         try await wait(result, "document.querySelector('.toe-result')?.innerText==='大海还没睡醒。'")
         try await snapshot(result, "popup")
@@ -385,7 +385,7 @@ import WebKit
         try await js(save)
         try await wait(web, "document.querySelector('.toe-actions').innerText.includes('已保存')")
         guard shortcuts.conflicts.isEmpty, let oldToggle = shortcuts.registration(.toggle),
-              NSApp.mainMenu?.items.first?.submenu?.item(withTitle: "退出 snug")?.keyEquivalent == "q",
+              NSApp.mainMenu?.items.first?.submenu?.item(withTitle: "退出 toe-AI")?.keyEquivalent == "q",
               ["工作台", "问答", "箱子", "记忆", "模型"].allSatisfy({ NSApp.windowsMenu?.item(withTitle: $0)?.keyEquivalent == "" }),
               NSApp.mainMenu?.items.first?.submenu?.item(withTitle: "设置…")?.keyEquivalent == ""
         else { throw ToEError("Unexpected global or menu shortcut") }
@@ -447,7 +447,7 @@ import WebKit
         main.window.setContentSize(NSSize(width: 1040, height: 700))
         try await select("关于")
         try await wait(web, """
-            document.querySelector('.toe-profile strong')?.textContent === 'snug'
+            document.querySelector('.toe-profile strong')?.textContent === 'toe-AI'
             && document.querySelector('.toe-profile img')?.naturalWidth > 0
             && document.querySelector('.toe-profile img').src === document.querySelector('.toe-brand img').src
             """)

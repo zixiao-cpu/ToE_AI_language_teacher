@@ -37,7 +37,7 @@ try {
     assert.ok(files.includes('site/' + name) && worker.includes(JSON.stringify(name)), '离线资源遗漏 ' + name)
   }
   for (const name of ['server.mjs', 'README.md']) include(join(root, 'web', name), name)
-  const name = 'snug-' + version + '-web.zip'
+  const name = 'toe-AI-' + version + '-web.zip'
   const zip = join(stage, name)
   if (process.platform === 'win32') {
     execFileSync('tar.exe', ['-a', '-cf', zip, ...files], { cwd: payload, windowsHide: true })

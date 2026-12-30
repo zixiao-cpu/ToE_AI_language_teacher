@@ -2,13 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleIdentifier</key><string>com.zixiaocpu.toe</string>
-  <key>CFBundleName</key><string>snug</string>
-  <key>CFBundleDisplayName</key><string>snug</string>
-  <key>CFBundleExecutable</key><string>snug</string>
+  <key>CFBundleName</key><string>toe-AI</string>
+  <key>CFBundleDisplayName</key><string>toe-AI</string>
+  <key>CFBundleExecutable</key><string>toe-AI</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleIconFile</key><string>snug.icns</string>
-  <key>CFBundleShortVersionString</key><string>0.6.2</string>
-  <key>CFBundleVersion</key><string>12</string>
+  <key>CFBundleIconFile</key><string>toe-AI.icns</string>
+  <key>CFBundleShortVersionString</key><string>0.6.3</string>
+  <key>CFBundleVersion</key><string>13</string>
   <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
@@ -18,5 +18,5 @@
   </dict>
   <key>NSAccessibilityUsageDescription</key><string>读取你选中的文字，用于划词动作。</string>
   <key>NSScreenCaptureUsageDescription</key><string>只截取你框选的区域，在 Mac 上识别文字。</string>
-  <key>NSHumanReadableCopyright</key><string>© 2026 zixiao-cpu and snug contributors. MIT License.</string>
+  <key>NSHumanReadableCopyright</key><string>© 2026 zixiao-cpu and toe-AI contributors. MIT License.</string>
 </dict></plist>

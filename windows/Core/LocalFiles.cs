@@ -57,7 +57,7 @@ internal static class LocalFiles
         string safe = new(name.Take(length).Select(c =>
             "<>:\"/\\|?*".Contains(c) || char.IsControl(c) ? '_' : c).ToArray());
         safe = safe.Trim(' ', '.');
-        if (safe.Length == 0) return "snug.md";
+        if (safe.Length == 0) return "toe-AI.md";
         string prefix = safe.Split('.')[0].TrimEnd().ToUpperInvariant();
         if (prefix is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$" ||
             (prefix.Length == 4 && prefix[..3] is "COM" or "LPT" && "0123456789¹²³".Contains(prefix[3])))

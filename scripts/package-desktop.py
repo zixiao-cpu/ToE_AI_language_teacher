@@ -14,7 +14,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
-MAC = "snug.app/Contents/"
+MAC = "toe-AI.app/Contents/"
 
 
 def require(test, reason):
@@ -40,22 +40,22 @@ def windows_text(text):
 
 def verify_windows(archive, arch):
     names = set(archive.namelist())
-    licenses = {"snug.LICENSE", "preact.LICENSE", "lucide-preact.LICENSE", "FlowTranslate.LICENSE",
+    licenses = {"toe-AI.LICENSE", "preact.LICENSE", "lucide-preact.LICENSE", "FlowTranslate.LICENSE",
                 "dotnet.LICENSE.txt", "dotnet.NOTICES.txt", "WindowsDesktop.LICENSE.txt",
                 "WebView2.LICENSE.txt", "WebView2.NOTICE.txt"}
-    required = {"snug.exe", "Test-Snug.ps1", "使用说明.txt"} | {"licenses/" + n for n in licenses}
+    required = {"toe-AI.exe", "Test-toe-AI.ps1", "使用说明.txt"} | {"licenses/" + n for n in licenses}
     require(names == required and all(archive.getinfo(n).file_size for n in required), "Windows 文件清单不符")
-    with archive.open("snug.exe") as exe:
+    with archive.open("toe-AI.exe") as exe:
         header = exe.read(4096)
     require(len(header) >= 64, f"EXE 文件过短 {arch}")
     pe = struct.unpack_from("<I", header, 60)[0]
     expected = {"x64": 0x8664, "arm64": 0xAA64}[arch]
     require(pe + 6 <= len(header) and header[:2] == b"MZ" and header[pe:pe+4] == b"PE\0\0"
             and struct.unpack_from("<H", header, pe + 4)[0] == expected, f"EXE 架构不符 {arch}")
-    with archive.open("snug.exe") as exe:
+    with archive.open("toe-AI.exe") as exe:
         expected_hash = digest(exe)
-    ps = (ROOT / "windows/Test-Snug.ps1").read_text(encoding="utf-8")
-    require(ps.count("__SNUG_EXE_SHA256__") == 1 and archive.read("Test-Snug.ps1") ==
+    ps = (ROOT / "windows/Test-toe-AI.ps1").read_text(encoding="utf-8")
+    require(ps.count("__SNUG_EXE_SHA256__") == 1 and archive.read("Test-toe-AI.ps1") ==
             windows_text(ps.replace("__SNUG_EXE_SHA256__", expected_hash)), "Windows 自检脚本与 EXE 不一致")
     guide = (ROOT / "windows/使用说明.txt").read_text(encoding="utf-8")
     require(archive.read("使用说明.txt") == windows_text(guide), "Windows 使用说明与源码不一致")
@@ -63,8 +63,9 @@ def verify_windows(archive, arch):
 
 def verify_mac(archive):
     info = plistlib.loads(archive.read(MAC + "Info.plist"))
-    require(info.get("CFBundleShortVersionString") == VERSION and info.get("CFBundleExecutable") == "snug"
-            and "SnugAPIBaseURL" not in info, "Mac 版本或配置不符")
+    require(info.get("CFBundleShortVersionString") == VERSION and info.get("CFBundleExecutable") == "toe-AI"
+            and info.get("CFBundleName") == info.get("CFBundleDisplayName") == "toe-AI"
+            and info.get("CFBundleIconFile") == "toe-AI.icns" and "SnugAPIBaseURL" not in info, "Mac 版本或配置不符")
     exe = MAC + "MacOS/" + info["CFBundleExecutable"]
     require(archive.getinfo(exe).external_attr >> 16 & 0o111, "Mac 可执行权限缺失")
     with archive.open(exe) as f:
@@ -75,8 +76,8 @@ def verify_mac(archive):
     require({struct.unpack_from(">I", header, 8 + i * size)[0] for i in range(count)}
             == {0x01000007, 0x0100000C}, "Mac 包必须同时包含 Intel 和 Apple 芯片的程序")
     required = {
-        "Info.plist", "MacOS/snug", "_CodeSignature/CodeResources", "Resources/Actions.json",
-        "Resources/Shortcuts.json", "Resources/snug.icns", "Resources/web/index.html",
+        "Info.plist", "MacOS/toe-AI", "_CodeSignature/CodeResources", "Resources/Actions.json",
+        "Resources/Shortcuts.json", "Resources/toe-AI.icns", "Resources/web/index.html",
         "Resources/licenses/LICENSE", "Resources/licenses/FlowTranslate.LICENSE",
         "Resources/licenses/lucide-preact.LICENSE", "Resources/licenses/preact.LICENSE",
     }
@@ -138,7 +139,7 @@ def main():
     parser.add_argument("--verify", action="store_true", help="只读取现有压缩包和摘要，不重新打包")
     args = parser.parse_args()
     require(re.fullmatch(r"\d+\.\d+\.\d+", VERSION), "请先确认版本号")
-    prefix = f"snug-{VERSION}"
+    prefix = f"toe-AI-{VERSION}"
     stem = prefix + "-desktop"
     files = {}
     for arch in ["x64", "arm64", "universal"]:

@@ -34,7 +34,7 @@ function run() {
       console.error('无法启动中转服务，请检查端口。')
       process.exitCode = 1
     })
-    server.listen(port, '127.0.0.1', () => console.log('snug AI 正在监听 http://127.0.0.1:' + port + '/v1'))
+    server.listen(port, '127.0.0.1', () => console.log('toe-AI 正在监听 http://127.0.0.1:' + port + '/v1'))
     const close = () => server.close(() => ledger.close())
     process.once('SIGINT', close)
     process.once('SIGTERM', close)

@@ -1,3 +1,4 @@
+import { productName } from '../../package.json'
 import type { Clip, DocumentRef, Folder, Memory, VaultDoc } from '../bridge'
 import { builtins, type MicroAction } from '../actions/types'
 import { noteLimit } from './files'
@@ -10,7 +11,7 @@ const unavailable = () => new Error(device === 'android'
     : '无法打开本地数据。请允许此站点使用存储空间，并关闭其他旧版窗口后重试。')
 let connection: Promise<IDBDatabase> | undefined
 function openDB() {
-  if (!globalThis.isSecureContext || !crypto.randomUUID) throw new Error('请通过 HTTPS 或本机 localhost 打开 snug。')
+  if (!globalThis.isSecureContext || !crypto.randomUUID) throw new Error(`请通过 HTTPS 或本机 localhost 打开 ${productName}。`)
   if (connection) return connection
   connection = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('snug-workspace', 1)

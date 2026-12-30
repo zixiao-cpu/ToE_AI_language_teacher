@@ -39,9 +39,9 @@ public final class WebViewSmoke extends Instrumentation {
         try {
             runChecks();
             status = Activity.RESULT_OK;
-            result.putString("stream", "\nsnug Android smoke PASS\n");
+            result.putString("stream", "\ntoe-AI Android smoke PASS\n");
         } catch (Throwable failure) {
-            result.putString("stream", "\nsnug Android smoke FAIL (" + step + ", " + failure.getClass().getSimpleName() + ")\n");
+            result.putString("stream", "\ntoe-AI Android smoke FAIL (" + step + ", " + failure.getClass().getSimpleName() + ")\n");
         } finally {
             if (activity != null) runOnMainSync(activity::finish);
             finish(status, result);
@@ -60,7 +60,7 @@ public final class WebViewSmoke extends Instrumentation {
         step = "app, styles, origin and bridge";
         until("location.origin === 'https://snug.local' && isSecureContext && typeof crypto.randomUUID === 'function'"
             + " && typeof window.SnugNative?.postMessage === 'function' && typeof window.snugNativeEvent === 'function'"
-            + " && typeof window.snugBack === 'function' && document.styleSheets.length > 0"
+            + " && document.title === 'toe-AI 工作台' && typeof window.snugBack === 'function' && document.styleSheets.length > 0"
             + " && document.querySelector('[data-platform=android]')?.offsetWidth > 0"
             + " && document.querySelectorAll('button').length >= 4");
         step = "ACTION_SEND delivered only after ready";

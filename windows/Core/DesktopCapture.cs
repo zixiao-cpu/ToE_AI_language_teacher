@@ -50,7 +50,7 @@ internal sealed class CaptureWindows
 internal sealed class SelectionWorker
 {
     private const string Busy = "前一个应用尚未响应，请稍后再试。";
-    private const string Stalled = "两次取词仍未返回。请手动粘贴，或保存工作后重启 snug。";
+    private const string Stalled = "两次取词仍未返回。请手动粘贴，或保存工作后重启 toe-AI。";
 
     // The long-lived worker keeps only target identity and expiry, never
     // provider callbacks, cancellation sources, tasks or selection text.

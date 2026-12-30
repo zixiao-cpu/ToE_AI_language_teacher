@@ -52,6 +52,7 @@ internal static class Program
                 return 0;
             }
 
+            // Keep the legacy folder and activation event so old and new builds share one profile.
             string data = test ? (temporary = Directory.CreateTempSubdirectory("snug-check-")).FullName :
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "snug");
             Directory.CreateDirectory(data);
@@ -66,8 +67,8 @@ internal static class Program
         catch (Exception)
         {
             if (!test)
-                MessageBox.Show("无法启动 snug。请确认当前 Windows 账户有本机数据目录的写入权限，并检查 WebView2 运行时。",
-                    "snug", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法启动 toe-AI。请确认当前 Windows 账户有本机数据目录的写入权限，并检查 WebView2 运行时。",
+                    "toe-AI", MessageBoxButtons.OK, MessageBoxIcon.Error);
             result = 1;
         }
         finally
