@@ -1,12 +1,33 @@
-# ![snug · 跨平台 AI 工作台](docs/snug-cover.jpg)
+# ![toe-AI · 本地大模型能做什么？](docs/toe-AI-cover.jpg)
 
-在一处完成翻译、改写、总结、公式与表格整理、多轮问答和 Markdown 摘录。可以接入自己的本机模型，或在发送前预览并确认云端请求。仓库和安装包均不含模型权重和 API Key。
+在自己的电脑上跑起大模型，除了聊天，还能拿它做什么？**toe-AI** 想从每天都要重复的操作里找答案。
+
+比如读论文时，只想弄懂眼前这句话。如果选中它就能看译文，就省去了复制原文、切换窗口、再打一遍「帮我翻译」这几步。toe-AI 把你用 LM Studio 或 Ollama 跑起来的本地模型接到划词菜单和截图工具里，也让你把常用指令存成按钮。
+
+[下载桌面版](#062-桌面试用版) · [连接本地模型](#配置模型服务) · [试做一个自己的按钮](#把常用提示词存成按钮)
+
+## 从这几件小事试起
+
+- **读外文时**，在 Mac 上选中一句话，点「翻译」就能在浮窗里看译文。读到 *The sea was still half asleep.*，还可以选「问答」，追问「去掉 *still*，意思会怎么变？」
+- **写邮件时**，如果觉得「请尽快回复」太生硬，可以用「润色改写」试试礼貌邮件的语气，对照标出的增删，再决定怎么写。
+- **整理资料时**，框选 PDF 里复制不出来的表格，让本地视觉模型按行列还原，核对后粘贴到 Excel。遇到公式，也可以转成 LaTeX。
+- **回看笔记时**，打开存到「箱子」里的会议记录，点「本机问答」，直接问「这次讨论还有哪些问题没定下来？」
+
+### 把常用提示词存成按钮
+
+比如，每次开完会都要从一大段记录里找出谁答应了做什么。打开「设置 → 微动作 → 新增动作」，把动作命名为「提取待办」，在「系统指令」里填入下面这段话。
+
+> 只列出记录里明确约定的待办事项。每行写一件事，依次列出任务、负责人和截止日期。原文没写的字段标成「待确认」，不要把讨论中的建议当成已经决定的任务。
+
+点「保存动作」。下次把会议记录粘贴到工作台，选「提取待办」执行，就不用再写一遍要求了。
+
+安装包不含模型权重或 API Key。本机模式连接这台设备上的模型服务，连接失败不会自动切到云端。也可以自行接入云端服务，发送前能预览并确认请求。详见[数据流向](#数据流向)。
 
 ## 0.6.2 桌面试用版
 
-[Windows x64](https://github.com/zixiao-cpu/ToE_AI_language_teacher/releases/download/v0.6.2/snug-0.6.2-windows-x64.zip) · [Windows ARM64](https://github.com/zixiao-cpu/ToE_AI_language_teacher/releases/download/v0.6.2/snug-0.6.2-windows-arm64.zip) · [macOS 通用版](https://github.com/zixiao-cpu/ToE_AI_language_teacher/releases/download/v0.6.2/snug-0.6.2-macOS-universal.zip) · [桌面合集](https://github.com/zixiao-cpu/ToE_AI_language_teacher/releases/download/v0.6.2/snug-0.6.2-desktop.zip) · [SHA-256](https://github.com/zixiao-cpu/ToE_AI_language_teacher/releases/download/v0.6.2/SHA256SUMS.txt)
+[Windows x64](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-windows-x64.zip) · [Windows ARM64](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-windows-arm64.zip) · [macOS 通用版](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-macOS-universal.zip) · [桌面合集](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/snug-0.6.2-desktop.zip) · [SHA-256](https://github.com/zixiao-cpu/toe-AI/releases/download/v0.6.2/SHA256SUMS.txt)
 
-本次交付 Windows 和 macOS。两端都可以粘贴原文、使用本机模型和编辑 Markdown。Windows 版改进了启动故障提示、取词焦点检查和快速框选。操作步骤与实际验证范围见[桌面版说明](docs/desktop-0.6.2.md)。
+toe-AI 的 0.6.2 版发布时使用了 **snug** 这个名字，安装包、应用界面和下文的操作说明沿用该名称。Windows 版改进了启动故障提示、取词焦点检查和快速框选。操作步骤与实际验证范围见[桌面版说明](docs/desktop-0.6.2.md)。
 
 | 平台 | 如何打开 | 常用入口 |
 | --- | --- | --- |
