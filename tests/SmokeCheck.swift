@@ -119,7 +119,7 @@ import WebKit
         try await send()
         try await ready("document.querySelector('.qa-error')?.innerText.includes('429') && \(draft) === '重试测试'")
         try await click(".qa-error button")
-        try await ready("\(finished)?.innerText === '重试成功'")
+        try await ready("\(finished)?.textContent === '重试成功'")
         try await click("[aria-label=重新生成]")
         try await ready("document.querySelector('.qa-answer strong')?.textContent === '重试成功' && document.querySelectorAll('.qa-turn').length === 1")
         try await type("再举个例子")
