@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import CryptoKit
 
 struct LocalFiles {
     #if TOE_SMOKE || TOE_TEST
@@ -81,13 +82,18 @@ actor VaultStore {
     func connect(_ directory: URL) throws -> VaultFolder {
         let scoped = directory.startAccessingSecurityScopedResource()
         defer { if scoped { directory.stopAccessingSecurityScopedResource() } }
-        let info = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        let info = try directory.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .fileResourceIdentifierKey])
         guard directory.isFileURL, info.isDirectory == true, info.isSymbolicLink != true else { throw ToEError("请选择本机文件夹。") }
         var list = try grants()
         let data = try directory.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
         for (index, grant) in list.enumerated() {
             var stale = false
-            if let url = try? resolve(grant, stale: &stale), url.standardizedFileURL.path == directory.standardizedFileURL.path {
+            guard let url = try? resolve(grant, stale: &stale) else { continue }
+            // A case-insensitive volume can expose the same folder through two
+            // differently spelled paths. Keep its ID and any open document valid.
+            let existing = try? url.resourceValues(forKeys: [.fileResourceIdentifierKey])
+            if url.standardizedFileURL.path == directory.standardizedFileURL.path ||
+                info.fileResourceIdentifier?.isEqual(existing?.fileResourceIdentifier) == true {
                 list[index].bookmark = data
                 try LocalFiles.save(list, to: config)
                 return grant.folder
@@ -136,14 +142,21 @@ actor VaultStore {
     }
 
     private func supported(_ info: stat) -> Bool {
-        info.st_mode & S_IFMT == S_IFREG && info.st_nlink == 1 && info.st_size <= limit
+        info.st_mode & S_IFMT == S_IFREG && info.st_nlink == 1 && info.st_size <= limit &&
+            info.st_flags & UInt32(UF_HIDDEN) == 0
     }
 
-    private func metadata(_ fd: Int32) throws -> (size: Int, version: String, permissions: mode_t) {
+    private func metadata(_ fd: Int32) throws -> (size: Int, stamp: String, permissions: mode_t) {
         var info = stat()
-        guard fstat(fd, &info) == 0, supported(info) else { throw ToEError("仅支持 2 MB 以内且没有链接的普通文件。") }
+        guard fstat(fd, &info) == 0, supported(info) else { throw ToEError("仅支持 2 MB 以内、非隐藏且没有链接的普通文件。") }
         let time = info.st_mtimespec
         return (Int(info.st_size), "\(info.st_dev)-\(info.st_ino)-\(time.tv_sec)-\(time.tv_nsec)-\(info.st_size)", info.st_mode & 0o777)
+    }
+
+    // Sync clients can restore the previous modification time after replacing
+    // the contents in place. Compare bytes too, without persisting any text.
+    private func revision(_ stamp: String, bytes: Data) -> String {
+        stamp + ":" + Data(SHA256.hash(data: bytes)).base64EncodedString()
     }
 
     private func openNote(_ dir: Int32, _ file: String) throws -> FileHandle {
@@ -156,11 +169,12 @@ actor VaultStore {
     private func read(_ dir: Int32, folder: String, file: String) throws -> VaultDocument {
         let handle = try openNote(dir, file)
         defer { try? handle.close() }
-        let (size, version, _) = try metadata(handle.fileDescriptor)
+        let (size, stamp, _) = try metadata(handle.fileDescriptor)
         let data = try handle.read(upToCount: limit + 1) ?? Data()
-        guard data.count == size, let body = String(data: data, encoding: .utf8)
+        guard data.count == size, try metadata(handle.fileDescriptor).stamp == stamp,
+              let body = String(data: data, encoding: .utf8)
         else { throw ToEError("文件已变化或不是 UTF-8 编码。") }
-        return VaultDocument(folder: folder, file: file, version: version, body: body)
+        return VaultDocument(folder: folder, file: file, version: revision(stamp, bytes: data), body: body)
     }
 
     func read(folder: String, file: String) throws -> VaultDocument {
@@ -201,7 +215,8 @@ actor VaultStore {
         let source = try openNote(dir, file)
         defer { try? source.close() }
         let info = try metadata(source.fileDescriptor)
-        guard info.version == version else { throw conflict }
+        // The full content revision is checked immediately before the rename.
+        guard version.hasPrefix(info.stamp + ":") else { throw conflict }
         guard fcopyfile(source.fileDescriptor, destination, nil, copyfile_flags_t(COPYFILE_XATTR | COPYFILE_ACL)) == 0,
               fchmod(destination, info.permissions) == 0 else {
             throw ToEError("无法保留文件属性，原文件未更改。请将草稿另存为副本。")
@@ -218,7 +233,8 @@ actor VaultStore {
         guard fd >= 0 else { throw ToEError("箱子不可写，请检查文件夹权限。") }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         defer { try? handle.close(); unlinkat(dir, temp, 0) }
-        try handle.write(contentsOf: Data(body.utf8))
+        let data = Data(body.utf8)
+        try handle.write(contentsOf: data)
         if let version { try preserveAttributes(dir, file: file, version: version, to: fd) }
         try handle.synchronize()
         // The open descriptor follows the file through the rename. Reuse the exact
@@ -227,7 +243,7 @@ actor VaultStore {
         if let version { try check(dir, file, version) }
         guard renameatx_np(dir, temp, dir, file, version == nil ? UInt32(RENAME_EXCL) : 0) == 0
         else { throw ToEError("保存失败，请检查是否已存在同名文件。") }
-        return VaultDocument(folder: folder, file: file, version: saved.version, body: body)
+        return VaultDocument(folder: folder, file: file, version: revision(saved.stamp, bytes: data), body: body)
     }
 
     func collect(folder: String, clip: VaultClip) throws -> VaultDocument {

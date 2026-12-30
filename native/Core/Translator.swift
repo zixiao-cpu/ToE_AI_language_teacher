@@ -23,18 +23,33 @@ struct Translator {
     typealias Update = @MainActor (String) -> Void
     static let limit = 8_000
     private let service: Service
-    private let session: URLSession
+    private let configuration: URLSessionConfiguration
 
     init(_ service: Service, configuration: URLSessionConfiguration = .ephemeral) {
         self.service = service
-        let config = configuration
+        let config = configuration.copy() as! URLSessionConfiguration
         config.timeoutIntervalForRequest = 90
         config.timeoutIntervalForResource = 180
         config.urlCache = nil
         config.httpCookieStorage = nil
         config.urlCredentialStorage = nil
         if service.settings.provider == .local { config.connectionProxyDictionary = [:] }
-        session = URLSession(configuration: config, delegate: RejectRedirects(), delegateQueue: nil)
+        self.configuration = config
+    }
+
+    // Keep the inactivity limit separate from total time. A local model may
+    // continue to stream for minutes, even when no final text is visible yet.
+    func sessionConfiguration(generating: Bool) -> URLSessionConfiguration {
+        let config = configuration.copy() as! URLSessionConfiguration
+        if generating && service.settings.provider == .local {
+            config.timeoutIntervalForResource = 600
+        }
+        return config
+    }
+
+    private func makeSession(generating: Bool = false) -> URLSession {
+        URLSession(configuration: sessionConfiguration(generating: generating),
+                   delegate: RejectRedirects(), delegateQueue: nil)
     }
 
     private func request(for resource: String) throws -> URLRequest {
@@ -85,6 +100,7 @@ struct Translator {
     }
 
     func allowance() async throws -> Allowance {
+        let session = makeSession()
         defer { session.finishTasksAndInvalidate() }
         var info = try request(for: "usage")
         info.timeoutInterval = 12
@@ -105,7 +121,6 @@ struct Translator {
     }
 
     func availableModels() async throws -> [String] {
-        defer { session.finishTasksAndInvalidate() }
         do {
             return try await fetchModels()
         } catch let error as URLError {
@@ -118,10 +133,13 @@ struct Translator {
     }
 
     private func fetchModels() async throws -> [String] {
+        let session = makeSession()
+        defer { session.finishTasksAndInvalidate() }
         let settings = service.settings
         let unsupported = ["embed", "rerank", "whisper", "moderation", "dall-e", "text-to-speech",
                            "transcribe", "tts-", "realtime", "imagen-", "veo-", "gpt-image", "audio-preview"]
         var seen = Set<String>()
+        var cursors = Set<String>()
         var available = [String]()
         var page: URLQueryItem?
         var pages = 0
@@ -147,13 +165,14 @@ struct Translator {
                 if available.count == 2048 { return available }
             }
             page = nil
-            if settings.format == .gemini, let cursor = results.nextPageToken, !cursor.isEmpty {
-                page = URLQueryItem(name: "pageToken", value: cursor)
-            } else if settings.format == .anthropic, results.has_more == true, let cursor = results.last_id {
-                page = URLQueryItem(name: "after_id", value: cursor)
+            let cursor = settings.format == .gemini ? results.nextPageToken :
+                (settings.format == .anthropic && results.has_more == true ? results.last_id : nil)
+            if let cursor, !cursor.isEmpty, cursor.utf8.count <= 1024,
+               !service.containsSecret(cursor), !Settings.looksLikeSecret(cursor), cursors.insert(cursor).inserted {
+                page = URLQueryItem(name: settings.format == .gemini ? "pageToken" : "after_id", value: cursor)
             }
             pages += 1
-        } while page != nil && pages < 10 && (page?.value?.utf8.count ?? 0) <= 1024
+        } while page != nil && pages < 10
         guard !available.isEmpty else { throw ToEError(settings.provider == .local
             ? "没有可用的本地对话模型，请先在本地服务中加载模型。" : "未发现可用对话模型，请检查协议或手动填写模型 ID。") }
         return available
@@ -166,6 +185,8 @@ struct Translator {
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream, application/json", forHTTPHeaderField: "Accept")
+        let session = makeSession(generating: true)
+        defer { session.finishTasksAndInvalidate() }
         let (bytes, response) = try await session.bytes(for: request)
         defer { bytes.task.cancel() }
         // Some servers reject the prompt before opening a stream.
@@ -175,12 +196,13 @@ struct Translator {
             if let failure = ModelFailure.parse(data), failure != .generation { throw failure }
         }
         try check(response)
-        var decoder = TranslationStream(streaming: response.mimeType == "text/event-stream", format: service.settings.format)
+        var decoder = TranslationStream(streaming: response.mimeType == "text/event-stream",
+                                        format: service.settings.format, credential: service.key)
         var last = ContinuousClock.now - .seconds(1)
         for try await byte in bytes {
             try Task.checkCancellation()
             if try decoder.push(byte), ContinuousClock.now - last >= .milliseconds(35) {
-                let output = decoder.visible
+                let output = try decoder.preview()
                 if !output.isEmpty { await update(output) }
                 last = .now
             }
@@ -236,7 +258,6 @@ struct Translator {
 
     func complete(_ messages: [ChatMessage], image: String? = nil, selected: @MainActor (String) -> Void = { _ in },
                   update: @escaping Update) async throws -> String {
-        defer { session.finishTasksAndInvalidate() }
         try Task.checkCancellation()
         var settings = service.settings
         try settings.validate()
@@ -280,7 +301,11 @@ struct Translator {
             throw ToEError("服务回复格式不兼容，请检查渠道的接口协议和模型 ID。")
         } catch let error as URLError {
             if Task.isCancelled || error.code == .cancelled { throw CancellationError() }
-            if error.code == .timedOut { throw ToEError("服务响应超时，请检查模型是否已加载，或缩短原文再试。") }
+            if error.code == .timedOut {
+                throw ToEError(settings.provider == .local
+                    ? "本机模型响应超时。请检查模型是否仍在运行，或缩短原文后重试。"
+                    : "服务响应超时，请检查模型是否已加载，或缩短原文再试。")
+            }
             throw ToEError(settings.provider == .local
                 ? "无法连接本地模型。请启动 LM Studio 的本地服务器或 Ollama，并检查端口。"
                 : "无法连接云端服务，请检查网络、证书和 API 地址。")

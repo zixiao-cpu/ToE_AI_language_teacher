@@ -1,0 +1,40 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application' version '8.11.2'
+}
+
+def repo = rootDir.parentFile
+def meta = new JsonSlurper().parse(new File(repo, 'package.json'))
+def semver = meta.version.tokenize('.').collect { it as int }
+def stage = layout.buildDirectory.dir('generated/snug')
+
+android {
+    namespace 'com.zixiaocpu.snug'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.zixiaocpu.snug'
+        minSdk 26
+        targetSdk 36
+        versionCode semver[0] * 1000000 + semver[1] * 1000 + semver[2]
+        versionName meta.version
+    }
+    sourceSets.main {
+        assets.srcDir stage.map { it.dir('assets') }
+        res.srcDir stage.map { it.dir('res') }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+
+def stageWeb = tasks.register('stageSnugAssets', Exec) {
+    workingDir repo
+    doFirst { project.delete(stage.get().asFile) }
+    commandLine 'node', 'android/tools/stage.mjs', 'dist-portable', stage.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn(stageWeb) }

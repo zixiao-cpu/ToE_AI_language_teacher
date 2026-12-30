@@ -23,11 +23,57 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { throw new InvalidRequest() }
 }
 
-export function gateway(routes, ledger, { timeout = 120000, concurrency = 4 } = {}) {
+// Optional browser access. No wildcard, cookies or reflected origins. Keys and
+// quotas are still required on the actual request, including same-origin calls.
+export function webOrigins(value = '') {
+  if (!value.trim()) return new Set()
+  const origins = new Set()
+  for (const raw of value.split(',')) {
+    const name = raw.trim()
+    let url
+    try { url = new URL(name) } catch { /* report invalid input without echoing it */ }
+    const loopback = url && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
+    if (!url || name !== url.origin || name.includes('*') || url.port === '0' ||
+        (url.protocol !== 'https:' && !(loopback && url.protocol === 'http:'))) {
+      throw new Error('SNUG_WEB_ORIGINS 只接受 HTTPS 来源或本机 HTTP 来源，多个来源用逗号分隔，不要包含路径。')
+    }
+    origins.add(name)
+  }
+  return origins
+}
+
+function preflight(req, res, origins) {
+  const allowed = req.url === '/v1/chat/completions' ? 'POST'
+    : ['/v1/models', '/v1/usage'].includes(req.url) ? 'GET' : undefined
+  const origin = req.headers.origin
+  if (!allowed || !origin || !origins.has(origin)) return false
+  res.setHeader('access-control-allow-origin', origin)
+  if (req.method !== 'OPTIONS') return false
+  const names = (req.headers['access-control-request-headers'] || '').toLowerCase().split(',').map(s => s.trim())
+  if (req.headers['access-control-request-method'] !== allowed ||
+    names.some(name => !['', 'authorization', 'content-type', 'accept'].includes(name))) {
+    reply(res, 403, '该网页请求未获允许。')
+    return true
+  }
+  res.writeHead(204, {
+    'access-control-allow-methods': allowed,
+    'access-control-allow-headers': 'Authorization, Content-Type, Accept',
+    'access-control-max-age': '600',
+  })
+  res.end()
+  return true
+}
+
+export function gateway(routes, ledger, { timeout = 120000, concurrency = 4, origins = new Set() } = {}) {
   const active = new Map()
   return async (req, res) => {
     res.setHeader('cache-control', 'no-store')
     res.setHeader('x-content-type-options', 'nosniff')
+    if (origins.size) {
+      res.setHeader('vary', 'Origin')
+      if (preflight(req, res, origins)) return
+    }
+    if (req.method === 'OPTIONS') return reply(res, 403, '未为该来源启用跨域访问。')
     const controller = new AbortController()
     let outcome = 'failed', dispatched, deadline
     const abort = () => { if (!res.writableFinished) controller.abort() }

@@ -11,7 +11,9 @@ const replacement = '**重试成功**\n\n可以把这句话译成「清晨的大
 let retries = 0
 let pauses = 0
 const requests = []
-await runFixture({ model: 'qa-ui', args: ['--qa-smoke'], timeout: 45000 }, (req, res, { messages }) => {
+const offline = process.argv.includes('--offline')
+const args = offline ? ['--offline-smoke', '--chat-only'] : ['--qa-smoke']
+await runFixture({ model: 'qa-ui', args, timeout: 45000 }, (req, res, { messages }) => {
   assert.equal(req.url, '/v1/chat/completions')
   const prefix = source + '\n\n'
   const content = messages.at(-1).content
@@ -61,8 +63,9 @@ await runFixture({ model: 'qa-ui', args: ['--qa-smoke'], timeout: 45000 }, (req,
   write(result.slice(0, 2))
   setTimeout(() => { write(result.slice(2)); res.end('data: [DONE]\n\n') }, 90)
 })
-assert.deepEqual(requests, [
+const expected = [
   '这里的 still 是什么意思？', '暂停测试', '暂停测试', '重试测试', '重试测试', '重试测试', '再举个例子', source,
   '用大白话讲，这段话是什么意思？', '那 still 呢？', '暂停测试', '原图转写',
-])
+]
+assert.deepEqual(requests, offline ? expected.slice(0, 7) : expected)
 console.log('PASS Q&A with no system prompt, plain text context, history limits and no automatic request')

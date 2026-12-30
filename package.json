@@ -1,7 +1,7 @@
 {
   "name": "snug",
   "productName": "snug",
-  "version": "0.5.0",
+  "version": "0.6.2",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -11,26 +11,41 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "check": "tsc --noEmit",
-    "build:web": "npm run check && vite build",
-    "build": "npm run build:web && bash scripts/build-app.sh",
+    "build:web": "npm run build:mac-ui && vite build --mode portable",
+    "build": "npm run build:mac-ui && bash scripts/build-app.sh",
     "start": "npm run build && open build/snug.app",
     "relay": "node --experimental-sqlite relay/cli.mjs",
     "signing:local": "bash scripts/setup-local-signing.sh",
     "test": "npm run check && bash scripts/test.sh",
     "test:relay": "node --experimental-sqlite tests/relay.mjs",
-    "test:models": "npm run build:web && bash scripts/build-app.sh --smoke && node --experimental-sqlite tests/model-ui.mjs",
-    "test:desktop": "npm run build:web && bash scripts/build-app.sh --smoke && node tests/workflows.mjs --desktop",
-    "test:offline": "npm run build:web && bash scripts/build-app.sh --smoke && node tests/workflows.mjs",
-    "test:qa": "npm run build:web && bash scripts/build-app.sh --smoke && node --experimental-strip-types tests/questions.mjs",
+    "test:models": "npm run build:mac-ui && bash scripts/build-app.sh --smoke && node --experimental-sqlite tests/model-ui.mjs",
+    "test:desktop": "npm run build:mac-ui && bash scripts/build-app.sh --smoke && node tests/workflows.mjs --desktop",
+    "test:offline": "npm run build:mac-ui && bash scripts/build-app.sh --smoke && node tests/workflows.mjs",
+    "test:qa": "npm run build:mac-ui && bash scripts/build-app.sh --smoke && node --experimental-strip-types tests/questions.mjs",
     "test:selection": "bash scripts/test.sh selection",
     "test:signing": "bash scripts/test-signing.sh",
-    "test:model": "bash scripts/test.sh model"
+    "test:model": "bash scripts/test.sh model",
+    "test:model:workspace": "npm run build:mac-ui && bash scripts/build-app.sh --smoke && .build/toe-smoke --offline-smoke --local-workspace",
+    "build:mac-ui": "npm run check && vite build",
+    "build:portable": "npm run check && vite build --mode portable",
+    "build:windows": "npm run check && vite build --mode portable --outDir .build/windows/ui && node windows/build.mjs --isolated-ui",
+    "build:android": "bash android/build.sh",
+    "serve:web": "node web/server.mjs --root dist-portable",
+    "package:macos": "npm run build:mac-ui && bash scripts/package-macos.sh",
+    "package:macos:universal": "npm run build:mac-ui && bash scripts/package-macos.sh --universal",
+    "package:desktop": "python3 scripts/package-desktop.py",
+    "test:qa:offline": "npm run build:mac-ui && bash scripts/build-app.sh --smoke && node --experimental-strip-types tests/questions.mjs --offline",
+    "package:web": "npm run build:portable && node scripts/package-web.mjs",
+    "test:browser": "npm run build:portable && node tests/browser.mjs",
+    "test:browser:model": "npm run build:portable && node tests/browser-model.mjs",
+    "test:portable": "npm run check && node --experimental-strip-types tests/portable.mjs"
   },
   "dependencies": {
     "lucide-preact": "^0.562.0",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "playwright-core": "1.58.2",
     "typescript": "~5.9.3",
     "vite": "^7.3.1"
   }

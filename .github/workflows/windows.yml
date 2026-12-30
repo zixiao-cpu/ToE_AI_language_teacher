@@ -1,0 +1,55 @@
+name: Windows desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: windows/global.json
+      - run: npm ci
+      - name: Exercise native bridge and loopback transport
+        working-directory: windows
+        run: dotnet run --project tests/Snug.Tests.csproj -c Release
+      - name: Exercise the shared TypeScript client against the native bridge
+        run: node windows/tests/device.mjs
+      - name: Build and verify x64 and ARM64 packages
+        run: npm run build:windows
+      - name: Verify checksums for both architectures
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          foreach ($arch in 'x64', 'arm64') {
+            $archive = "build/windows/snug-$version-windows-$arch.zip"
+            $expected = (Get-Content -LiteralPath "$archive.sha256" -Raw).Split(' ')[0]
+            if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+              throw "SHA-256 mismatch for $arch."
+            }
+          }
+      - name: Run the bundled local checks, including the hidden WebView2 window
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          $archive = Get-Item -LiteralPath "build/windows/snug-$version-windows-x64.zip"
+          $folder = Join-Path $env:RUNNER_TEMP 'snug-check'
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath $folder
+          & (Join-Path $folder 'Test-Snug.ps1') -IncludeWebView
+          if ($LASTEXITCODE -ne 0) { throw "Local self-test failed with exit code $LASTEXITCODE." }

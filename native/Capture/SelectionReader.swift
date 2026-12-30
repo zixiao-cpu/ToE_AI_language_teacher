@@ -13,7 +13,9 @@ enum SelectionReader {
     static func isProtected(_ bundleID: String?) -> Bool {
         guard let bundleID else { return false }
         let id = bundleID.lowercased()
-        return blockedIdentifiers.contains(where: { id.hasPrefix($0) })
+        return blockedIdentifiers.contains { prefix in
+            id.hasPrefix(prefix) || (prefix.hasSuffix(".") && id == prefix.dropLast())
+        }
     }
 
     // AX is synchronous IPC. Keep it off the UI actor and bound waits on unresponsive apps.
@@ -35,13 +37,13 @@ enum SelectionReader {
         while let element = target, path.count < 7 {
             try Task.checkCancellation()
             AXUIElementSetMessagingTimeout(element, 0.2)
-            guard let role = try attribute(element, kAXRoleAttribute) as? String else { break }
-            if role == kAXApplicationRole || role == kAXWindowRole { break }
+            let role = try attribute(element, kAXRoleAttribute) as? String
             let subrole = try attribute(element, kAXSubroleAttribute) as? String
             let secure = try attribute(element, NSAccessibility.Attribute.containsProtectedContent.rawValue) as? Bool
             if secure == true || role == kAXSecureTextFieldSubrole || subrole == kAXSecureTextFieldSubrole {
                 throw CaptureError.protectedContent
             }
+            guard let role, role != kAXApplicationRole, role != kAXWindowRole else { break }
             path.append(element)
             target = try child(element, kAXParentAttribute)
         }

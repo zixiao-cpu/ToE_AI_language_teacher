@@ -3,7 +3,8 @@ import {
   ArrowRight, Boxes, Check, ChevronRight, Cloud, Heart, History, Monitor, PencilLine, Plus,
   RefreshCw, SlidersHorizontal, Star, Trash2, Unplug, X,
 } from 'lucide-preact'
-import { isNative, modelHub, testConnection, type Allowance, type ModelState, type Settings } from '../bridge'
+import { device, keyPolicy } from '../portable/device'
+import { isMac, isNative, modelHub, testConnection, type Allowance, type ModelState, type Settings } from '../bridge'
 import { CopyButton, IconButton, Spinner } from '../ui/common'
 import { Dialog } from '../ui/Dialog'
 import { useFeedback, useTask } from '../ui/hooks'
@@ -102,11 +103,11 @@ export default function ModelHub({ onSaved, adding }: Props) {
     }), text => { test(undefined); notify(text) })
   }
 
-  const disabled = !isNative || task.busy
+  const disabled = task.busy
   return <section class="model-hub" aria-label="模型中心">
     <aside>
       <nav aria-label="模型功能">
-        {(Object.keys(sections) as Section[]).map(page => {
+        {(Object.keys(sections) as Section[]).filter(id => isMac || id !== 'tools').map(page => {
           const { label, icon: Icon } = sections[page]
           return <button key={page} data-tab={page} aria-current={!channel && section === page ? 'page' : undefined}
             onClick={() => go(page)}><Icon size={17} />{label}</button>
@@ -132,11 +133,13 @@ export default function ModelHub({ onSaved, adding }: Props) {
             <h1>{channel?.name || '模型服务'}</h1>
             <button class="toe-primary" onClick={() => setForm({})}><Plus size={15} />添加渠道</button>
           </div>
+          {!isNative && active && (active.needsKey || active.provider === 'cloud' && !active.hasKey) && !channel &&
+            <p class="model-reconnect">当前渠道需要重新填写密钥。<button class="toe-link" onClick={() => setForm({ channel: active, platform: active.platform })}>编辑 {active.name}</button></p>}
           {channel ? <div class="model-detail">
             <div><ChannelIcon channel={channel} />
               <strong>{channel.provider === 'local' ? '本地' : '云端'}</strong>
               <span>{formats[channel.apiFormat]}</span>
-              <span>{channel.hasKey ? '密钥已保存' : '无密钥'}</span>
+              <span>{channel.needsKey ? '请重新填写密钥' : channel.hasKey ? (isNative ? '密钥已保存' : '密钥仅本页有效') : '无密钥'}</span>
             </div>
             <div class="model-endpoint"><span>{channel.baseURL}</span><CopyButton text={channel.baseURL} label="" title="复制平台地址" /></div>
             {channel.platform && <PlatformAllowance channel={channel} />}
@@ -195,10 +198,10 @@ export default function ModelHub({ onSaved, adding }: Props) {
             <strong>{query ? '没有匹配的模型' : '还没有收藏模型'}</strong>
             <button class="toe-link" onClick={() => { showFavorites(false); setQuery('') }}>查看全部模型</button>
           </div> : visible.length === 1 && !visible[0].model && <div class="model-local-tip">
-            <span>启动本地服务后，可以读取已下载的模型。</span>
+            <span>{!isMac && device === 'android' ? '本地地址指向这台手机。请先在手机上运行模型服务。' : '启动本地服务后，可以读取已下载的模型。'}</span>
             <button class="toe-link" disabled={disabled} onClick={() => refresh(visible[0].channel)}>读取模型列表</button>
           </div>}
-          {!isNative && <p class="model-explain">当前为网页预览，连接和切换模型请使用 snug 桌面应用。</p>}
+          {!isNative && <p class="model-explain">{keyPolicy}直接连接的服务需允许此页面跨域访问。</p>}
         </>}
     </div></div>
     {!testing && !removing && (task.error || task.busy || notice) &&

@@ -2,8 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   ArrowLeft, ArrowUpRight, Boxes, Brain, History, FolderOpen, PanelsTopLeft, MessagesSquare, Settings as SettingsIcon, Trash2,
 } from 'lucide-preact'
-import { getSettings, isNative, onShow, setWindowLayout, type Configuration, type Recognition, type Settings } from '../bridge'
-import { Brand, IconButton, historyLimit, languageLabels, type WorkItem } from './common'
+import { getSettings, isMac, onShow, setWindowLayout, type Configuration, type Recognition, type Settings, type ShowEvent } from '../bridge'
+import { device, embedded } from '../portable/device'
+import { NativeInput } from '../portable/Incoming'
+import { Brand, IconButton, languageLabels, type WorkItem } from './common'
+import { addRecent, historyLimit, selectedText, type Recent } from './history'
 import Workbench, { type WorkbenchHandle } from './Workbench'
 import { markdown, type Conversion } from '../actions/conversion'
 import Preferences, { type PreferenceSection } from './Preferences'
@@ -25,10 +28,8 @@ type Workspace = keyof typeof workspaces
 const workspaceIDs = Object.keys(workspaces) as Workspace[]
 type Page = Workspace | 'history' | PreferenceSection
 
-type Recent = WorkItem & { historyID: number }
-
 export default function App(initial: Configuration) {
-  const [page, setPage] = useState<Page>('translate')
+  const [page, setPage] = useState<Page>(initial.recovery ? 'vault' : 'translate')
   const [settings, setSettings] = useState(initial.settings)
   const [recognition, setRecognition] = useState(initial.recognition)
   const [actions, setActions] = useState(initial.actions)
@@ -37,6 +38,7 @@ export default function App(initial: Configuration) {
   const [localSettings, setLocalSettings] = useState<Settings>()
   const [picker, setPicker] = useState<{ anchor: HTMLElement; localOnly: boolean }>()
   const [adding, setAdding] = useState(false)
+  const [shareWaiting, setShareWaiting] = useState(false)
   function manageModels(add = false) {
     setPicker(undefined)
     setAdding(add)
@@ -73,7 +75,7 @@ export default function App(initial: Configuration) {
   }, [])
 
   useEffect(() => {
-    if (!isNative || !container.current) return
+    if (!isMac || !container.current) return
     const header = container.current.querySelector<HTMLElement>('.toe-header')
     const navigation = header?.querySelector('nav')
     const home = header?.querySelector<HTMLElement>('.toe-home')
@@ -94,10 +96,7 @@ export default function App(initial: Configuration) {
   // Workbench history stays in memory.
   function remember(item: WorkItem) {
     const saved = { ...item, historyID: ++nextID.current }
-    const fields = ['actionID', 'tone', 'text', 'target', 'source', 'format', 'result'] as const
-    // Only collapse duplicate, unedited results. Rerunning the same source must keep prior corrections.
-    setHistory(items => [saved, ...items.filter(other =>
-      other.revision || fields.some(key => other[key] !== item[key]))].slice(0, historyLimit))
+    setHistory(items => addRecent(saved, items))
     return saved.historyID
   }
 
@@ -105,23 +104,47 @@ export default function App(initial: Configuration) {
     setHistory(items => items.map(item => item.historyID === historyID ? { ...item, revision } : item))
   }
 
-  useEffect(() => onShow(event => {
+  function show(event: ShowEvent, beforeOpen?: () => Promise<void>) {
     if (event.page === 'refresh' || event.page === 'save') return
-    setPage(event.page === 'settings' ? 'general' : event.page)
+    const waitForAcceptance = device === 'windows' && event.page === 'translate' && event.text !== undefined
+    if (!waitForAcceptance) setPage(event.page === 'settings' ? 'general' : event.page)
     if (event.page === 'translate' && event.text !== undefined) {
-      return workbench.current?.open({
+      const opened = workbench.current?.open({
         actionID: event.actionID ?? 'translate', tone: event.tone ?? 'concise',
         name: actions.find(a => a.id === event.actionID)?.name ?? '翻译',
         text: event.text, result: event.result ?? '',
-        format: event.format, revision: event.revision, image: event.image,
+        format: event.format, revision: event.revision, passage: event.passage, image: event.image,
         target: event.target ?? settings.target, source: 'auto',
+      }, beforeOpen)
+      if (!waitForAcceptance) return opened
+      // Cancelling a replacement or failing to switch models must not
+      // unmount the page the user was working on.
+      return Promise.resolve(opened ?? false).then(accepted => {
+        if (accepted) setPage('translate')
+        return accepted
       })
     }
-  }), [settings.target, actions])
+  }
+  useEffect(() => onShow(show), [settings.target, actions])
+
+  useLayoutEffect(() => {
+    if (!embedded) return
+    window.snugBack = () => {
+      const dialog = Array.from(document.querySelectorAll('dialog[open]')).at(-1)
+      if (dialog) { dialog.dispatchEvent(new Event('cancel', { cancelable: true })); return true }
+      const back = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mobile-back]'))
+        .find(button => button.getClientRects().length || (page === 'vault' && button.dataset.mobileBack === 'draft'))
+      if (back) { if (!back.disabled) back.click(); return true }
+      if (!workspace) { setPage(origin.current); return true }
+      if (page !== 'translate') { setPage('translate'); return true }
+      return false
+    }
+    return () => { delete window.snugBack }
+  }, [workspace, page])
 
   const inSettings = !workspace && page !== 'history'
   return (
-    <div class="toe-app" data-native={isNative} ref={container}>
+    <div class="toe-app" data-native={isMac} data-platform={isMac ? 'mac' : device} data-page={page} ref={container}>
       <header class="toe-header">
         <button class="toe-home" aria-label="返回工作台" onClick={() => setPage('translate')}><Brand /></button>
         <div class="toe-tabs" role="group" aria-label="功能">
@@ -151,18 +174,19 @@ export default function App(initial: Configuration) {
           active={page === 'translate'} settings={settings} handle={workbench} revise={revise}
           openPreferences={openModels} openActions={() => setPage('actions')} remember={remember}
         />
-        <Vault active={page === 'vault'} onAsk={async text => ask(text, 'ask', await getSettings('local'))} />
+        <Vault recovery={initial.recovery} active={page === 'vault'} shortcuts={settings.shortcuts}
+          onAsk={async text => ask(text, 'ask', await getSettings('local'))} />
         <MemoryPage active={page === 'memory'} actions={actions} openActions={() => setPage('actions')} />
         <ChatWorkspace entry={chat} active={page === 'ask'} settings={settings} localSettings={localSettings}
           actions={actions} openModels={openModels} />
         {page === 'modelHub' && <ModelHub adding={adding} onSaved={saved} />}
         {picker && <ModelPicker {...picker} settings={picker.localOnly ? localSettings! : settings}
           close={() => setPicker(undefined)} manage={manageModels} saved={saved} />}
-        {inSettings && <Preferences section={page as PreferenceSection} onSectionChange={setPage} settings={settings} onSaved={saved}
+        {inSettings && <Preferences section={page as PreferenceSection} onSectionChange={setPage} settings={settings} onSaved={saved} shareWaiting={shareWaiting}
           actions={actions} onActionsChange={setActions} recognition={recognition} openModels={() => manageModels()} />}
         {page === 'history' && <section class="toe-history toe-scroll">
           <div class="toe-page-heading">
-            <div><h1>本次记录</h1><p>仅保留最近 {historyLimit} 条工作台记录，退出应用时清除。</p></div>
+            <div><h1>本次记录</h1><p>本次最多保留 {historyLimit} 条。长文较多时会提前清除旧记录，退出应用时全部清除。</p></div>
             {!!history.length && <button class="toe-outlined" onClick={() => setHistory([])}><Trash2 size={15} />清空记录</button>}
           </div>
           {!history.length && <div class="toe-empty-history">
@@ -170,11 +194,12 @@ export default function App(initial: Configuration) {
             <button class="toe-link" onClick={() => setPage('translate')}>去工作台</button>
           </div>}
           {history.map(item => <article key={item.historyID} class="toe-record">
-            <button class="toe-restore" aria-label={'查看记录 ' + item.text.slice(0, 64)}
+            <button class="toe-restore" aria-label={'查看记录 ' + selectedText(item).slice(0, 64)}
               onClick={() => { void workbench.current?.open(item); setPage('translate') }}>
               <span>
-                <small>{item.actionID === 'translate' ? languageLabels[item.source] + ' → ' + languageLabels[item.target] : item.name}</small>
-                <strong>{item.text}</strong>
+                <small>{item.actionID === 'translate' ? languageLabels[item.source] + ' → ' + languageLabels[item.target] : item.name}
+                  {item.passage && ` · 第 ${item.passage.start + 1}–${item.passage.end} 字，可恢复全文`}</small>
+                <strong>{selectedText(item)}</strong>
                 <span>{item.revision ? markdown(item.revision) : item.result}</span>
               </span>
               <ArrowUpRight size={18} />
@@ -183,6 +208,7 @@ export default function App(initial: Configuration) {
           </article>)}
         </section>}
       </main>
+      {embedded && <NativeInput settings={settings} actions={actions} save={saved} show={show} onWaiting={setShareWaiting} />}
     </div>
   )
 }

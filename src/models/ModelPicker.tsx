@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { Check, Plus, Search, SlidersHorizontal, Star, X } from 'lucide-preact'
-import { isNative, modelHub, type ModelState, type Settings } from '../bridge'
+import { modelHub, type ModelState, type Settings } from '../bridge'
 import { IconButton, Spinner } from '../ui/common'
 import { messageFor, useTask } from '../ui/hooks'
 import { choices, matches, modelTitle, modelKey, type ModelRef } from './catalog'
@@ -45,13 +45,22 @@ export default function ModelPicker({ anchor, localOnly, settings, close, manage
   const { run, busy, error } = useTask()
   useLayoutEffect(() => {
     const dialog = ref.current!
+    // showModal focuses the first input by default. On touch devices this
+    // would summon the keyboard over the list before the user starts a search.
+    const touch = matchMedia('(pointer: coarse)').matches
+    const search = dialog.querySelector('input')!
+    if (touch) search.disabled = true
     dialog.showModal()
+    if (touch) {
+      dialog.focus()
+      search.disabled = false
+    }
     function place() {
       const rect = anchor.getBoundingClientRect()
       const below = innerHeight - rect.bottom
       const room = rect.top - (document.querySelector('.toe-header')?.getBoundingClientRect().bottom ?? 0)
       const above = room > below
-      const max = Math.max(210, (above ? room : below) - 16)
+      const max = Math.min(innerHeight - 16, Math.max(210, (above ? room : below) - 16))
       const left = Math.min(rect.x, innerWidth - dialog.offsetWidth - 12)
       dialog.style.maxHeight = max + 'px'
       dialog.style.left = Math.max(12, left) + 'px'
@@ -59,7 +68,7 @@ export default function ModelPicker({ anchor, localOnly, settings, close, manage
       dialog.style.bottom = above ? Math.min(innerHeight - max - 8, innerHeight - rect.top + 6) + 'px' : 'auto'
     }
     place()
-    dialog.querySelector('input')?.focus()
+    if (!touch) search.focus()
     window.addEventListener('resize', place)
     return () => { window.removeEventListener('resize', place); dialog.close() }
   }, [anchor])
@@ -78,14 +87,13 @@ export default function ModelPicker({ anchor, localOnly, settings, close, manage
       ['所有模型', all.filter(item => !grouped.has(item))]]
 
   function choose(item: ModelRef) {
-    if (!isNative) return
     void run(() => modelHub.select(item, localOnly), next => { saved(next.settings); close() })
   }
 
   return <dialog ref={ref} class="model-picker" aria-label="切换模型"
     onCancel={e => { e.preventDefault(); if (!busy) close() }} onClick={e => { if (!busy && e.target === ref.current) close() }}
     onKeyDown={e => {
-      if (e.isComposing) return
+      if (e.isComposing || e.keyCode === 229) return
       const node = ref.current!
       const search = node.querySelector('input')!
       const items = [search, ...node.querySelectorAll<HTMLButtonElement>('.model-pick-item:enabled')]
@@ -107,7 +115,7 @@ export default function ModelPicker({ anchor, localOnly, settings, close, manage
               const current = item.id === (settings.channelID || state?.settings.channelID) && item.model === settings.model
               return <button key={modelKey(item)} class="model-pick-item"
                 title={modelTitle(item.model) + ' · ' + item.channel.name} aria-pressed={current}
-                disabled={busy || !isNative} onClick={() => choose(item)}>
+                disabled={busy} onClick={() => choose(item)}>
                 <span>{modelTitle(item.model)}</span>
                 <small>{item.channel.name}</small>
                 {current && <Check size={14} />}

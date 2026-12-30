@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks'
 import type { ComponentChildren } from 'preact'
 import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Clock3, PencilLine, Plus, Search, Trash2, UserRound } from 'lucide-preact'
-import { memories, saveActions, type Memory } from '../bridge'
+import { isMac, memories, saveActions, type Memory } from '../bridge'
 import { Dialog } from '../ui/Dialog'
 import { Choice, IconButton } from '../ui/common'
 import { useList, useTask } from '../ui/hooks'
@@ -10,12 +10,12 @@ import { MemoryEditor, memoryHints, ScopePicker } from './Memory'
 import './actions.css'
 
 const isBuiltin = (id: string) => builtins.some(a => a.id === id)
-const triggers = Object.keys(entries) as Trigger[]
+const triggers: Trigger[] = isMac ? Object.keys(entries) as Trigger[] : ['workbench']
 const kindIDs = Object.keys(memoryKinds) as MemoryKind[]
 const entryLabel = (id: string, t: Trigger) => id === 'ask' && t === 'workbench' ? '问答页' : entries[t]
 
 function actionDetail(action: MicroAction) {
-  const sources = action.triggers.map(t => entryLabel(action.id, t)).join(' / ')
+  const sources = action.triggers.filter(t => triggers.includes(t)).map(t => entryLabel(action.id, t)).join(' / ')
   const kinds = kindIDs.filter(kind => action.memoryKinds.includes(kind)).map(kind => memoryKinds[kind])
   return [modes[action.outputMode], sources, kinds.join('、')].filter(Boolean).join(' · ')
 }
@@ -45,7 +45,7 @@ export function ActionSettings({ actions, onChange }: Props) {
   const notice = error && <p role="alert" class="toe-danger">{error}</p>
   return <section class="manager">
     <header class="toe-page-heading">
-      <div><h1>微动作</h1><p>调整顺序、适用入口和指令，修改后立即生效。</p></div>
+      <div><h1>微动作</h1><p>{isMac ? '调整顺序、适用入口和指令，修改后立即生效。' : '调整工作台动作的顺序和指令，保存后立即生效。'}</p></div>
       <button type="button" class="toe-primary" disabled={busy} onClick={() => edit({
         id: crypto.randomUUID(), name: '', prompt: '', enabled: true, triggers, outputMode: 'stream',
         memoryScope: 'general', memoryKinds: [],
@@ -62,10 +62,10 @@ export function ActionSettings({ actions, onChange }: Props) {
       disabled={!draft.name.trim() || !draft.triggers.length || (!draft.prompt.trim() && draft.outputMode !== 'chat')}
       extra={isBuiltin(draft.id) && <button class="toe-link" onClick={() => edit(builtins.find(a => a.id === draft.id))}>恢复默认</button>}>
       <label>动作名称<input maxlength={24} value={draft.name} onInput={e => patch({ name: e.currentTarget.value })} /></label>
-      <div class="entry-options">{triggers.map(t =>
+      {isMac && <div class="entry-options">{triggers.map(t =>
         <label key={t}><input type="checkbox" checked={draft.triggers.includes(t)}
           onChange={e => patch({ triggers: e.currentTarget.checked ? [...draft.triggers, t] : draft.triggers.filter(x => x !== t) })} />
-          {entryLabel(draft.id, t)}</label>)}</div>
+          {entryLabel(draft.id, t)}</label>)}</div>}
       <label>输出方式<Choice value={draft.outputMode} options={modes} disabled={isBuiltin(draft.id)}
         onChange={outputMode => patch({ outputMode })} /></label>
       <label>系统指令<textarea rows={5} value={draft.prompt} maxlength={4000} placeholder="说明任务、语气和输出格式"

@@ -58,6 +58,34 @@ extension Settings {
         KeyboardShortcut(id, overrides: shortcuts)
     }
 
+    // Reserving a settings draft and applying it must use the same set. While
+    // paused, the OS should never receive a capture or selection registration.
+    func globalShortcuts(paused: Bool) -> [(ShortcutID, KeyboardShortcut)] {
+        ShortcutID.global.compactMap { id in
+            guard !paused || id == .toggle, let key = shortcut(id) else { return nil }
+            return (id, key)
+        }
+    }
+
+    // Saved shortcuts predate some commands and reserved combinations. Preserve
+    // explicit choices first. If a binding is unsafe or clashes, disable that
+    // command instead of silently registering a different global shortcut.
+    mutating func restoreShortcuts() {
+        guard let saved = shortcuts else { return }
+        var restored = [String: String]()
+        var used = Set<String>()
+        for explicit in [true, false] {
+            for id in ShortcutID.allCases where (saved[id.rawValue] != nil) == explicit {
+                guard let key = shortcut(id), used.insert(key.binding).inserted else {
+                    restored[id.rawValue] = ""
+                    continue
+                }
+                if explicit { restored[id.rawValue] = key.binding }
+            }
+        }
+        shortcuts = restored
+    }
+
     func validateShortcuts() throws {
         guard let shortcuts else { return }
         let invalid = ToEError("快捷键无效，请重新录入组合键。")

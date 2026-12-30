@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 import WebKit
 
 // Non-activating native host with isolated settings and no user permissions.
@@ -21,13 +22,32 @@ import WebKit
     }
 
     private static func check() async throws {
+        // Inspect a synthetic event without registering a hotkey, dispatching
+        // keystrokes, requesting permissions, or depending on the active layout.
+        let flags: NSEvent.ModifierFlags = [.control, .option, .shift, .command, .capsLock]
+        guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags,
+            timestamp: 0, windowNumber: 0, context: nil, characters: "ø", charactersIgnoringModifiers: "d",
+            isARepeat: false, keyCode: UInt16(kVK_ANSI_D)) else { throw ToEError("Could not create local event") }
+        let binding = KeyboardShortcut.recorded(event)
+        guard binding == "Control+Alt+Shift+Meta+KeyD",
+              let recorded = KeyboardShortcut(.selection, overrides: ["selection": binding]),
+              recorded.carbonFlags == UInt32(controlKey | optionKey | shiftKey | cmdKey) else {
+            throw ToEError("Incorrect physical key or Carbon modifier flags")
+        }
+        print("PASS local physical key and Carbon modifier mapping")
+
         let suite = "ToE-offline-" + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let prefs = Preferences(defaults: defaults, secrets: NoSecrets())
         let env = ProcessInfo.processInfo.environment
-        let origin = env["TOE_TEST_URL"]!
-        _ = try prefs.save(Settings(baseURL: origin, model: env["TOE_TEST_MODEL"]!), apiKey: nil)
+        let live = CommandLine.arguments.contains("--local-workspace")
+        guard let origin = env["TOE_TEST_URL"], let model = env["TOE_TEST_MODEL"],
+              !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !live || origin == "http://127.0.0.1:1234/v1" else {
+            throw ToEError("请明确提供本机 TOE_TEST_URL 和已加载的 TOE_TEST_MODEL。")
+        }
+        _ = try prefs.save(Settings(baseURL: origin, model: model), apiKey: nil)
         let fixture = LocalFiles.home.appendingPathComponent("Notes")
         let archive = LocalFiles.home.appendingPathComponent("Archive")
         defer { try? FileManager.default.removeItem(at: LocalFiles.home) }
@@ -50,8 +70,33 @@ import WebKit
             try await wait("q('\(selector)')")
             try await js("q('\(selector)').click()")
         }
-        func ready() async throws {
-            try await wait("!window.reloading && document.querySelector('.toe-translator:not([hidden]) textarea')")
+        func checkExit(dirty: Bool) async throws {
+            for _ in 0..<120 where main.window.isDocumentEdited != dirty {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            var prompted = false
+            let cancel = main.terminationReply { prompted = true; return false }
+            if !main.window.isVisible && !main.window.isMiniaturized {
+                guard main.reopenPage == (dirty ? "vault" : "translate") else {
+                    throw ToEError("Hidden window reopened away from the note draft")
+                }
+            }
+            if !dirty {
+                let released = try await web.callAsyncJavaScript("""
+                    const next = await window.webkit.messageHandlers.toe.postMessage({ action:'configuration', id:9913, payload:{} })
+                    return !next.recovery
+                    """, arguments: [:], contentWorld: .page)
+                guard released as? Bool == true else { throw ToEError("Clean note retained a recovery copy") }
+            }
+            guard main.window.isDocumentEdited == dirty, prompted == dirty,
+                  cancel == (dirty ? .terminateCancel : .terminateNow),
+                  main.terminationReply(confirmDiscard: { true }) == .terminateNow else {
+                throw ToEError("Vault quit protection mismatch")
+            }
+        }
+        func ready(recovering: Bool = false) async throws {
+            let target = recovering ? ".vault:not([hidden]) .vault-editor" : ".toe-translator:not([hidden]) textarea"
+            try await wait("!window.reloading && document.querySelector('\(target)')")
             try await js("""
                 window.q = selector => document.querySelector(selector)
                 window.press = (code, flags = {}, target = window) =>
@@ -64,7 +109,85 @@ import WebKit
                 void 0
                 """)
         }
+        func checkLocalWorkspace() async throws {
+            guard NSApp.activationPolicy() == .prohibited, !main.window.isVisible else {
+                throw ToEError("本机实测需要离屏窗口。")
+            }
+            // With a real local model, interrupt an active request, retry the
+            // same text, then verify both the saved note and the history entry.
+            let source = "The release was delayed by two weeks.\n\nThe team will use the extra time to test the new version."
+            _ = try await web.callAsyncJavaScript("input('.toe-input textarea', text)",
+                                                  arguments: ["text": source], contentWorld: .page)
+            try await click(".toe-input .toe-primary:enabled")
+            try await wait("q('.toe-output').ariaBusy === 'true' || q('.toe-result') || q('.toe-output [role=alert]')")
+            try await Task.sleep(for: .seconds(1))
+            let stopped = try await web.evaluateJavaScript("""
+                (() => {
+                    const stop = q('.toe-input .toe-primary')
+                    if (stop.textContent !== '停止') return false
+                    stop.click()
+                    return true
+                })()
+                """) as? Bool == true
+            if stopped {
+                try await wait("q('.toe-output').ariaBusy === 'false' && !q('.reply-clock') && !q('.toe-result')")
+                guard try await web.evaluateJavaScript("q('.toe-input textarea').value") as? String == source else {
+                    throw ToEError("停止时原文丢失。")
+                }
+                for _ in 0..<100 where prefs.usage.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
+                guard prefs.usage.first?.status == "cancelled" else { throw ToEError("本机请求未取消。") }
+                print("PASS local request stopped, original paragraphs retained")
+                try await click(".toe-input .toe-primary:enabled")
+                try await wait("q('.toe-output').ariaBusy === 'true' || q('.toe-result') || q('.toe-output [role=alert]')")
+            }
+            let start = ContinuousClock.now
+            var timed = false
+            while try await web.evaluateJavaScript("q('.toe-output').ariaBusy === 'true'") as? Bool == true {
+                if start.duration(to: .now) > .seconds(1210) { throw ToEError("本机翻译未在时限内完成。") }
+                if !timed, try await web.evaluateJavaScript("!!q('.toe-output .reply-clock')") as? Bool == true {
+                    timed = true
+                    try await SmokeCheck.snapshot(web, "local-wait")
+                }
+                try await Task.sleep(for: .milliseconds(250))
+            }
+            guard let answer = try await web.evaluateJavaScript("q('.toe-result')?.textContent ?? ''") as? String,
+                  answer.range(of: #"(两|二|2)\s*个?\s*(周|星期|礼拜)|(14|十四)\s*天"#, options: .regularExpression) != nil,
+                  answer.contains("测试"), !answer.contains("<think>") else {
+                throw ToEError("请检查两段译文和本机模型服务。")
+            }
+            try await wait("!q('.reply-clock') && !q('.toe-output [role=alert]')")
+            try await SmokeCheck.snapshot(web, "local-translation")
+            try await click(".toe-swap")
+            try await wait("q('.toe-result')?.textContent.includes('two weeks')")
+            try await click("nav [aria-label=本次记录]")
+            try await click(".toe-restore")
+            try await wait("q('.toe-input textarea').value.includes('two weeks')")
+            guard try await web.evaluateJavaScript("q('.toe-result').textContent") as? String == answer else {
+                throw ToEError("历史记录未还原完整译文。")
+            }
+            try await click(".toe-output .save-clip")
+            try await wait("q('dialog input')")
+            try await js("input('dialog input','发布计划')")
+            try await click("dialog .toe-primary:enabled")
+            try await wait("!q('dialog')")
+            let note = try String(contentsOf: fixture.appendingPathComponent("发布计划.md"), encoding: .utf8)
+            guard note.contains(source), note.contains(answer), !main.window.isVisible, !NSApp.isActive else {
+                throw ToEError("Markdown 归档失败，或窗口意外激活。")
+            }
+            guard let final = prefs.usage.first, final.status == "success", final.model == model,
+                  prefs.usage.count == (stopped ? 2 : 1) else { throw ToEError("模型记录与操作次数不符。") }
+            print("PASS hidden WKWebView, local translation, history and Markdown.", final.elapsed / 1000,
+                  "s. Wait label observed:", timed)
+        }
         try await ready()
+        if live {
+            try await checkLocalWorkspace()
+            return
+        }
+        if CommandLine.arguments.contains("--chat-only") {
+            try await SmokeCheck.checkQuestions(main)
+            return
+        }
         guard main.window.title == "snug", AppBrand.menuIcon.isTemplate else {
             throw ToEError("Unexpected window title or menu bar icon")
         }
@@ -355,22 +478,40 @@ import WebKit
         try await click("dialog .toe-primary:enabled")
         try await wait("!q('dialog')")
         try await click(".toe-tabs [title^=箱子]")
+        try await wait("q('.vault-index .vault-list button')")
+        try await click(".vault aside .vault-list button[aria-current=true]:enabled")
+        try await wait("q('.vault-index .vault-list button') && !q('.vault-reader header')")
+        print("PASS re-entering the current folder preserves its unfiltered file list")
         try await click(".vault-index .vault-list button")
         try await wait("q('.md-body')?.innerText.includes('工作安排')")
         try await click(".vault-reader footer button")
         try await wait("q('.vault-editor')?.value.includes('个人备注')")
         try await js("input('.vault-editor', q('.vault-editor').value + 'Safe **note** <img src=x>')")
+        try await checkExit(dirty: true)
+        try await click(".toe-tabs [title=工作台]")
+        try await click(".toe-tabs [title=箱子]")
+        try await wait("document.activeElement === q('.vault-editor')")
+        try await js("press('KeyS',{metaKey:true, repeat:true},q('.vault-editor'))")
+        try await checkExit(dirty: true)
+        try await js("press('KeyS',{metaKey:true},q('.vault-editor'))")
+        try await wait("q('.vault-editor')?.value.includes('Safe **note**') && q('.vault-reader [aria-label=删除文件]:enabled')")
+        try await checkExit(dirty: false)
+        try await js("input('.vault-editor', q('.vault-editor').value + '\\n')")
         try await click(".vault-reader > footer .toe-primary")
         try await wait("q('.md-body strong')?.textContent==='note' && !q('.md-body img')")
+        try await checkExit(dirty: false)
         // Large notes stay plain text, with the draft protected until discard is confirmed.
         try await click(".vault-reader header button:first-of-type")
         try await wait("q('.vault-editor')")
         try await js("input('.vault-editor', '**large**\\r\\n'.repeat(3001))")
         try await click(".vault-reader header button:first-of-type")
         try await wait("q('.md-body')?.textContent.startsWith('**large**') && !q('.md-body strong') && q('[aria-label=删除文件]').disabled")
+        try await checkExit(dirty: true)
         try await click(".vault-reader footer button:first-child")
         try await click("dialog .toe-primary:enabled")
         try await wait("!q('dialog') && q('.md-body strong')?.textContent==='note'")
+        try await checkExit(dirty: false)
+        print("PASS quit guard follows unsaved changes through editing, preview, save and discard")
         print("PASS large Markdown fallback, unsaved edit guard and confirmed discard")
         try await js("input('.vault-index input','unmatched')")
         try await wait("!q('.vault-index .vault-list button')")
@@ -415,6 +556,35 @@ import WebKit
         try await click(".vault-index [title=\"Original.md\"]:enabled")
         try await click(".vault-reader header button:first-of-type")
         try await wait("q('.vault-editor')?.value==='Original'")
+        func noteRecoveryChecks() async throws {
+            try await js("input('.vault-editor','本次未保存的笔记')")
+            try await wait("q('.note-draft')?.textContent.includes('本次运行')")
+            try await checkExit(dirty: true)
+            try await js("window.reloading=true")
+            web.reload()
+            try await ready(recovering: true)
+            try await wait("q('.vault-editor').value==='本次未保存的笔记' && q('.note-draft')?.textContent.includes('已恢复')")
+            try await js("input('.vault-editor','正文'.repeat(40000)+'第一版')")
+            try await js("input('.vault-editor','正文'.repeat(40000)+'第二版')")
+            try await js("input('.vault-editor','正文'.repeat(40000)+'最后一版')")
+            try await click(".toe-tabs [title=工作台]")
+            try await wait("q('.note-draft')?.textContent.includes('本次运行')")
+            try await js("window.reloading=true")
+            web.reload()
+            try await ready(recovering: true)
+            try await wait("q('.vault-editor').value==='正文'.repeat(40000)+'最后一版'")
+            guard try String(contentsOf: originalNote, encoding: .utf8) == "Original" else {
+                throw ToEError("A draft was written to disk without clicking Save")
+            }
+            try await js("input('.vault-editor','正文'.repeat(40000)+'取消前')")
+            try await js("input('.vault-editor','正文'.repeat(40000)+'不应恢复')")
+            try await js("input('.vault-editor','Original')")
+            try await Task.sleep(for: .milliseconds(320))
+            try await checkExit(dirty: false)
+            try await wait("!q('.note-draft') && q('.vault-reader [aria-label=删除文件]:enabled')")
+            print("PASS in-memory note recovery after reload, latest large draft, unchanged disk and undo invalidation")
+        }
+        try await noteRecoveryChecks()
         try await js("input('.vault-editor','Unsaved')")
         try FileManager.default.moveItem(at: originalNote, to: renamedNote)
         try await click(".vault-reader footer .toe-primary:enabled")
@@ -453,6 +623,38 @@ import WebKit
         try await click("dialog .toe-primary:enabled")
         try await wait("!q('dialog') && q('.vault-reader .md-body')?.innerText.includes('External edit')")
         print("PASS external rename, cancelled/confirmed discard, unlock, deleted note, exact Markdown copy, collision and external replacement")
+        func longNoteChecks() async throws {
+            let longNote = String(repeating: "甲", count: 8000) + String(repeating: "乙", count: 493)
+            try Data(longNote.utf8).write(to: archive.appendingPathComponent("Long.md"))
+            try await click("[aria-label=刷新文件列表]")
+            try await click(".vault-index [title=\"Long.md\"]:enabled")
+            try await wait("q('.vault-reader header strong')?.textContent==='Long.md'")
+            try await click(".vault-reader footer button:last-child")
+            try await wait("q('.qa .passages select')?.length === 2 && q('.qa-source').value === '甲'.repeat(8000)")
+            try await wait("q('.qa-meta button')?.textContent.includes('本地') && q('.qa-prompts button:enabled')")
+            try await js("input('.qa-composer textarea','首段提问')")
+            try await click(".qa [aria-label=下一段]:enabled")
+            try await wait("q('.qa-composer textarea').value==='' && q('.qa .passages option').textContent.includes('草稿')")
+            try await click(".qa [aria-label=上一段]:enabled")
+            try await wait("q('.qa-composer textarea').value==='首段提问'")
+            try await SmokeCheck.snapshot(web, "qa-long-note")
+            try await js("press('Enter',{metaKey:true, isComposing:true},q('.qa-composer textarea'))")
+            try await wait("q('.qa .qa-submit:enabled') && !q('.qa-log')")
+            try await click(".qa .qa-submit:enabled")
+            try await wait("q('.qa-answer')?.innerText==='首段回答' && q('.qa-log[aria-busy=false]')")
+            try await click(".qa [aria-label=下一段]:enabled")
+            try await wait("q('.qa-source')?.value==='乙'.repeat(493) && !q('.qa-answer')")
+            try await js("input('.qa-composer textarea','尾段提问')")
+            try await click(".qa .qa-submit:enabled")
+            try await wait("q('.qa-answer')?.innerText==='尾段回答' && q('.qa-log[aria-busy=false]')")
+            try await click(".qa [aria-label=上一段]:enabled")
+            try await wait("q('.qa-answer')?.innerText==='首段回答' && !q('.qa-log').textContent.includes('尾段')")
+            try await click(".qa .passages .toe-text-button")
+            try await wait("q('dialog .passage-full:read-only')?.value.length===8493")
+            try await click("dialog .toe-outlined")
+            print("PASS 8,493-character Markdown note, local-only requests and independent retained conversations per passage")
+        }
+        try await longNoteChecks()
         try await js("window.toeReceive({show:{page:'memory'}})")
         try await wait("q('.toe-tabs [aria-pressed=true]').textContent==='记忆' && q('.memory-kinds [aria-label=个性记忆] span')?.textContent==='1'")
         try await click(".memory-page .toe-link")
@@ -555,5 +757,208 @@ import WebKit
         print("PASS local extraction, cancel without write, confirmation, management, cloud memory preview and cancel")
         print("PASS tone, rewrite, reversible diff, OCR, summary, custom action lifecycle and persistence")
         print("PASS workbench startup, session reset, local thread isolation and menu-only preference")
+
+        func cloudPassageChecks() async throws {
+            // The active profile is still the fake cloud service. Never confirm
+            // these dialogs: changing memory or leaving the page must invalidate them.
+            try await click(".toe-tabs [title=工作台]")
+            try await click(".action-bar button:first-child")
+            try await js("window.longNote = '甲'.repeat(8000) + '乙'.repeat(493); input('.toe-input textarea', longNote)")
+            try await wait("q('.toe-input .passages select')?.length===2 && q('.toe-input textarea').value==='甲'.repeat(8000)")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await wait("q('.toe-input textarea').value==='乙'.repeat(493)")
+            try await click(".toe-input .toe-primary:enabled")
+            try await wait("q('.qa-preview')?.textContent.includes('乙'.repeat(493)) && !q('.qa-preview').textContent.includes('甲')")
+            try await js("window.dispatchEvent(new Event('memorychange'))")
+            try await wait("!q('dialog') && q('.toe-output').ariaBusy==='false' && q('.toe-input textarea').value==='乙'.repeat(493)")
+            try await click(".toe-input .toe-primary:enabled")
+            try await wait("q('dialog .qa-preview')")
+            try await js("window.toeReceive({show:{page:'ask'}})")
+            try await wait("!q('dialog') && q('.toe-output').ariaBusy==='false' && q('.qa:not([hidden])')")
+            try await click(".toe-tabs [title=工作台]")
+            try await click(".toe-input .passages .toe-text-button")
+            try await wait("q('.passage-full')?.value===longNote")
+            try await SmokeCheck.snapshot(web, "passage-picker")
+            try await js("input('.passage-offsets label:first-child input','1')")
+            try await wait("q('dialog [role=alert]') && q('dialog .toe-primary:disabled')")
+            try await js("input('.passage-offsets label:first-child input','7999'); input('.passage-offsets label:last-child input','8002')")
+            try await click("dialog .toe-primary:enabled")
+            try await wait("q('.toe-input textarea').value==='甲甲乙乙'")
+            try await click(".toe-input .toe-primary:enabled")
+            try await wait("q('.qa-preview')?.textContent.includes('甲甲乙乙') && !q('.qa-preview').textContent.includes('乙乙乙')")
+            try await click("dialog .toe-outlined")
+            try await click("[aria-label=清空原文]")
+            try await wait("q('dialog[aria-label=\"清空全文？\"]')")
+            try await click("dialog .toe-outlined")
+            try await wait("q('.toe-input textarea').value==='甲甲乙乙'")
+            print("PASS cloud previews contain only the selected range and close safely on memory or destination changes")
+        }
+        try await cloudPassageChecks()
+
+        func longTranslationChecks() async throws {
+            try await prefs.connect(ChannelDraft(name: "离线双模型", provider: .local, baseURL: origin,
+                apiFormat: .chat, manual: ["offline-fixture", "next-fixture"], discover: false, platform: false))
+            try await js("window.reloading=true")
+            web.reload()
+            try await ready()
+            try await js("input('.toe-input textarea','甲'.repeat(8000)+'乙'.repeat(493))")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await click(".toe-input .toe-primary:enabled")
+            try await wait("q('.toe-result')?.textContent==='译文第二段' && q('.toe-output').ariaBusy==='false'")
+            try await click(".toe-input [aria-label=上一段]:enabled")
+            try await wait("!q('.toe-result') && q('.toe-input textarea').value==='甲'.repeat(8000)")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await wait("q('.toe-result')?.textContent==='译文第二段' && q('.toe-input textarea').value==='乙'.repeat(493)")
+            print("PASS workbench translates a single segment and restores its result without resending")
+        }
+        try await longTranslationChecks()
+
+        func backgroundChecks() async throws {
+            try await click(".toe-tabs [title=问答]")
+            try await js("input('.qa-composer textarea','后台测试')")
+            try await click(".qa-submit:enabled")
+            try await wait("q('.qa-answer')?.innerText.includes('开始回复')")
+            try await click(".qa-new")
+            try await click(".qa-meta button")
+            try await click(".model-pick-item[title^=next-fixture]:enabled")
+            try await wait("!q('dialog') && q('.qa-meta button').innerText.includes('next-fixture') && q('.qa-threads .toe-spinner')")
+            _ = try await URLSession.shared.data(from: URL(string: origin + "/models")!)
+            try await wait("!q('.qa-threads .toe-spinner')")
+            try await click(".qa-threads [title=后台测试]")
+            try await wait("q('.qa-answer')?.innerText==='开始回复，后台完成' && q('.qa-log[aria-busy=false]')")
+            try await wait("q('.qa .previous-model')?.textContent.includes('offline-fixture')")
+            try await click(".toe-tabs [title=工作台]")
+            try await wait("q('.toe-output .previous-model')?.textContent.includes('offline-fixture') && q('.toe-result')?.textContent==='译文第二段'")
+            try await click(".toe-tabs [title=问答]")
+            try await click(".qa-new")
+            try await click(".qa-meta button")
+            try await click(".model-pick-item[title^=offline-fixture]:enabled")
+            try await wait("!q('dialog') && q('.qa-meta button').innerText.includes('offline-fixture')")
+            try await js("input('.qa-composer textarea','停止测试')")
+            try await click(".qa-submit:enabled")
+            try await wait("q('.qa-answer')?.innerText.includes('保留半句')")
+            try await click(".qa [aria-label=停止回答]")
+            try await wait("q('.qa-stopped')?.innerText.includes('保留半句') && q('.qa-composer textarea').value==='停止测试'")
+            try await click(".qa-meta button")
+            try await click(".model-pick-item[title^=next-fixture]:enabled")
+            try await wait("!q('dialog') && q('.qa-interrupted')?.textContent.includes('next-fixture')")
+            try await click(".qa-meta button")
+            try await click(".model-pick-item[title^=offline-fixture]:enabled")
+            try await wait("!q('dialog') && q('.qa-meta button').innerText.includes('offline-fixture')")
+            try await click(".qa-interrupted button")
+            try await wait("q('.qa-answer')?.innerText==='重试成功' && !q('.qa-interrupted')")
+            print("PASS model switch preserves an in-flight background response and explicit stop preserves partial text and retry")
+        }
+        try await backgroundChecks()
+        func passageHistoryChecks() async throws {
+            try await click(".toe-tabs [title=工作台]")
+            try await click(".toe-input [aria-label=上一段]:enabled")
+            try await js("input('[aria-label=译文语言]', q('[aria-label=译文语言]').value==='zh' ? 'en' : 'zh')")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await wait("!q('.toe-result') && q('.toe-input textarea').value==='乙'.repeat(493)")
+            try await click(".action-bar button:nth-child(2)")
+            try await click(".toe-input .toe-primary:enabled")
+            try await wait("q('.toe-result ins')?.textContent.includes('新结论') && q('.toe-output').ariaBusy==='false'")
+            try await click(".toe-input [aria-label=上一段]:enabled")
+            try await wait("!q('.toe-result')")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await wait("q('.toe-result ins')?.textContent.includes('新结论')")
+            try await SmokeCheck.snapshot(web, "rewrite-long")
+            try await click(".toe-input .passages .toe-text-button")
+            try await js("input('.passage-full','甲'.repeat(8000)+'修改')")
+            try await click("dialog .toe-primary:enabled")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await wait("!q('.toe-result') && q('.toe-input textarea').value==='修改'")
+            for accept in [false, true] {
+                try await click("nav [aria-label=本次记录]")
+                try await wait("q('.toe-restore strong')?.textContent==='乙'.repeat(493)")
+                try await click(".toe-restore")
+                try await click(accept ? "dialog .toe-destructive" : "dialog .toe-outlined")
+                try await wait(accept
+                    ? "!q('dialog') && q('.toe-input textarea').value==='乙'.repeat(493) && q('.toe-result ins')?.textContent.includes('新结论')"
+                    : "!q('dialog') && q('.toe-input textarea').value==='修改' && !q('.toe-result')")
+            }
+            try await wait("q('.toe-input .passages select')?.value==='1'")
+            try await click(".toe-input [aria-label=上一段]:enabled")
+            try await wait("q('.toe-input textarea').value==='甲'.repeat(8000) && !q('.toe-result')")
+            try await click(".toe-input [aria-label=下一段]:enabled")
+            try await wait("q('.toe-result ins')?.textContent.includes('新结论')")
+            try await click(".toe-input .passages .toe-text-button")
+            try await js("input('.passage-full','未应用的修改')")
+            try await click("dialog .toe-outlined")
+            try await click("dialog[aria-label=\"放弃全文修改？\"] .toe-outlined")
+            try await wait("q('.passage-full')?.value==='未应用的修改'")
+            try await click("dialog .toe-outlined")
+            try await click("dialog[aria-label=\"放弃全文修改？\"] .toe-destructive")
+            try await wait("!q('dialog') && q('.toe-input textarea').value==='乙'.repeat(493)")
+            try await js("""
+                void window.toeReceive({handoff:true, show:{page:'translate', text:'甲'.repeat(8000)+'乙'.repeat(493),
+                  passage:{start:8000,end:8493}, result:'浮窗译文第二段', actionID:'translate'}})
+                """)
+            try await click("dialog .toe-destructive")
+            try await wait("q('.toe-input .passages select')?.value==='1' && q('.toe-result')?.textContent==='浮窗译文第二段'")
+            try await click(".toe-input [aria-label=上一段]:enabled")
+            try await wait("q('.toe-input textarea').value==='甲'.repeat(8000) && !q('.toe-result')")
+            print("PASS language and source invalidate older results, per-passage rewrite, guarded history and full panel handoff")
+        }
+        try await passageHistoryChecks()
+        try await panelChecks(prefs)
+    }
+
+    private static func panelChecks(_ prefs: Preferences) async throws {
+        let note = String(repeating: "甲", count: 8000) + String(repeating: "乙", count: 493)
+        var setting = Settings(provider: .cloud, baseURL: "https://preview.invalid", model: "first-preview")
+        _ = try prefs.save(setting, apiKey: "test-only")
+        for page in ["translate", "ask"] {
+            let panel = WebWindow(preferences: prefs, capture: CaptureService(), trigger: .selection,
+                panel: ["title": page, "page": page, "actionID": page, "text": note, "trigger": "selection"])
+            defer { panel.window.close() }
+            panel.window.setContentSize(panel.window.contentMinSize)
+            let web = panel.web
+            func js(_ source: String) async throws { _ = try await web.evaluateJavaScript(source) }
+            func wait(_ condition: String) async throws {
+                for _ in 0..<240 {
+                    if let ok = try? await web.evaluateJavaScript("!!(" + condition + ")") as? Bool, ok { return }
+                    try await Task.sleep(for: .milliseconds(25))
+                }
+                throw ToEError("Panel timeout \(page) \(condition)")
+            }
+            try await wait("document.querySelector('.passages select')?.length===2 && innerWidth===360")
+            try await js("window.q=selector=>document.querySelector(selector);void 0")
+            try await wait("!q('dialog') && q('textarea').value==='甲'.repeat(8000) && q('textarea').clientHeight >= 44")
+            try await js("q('[aria-label=下一段]').click()")
+            try await wait("q('textarea').value==='乙'.repeat(493)")
+            try await SmokeCheck.snapshot(web, page + "-panel-long")
+            guard !panel.window.isVisible else { throw ToEError("Offline panel became visible") }
+            if page == "ask" { continue }
+            try await js("q('.toe-output .toe-primary').click()")
+            try await wait("q('dialog')?.textContent.includes('first-preview') && !q('.qa-preview').textContent.includes('甲')")
+            setting.model = "next-preview"
+            _ = try prefs.save(setting, apiKey: "test-only")
+            panel.refresh(.settings)
+            try await wait("!q('dialog') && q('.toe-output').ariaBusy==='false' && q('textarea').value==='乙'.repeat(493)")
+            try await js("q('.toe-output .toe-primary').click()")
+            try await wait("q('dialog')?.textContent.includes('next-preview')")
+            panel.refresh(.memory)
+            try await wait("!q('dialog') && q('.toe-output').ariaBusy==='false'")
+
+            // A client retaining the original payload cannot reuse an outdated
+            // confirmation even if the visible settings and messages match.
+            _ = try await web.callAsyncJavaScript("""
+                const host = window.webkit.messageHandlers.toe
+                const {settings} = await host.postMessage({id:9900, action:'configuration'})
+                const payload = {...settings, input:{id:'translate', target:'zh', text:'test'}}
+                const confirmation = await host.postMessage({id:9901, action:'previewAction', payload})
+                window.stale = { ...payload, confirmation }
+                """, arguments: [:], contentWorld: .page)
+            panel.refresh(.settings)
+            let denied = try await web.callAsyncJavaScript("""
+                try { await window.webkit.messageHandlers.toe.postMessage({id:9902, action:'runAction', payload:window.stale}) }
+                catch (error) { return String(error).includes('预览已失效') }
+                return false
+                """, arguments: [:], contentWorld: .page)
+            guard denied as? Bool == true else { throw ToEError("Accepted expired preview") }
+        }
+        print("PASS offscreen long-source panels and invalidation on model, memory and native configuration changes")
     }
 }

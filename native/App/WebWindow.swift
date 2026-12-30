@@ -46,9 +46,15 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     private let entry: URL
     private var ready = false
     private var pendingShow: [String: String]?
+    private var pendingConfirmation: UUID?
+    // One editor per main window. Keep its unsaved note across WebKit process
+    // restarts, but never serialize it to preferences or write it back on reload.
+    private var openedNote: (folder: String, file: String, version: String)?
+    private var noteDraft: (doc: VaultDocument, body: String)?
     private var tasks: [Int: Task<Any, Error>] = [:]
     private var recognitionTasks = Set<Int>()
     private var recordingMonitor: Any?
+    private var restoreAfterCapture = false
     var shortcuts: Shortcuts?
     private let trigger: EntryPoint
     private let preferences: Preferences
@@ -107,7 +113,7 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         dragArea.autoresizingMask = [.width, .height]
         content.addSubview(dragArea)
         window.center()
-        window.setFrameAutosaveName("ToE.Main")
+        if NSApp.activationPolicy() != .prohibited { window.setFrameAutosaveName("ToE.Main") }
     }
 
     func showPanel(at point: NSPoint) {
@@ -118,7 +124,13 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     }
 
     func refresh(_ change: Change) {
+        if change == .settings || change == .actions || change == .memory { pendingConfirmation = nil }
         if ready { send(["change": change.rawValue]) }
+    }
+
+    private func configurationChanged(_ change: Change) {
+        pendingConfirmation = nil
+        onChange(change)
     }
 
     private var recognition: [String: Any] {
@@ -161,15 +173,18 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     private func resetDocument() {
         setRecording(false)
         ready = false
+        pendingConfirmation = nil
         for task in tasks.values { task.cancel() }
         tasks.removeAll()
         recognitionTasks.removeAll()
     }
 
     func windowWillClose(_ notification: Notification) {
+        restoreAfterCapture = false
         setRecording(false)
         guard window is ToolPanel else {
             // Closing the main window during confirmation returns the incoming panel.
+            pendingConfirmation = nil
             if ready { send(["cancelHandoff": true]) }
             return
         }
@@ -179,6 +194,19 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         web.stopLoading()
         resetDocument()
         onPanelClose(self)
+    }
+
+    // Closing the main window keeps its web view alive. Quitting disposes the
+    // draft, so the app delegate asks separately even if that window is hidden.
+    func terminationReply(confirmDiscard: () -> Bool) -> NSApplication.TerminateReply {
+        !window.isDocumentEdited || confirmDiscard() ? .terminateNow : .terminateCancel
+    }
+
+    // Reopening a hidden editor from the Dock should return to the draft. A
+    // window that's still open or minimized keeps its current page.
+    var reopenPage: String? {
+        guard !window.isVisible, !window.isMiniaturized else { return nil }
+        return window.isDocumentEdited ? "vault" : "translate"
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -203,6 +231,7 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
     }
 
     func show(_ event: [String: String]? = nil) {
+        restoreAfterCapture = false
         if let event {
             if ready && !web.isLoading { send(["show": event]) } else { pendingShow = event }
         }
@@ -249,6 +278,26 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
                  "suggestMemory", "addMemory", "previewAction", "runAction", "copy", "cancel": break
             default: return invalid
             }
+        }
+        if action == "vaultDirty" {
+            guard let dirty = payload["dirty"] as? Bool else { return invalid }
+            window.isDocumentEdited = dirty
+            if !dirty { noteDraft = nil }
+            return (nil, nil)
+        }
+        if action == "vaultDraft" {
+            // A delayed update must belong to the exact revision that the user
+            // opened. Saving later still goes through VaultStore's disk check.
+            guard window.isDocumentEdited, let openedNote,
+                  let doc = payload["doc"] as? [String: String],
+                  doc["folder"] == openedNote.folder, doc["file"] == openedNote.file,
+                  doc["version"] == openedNote.version, let original = doc["body"],
+                  let body = payload["body"] as? String, original.utf8.count <= 2_000_000,
+                  body.utf8.count <= 4_000_000 else { return (false, nil) }
+            let source = VaultDocument(folder: openedNote.folder, file: openedNote.file,
+                                       version: openedNote.version, body: original)
+            noteDraft = (source, body)
+            return (true, nil)
         }
         if action == "windowLayout" {
             dragArea.metrics = try? decode(WindowDragArea.Layout.self, payload)
@@ -305,8 +354,12 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
         if action.hasPrefix("model") { return try await modelAction(action, payload) }
         switch action {
         case "configuration":
-            return try ["settings": encode(preferences.get()), "actions": encode(preferences.catalog.actions),
-                        "recognition": recognition]
+            var result: [String: Any] = try ["settings": encode(preferences.get()),
+                                             "actions": encode(preferences.catalog.actions), "recognition": recognition]
+            if !(window is ToolPanel), let noteDraft {
+                result["recovery"] = try ["doc": encode(noteDraft.doc), "body": noteDraft.body]
+            }
+            return result
         case "getSettings":
             return try encode(preferences.get((payload["provider"] as? String).flatMap(Provider.init)))
         case "saveSettings", "testConnection", "listModels":
@@ -315,13 +368,13 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             if action == "saveSettings" {
                 let settings: Settings
                 do {
-                    try shortcuts?.reserveChanges(from: preferences.get(), to: draft)
+                    try shortcuts?.reserveChanges(from: preferences.get(), to: draft, paused: preferences.recognitionPaused)
                     settings = try preferences.save(draft, apiKey: key)
                 } catch {
                     shortcuts?.apply(preferences.get(), paused: preferences.recognitionPaused)
                     throw error
                 }
-                onChange(.settings)
+                configurationChanged(.settings)
                 return try encode(settings)
             }
             let service = try preferences.service(draft, apiKey: key, discovery: action == "listModels")
@@ -353,10 +406,14 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             #if TOE_SMOKE
             let region = try await Screenshot(sampleImage(["B × L × D = B × L × h × d"]))
             #else
+            guard !capture.capturing else { throw CaptureError.captureInProgress }
             capture.requestScreenCapture()
             guard capture.screenCaptureGranted else { throw CaptureError.screenDenied }
+            // The user may reopen the app or close it again while Vision runs.
+            // Only restore the window if this capture is what hid it.
+            restoreAfterCapture = window.isVisible && !window.isMiniaturized
             window.orderOut(nil)
-            defer { show() }
+            defer { if restoreAfterCapture { show() } }
             let region = try await capture.captureRegion()
             #endif
             return try region.conversionSource(local: preferences.get().provider == .local)
@@ -368,7 +425,7 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             guard action == "addMemory" ? before == nil && after != nil : before != nil
             else { throw ToEError("缺少记忆条目。") }
             try preferences.memory.change(before: before, after: after)
-            onChange(.memory)
+            configurationChanged(.memory)
             return true
         case "suggestMemory":
             let messages = try MemoryStore.extraction(payload["feedback"] as? String ?? "")
@@ -380,7 +437,7 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
             return answer
         case "saveActions":
             try preferences.catalog.replace(decode([MicroAction].self, payload["actions"] ?? []))
-            onChange(.actions)
+            configurationChanged(.actions)
             return try encode(preferences.catalog.actions)
         case "previewAction", "runAction":
             let localOnly = payload["localOnly"] as? Bool == true
@@ -405,10 +462,18 @@ final class WebWindow: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDe
                 messages = try input.messages(for: recipe, rules: rules)
             }
             if active.provider == .cloud {
-                let preview = ModelPreview(active, messages)
-                if action == "previewAction" { return try encode(preview) }
+                // A change followed by a switch back can recreate identical messages.
+                // Accept only this window's most recent, unused confirmation.
+                if action == "previewAction" {
+                    pendingConfirmation = UUID()
+                    return try encode(ModelPreview(active, messages, confirmationID: pendingConfirmation))
+                }
+                guard let confirmationID = pendingConfirmation else {
+                    throw ToEError("本次预览已失效，请重新预览并确认。")
+                }
                 let confirmed = try payload["confirmation"].map { try decode(ModelPreview.self, $0) }
-                try preview.requireConfirmation(confirmed)
+                try ModelPreview(active, messages, confirmationID: confirmationID).requireConfirmation(confirmed)
+                pendingConfirmation = nil
             }
             guard action == "runAction" else { throw ToEError("请重新检查模型设置。") }
             defer { usageChanged() }
@@ -465,12 +530,27 @@ private extension WebWindow {
             return true
         default: throw ToEError("不支持的模型操作。")
         }
-        if before != preferences.get() { onChange(.settings) }
+        // Replacing a key need not change any of the public profile fields.
+        if before != preferences.get() || (action == "modelConnect" && id == before.channelID) {
+            configurationChanged(.settings)
+        }
         return try encode(preferences.snapshot)
     }
 
     func vaultAction(_ action: String, _ payload: [String: Any]) async throws -> Any {
         let vault = preferences.vault
+        func opened(_ doc: VaultDocument, saved: Bool = false) throws -> Any {
+            // An old page can finish its filesystem request after WebKit has
+            // reloaded. Never invalidate the new editor's recovery state.
+            try Task.checkCancellation()
+            let response = try encode(doc)
+            if saved {
+                noteDraft = nil
+                window.isDocumentEdited = false
+            }
+            openedNote = (doc.folder, doc.file, doc.version)
+            return response
+        }
         let folder = payload["folder"] as? String ?? ""
         let file = payload["file"] as? String ?? ""
         let version = payload["version"] as? String ?? ""
@@ -488,26 +568,28 @@ private extension WebWindow {
             value = try await encode(vault.connect(url))
         case "vaultDisconnect":
             try await vault.disconnect(folder)
+            if openedNote?.folder == folder { openedNote = nil }
             value = true
         case "vaultSearch":
             return try await vault.search(folder: folder, query: payload["query"] as? String ?? "")
         case "vaultRead":
-            return try await encode(vault.read(folder: folder, file: file))
+            return try await opened(vault.read(folder: folder, file: file))
         case "vaultCollect":
             let clip = try decode(VaultClip.self, payload)
             _ = try await vault.collect(folder: folder, clip: clip)
             value = true
         case "vaultUpdate":
             let document = try decode(VaultDocument.self, payload)
-            value = try await encode(vault.update(document))
+            value = try await opened(vault.update(document), saved: true)
         case "vaultCreate":
             guard let body = payload["body"] as? String else { throw ToEError("缺少笔记正文。") }
-            value = try await encode(vault.create(folder: folder, file: file, body: body))
+            value = try await opened(vault.create(folder: folder, file: file, body: body), saved: true)
         case "vaultMove":
-            value = try await encode(vault.move(folder: folder, file: file, version: version,
+            value = try await opened(vault.move(folder: folder, file: file, version: version,
                 to: payload["destination"] as? String ?? "", name: payload["name"] as? String ?? ""))
         case "vaultDelete":
             try await vault.delete(folder: folder, file: file, version: version)
+            if openedNote?.folder == folder && openedNote?.file == file { openedNote = nil }
             value = true
         default: throw ToEError("不支持的箱子操作。")
         }

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseAppHost>false</UseAppHost>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Core/EmbeddedSite.cs;../../Desktop/WebViewStartup.cs;SiteTests.cs" />
+    <EmbeddedResource Include="fixtures/index.html" LogicalName="web/index.html" />
+    <EmbeddedResource Include="fixtures/view.js" LogicalName="web/assets/view.js" />
+    <EmbeddedResource Include="fixtures/view.css" LogicalName="web\assets\view.css" />
+    <EmbeddedResource Include="fixtures/private.txt" LogicalName="web/private.txt" />
+  </ItemGroup>
+</Project>

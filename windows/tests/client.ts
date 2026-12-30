@@ -1,0 +1,5 @@
+export { device, embedded, deviceCall, watchIncoming } from '../../src/portable/device'
+export { discover, generate, quota } from '../../src/portable/network'
+export { importNote, exportNote, pickImage } from '../../src/portable/files'
+export { builtins } from '../../src/actions/types'
+export { defaults } from '../../src/shortcuts'

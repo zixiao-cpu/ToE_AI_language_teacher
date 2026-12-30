@@ -32,6 +32,38 @@ private func reject(_ run: () async throws -> Void) async {
     do { try await run(); preconditionFailure("Unsafe vault operation accepted") } catch {}
 }
 
+private func checkExternalChanges(_ vault: VaultStore, folder: String, directory: URL) async throws {
+    let doc = try await vault.create(folder: folder, file: "同步.md", body: "Note A")
+    let url = directory.appendingPathComponent(doc.file)
+    let fd = open(url.path, O_RDWR | O_CLOEXEC)
+    precondition(fd >= 0)
+    defer { close(fd) }
+    // Model a sync client that changes the content in place and restores mtime.
+    var before = stat()
+    precondition(fstat(fd, &before) == 0)
+    precondition(pwrite(fd, "Note B", 6, 0) == 6)
+    var times = [before.st_atimespec, before.st_mtimespec]
+    precondition(futimens(fd, &times) == 0)
+    let latest = try await vault.read(folder: folder, file: doc.file)
+    precondition(latest.version != doc.version && latest.body == "Note B")
+    await reject { _ = try await vault.update(doc) }
+    await reject { _ = try await vault.move(folder: folder, file: doc.file, version: doc.version, to: folder, name: "old.md") }
+    await reject { try await vault.delete(folder: folder, file: doc.file, version: doc.version) }
+    let unchanged = try String(contentsOf: url, encoding: .utf8)
+    precondition(unchanged == "Note B")
+    precondition(fchflags(fd, UInt32(UF_HIDDEN)) == 0)
+    let visible = try await vault.search(folder: folder, query: "")
+    precondition(!visible.contains(doc.file))
+    await reject { _ = try await vault.read(folder: folder, file: doc.file) }
+    await reject { _ = try await vault.update(latest) }
+    await reject { try await vault.delete(folder: folder, file: doc.file, version: latest.version) }
+    precondition(fchflags(fd, 0) == 0)
+    let saved = try await vault.update(.init(folder: folder, file: doc.file, version: latest.version, body: "Note C"))
+    let reopened = try await vault.read(folder: folder, file: doc.file)
+    precondition(saved.version == reopened.version && reopened.body == "Note C")
+    print("PASS same-length timestamp-preserving external edit, hidden flags and valid revision after reopening")
+}
+
 func checkVault() async throws {
     let fm = FileManager.default
     let root = fm.temporaryDirectory.appendingPathComponent("ToE-check-" + UUID().uuidString)
@@ -42,10 +74,16 @@ func checkVault() async throws {
     let a = try await setup.connect(first), b = try await setup.connect(second)
     let again = try await setup.connect(first)
     precondition(a.id == again.id)
+    let alternate = root.appendingPathComponent("one")
+    if fm.fileExists(atPath: alternate.path) {
+        let same = try await setup.connect(alternate)
+        precondition(same.id == a.id)
+    }
     let vault = VaultStore(directory: root)
     let folders = try await vault.folders()
     precondition(folders.count == 2 && folders[1].id == b.id)
     try await checkAttributes(vault, folder: a.id, directory: first)
+    try await checkExternalChanges(vault, folder: a.id, directory: first)
     let clip = VaultClip(title: "Draft: 'quote'", action: "改写", tags: ["A", "B\n---"], source: "hello", result: "你好")
     let doc = try await vault.collect(folder: a.id, clip: clip)
     let persisted = try await vault.read(folder: a.id, file: doc.file)

@@ -113,12 +113,39 @@ private final class MemorySecrets: SecretStore {
         check(again.get(.cloud).shortcut(.toggle)?.label == "⌃⌥⇧⌘ T")
         check(again.get().shortcut(.capture) == nil && again.get().shortcut(.selection)?.keyCode == 111)
         check(again.get().shortcut(.run)?.label == "⌘ 1")
+        check(again.get().globalShortcuts(paused: true).map(\.0) == [.toggle])
+        check(again.get().globalShortcuts(paused: false).map(\.0) == [.selection, .toggle])
         _ = try again.save(again.get(), apiKey: nil)
         again.recognitionPaused = false
         bindings.shortcuts = [:]
         _ = try again.save(bindings, apiKey: nil)
         check(again.get().shortcut(.selection)?.label == "⌥ D" && !again.recognitionPaused)
         print("PASS legacy defaults, shortcut validation, global pause, persistence and reset")
+
+        // An older build allowed bindings now claimed by another action or
+        // reserved by macOS. They must not block translation or reset the model.
+        oldLocal["model"] = "my-local-model"
+        oldLocal["fontPercent"] = 77
+        oldLocal["shortcuts"] = ["run": "F5", "selection": "F5", "capture": "Meta+KeyQ", "toggle": "F24"]
+        legacyProfiles["local"] = oldLocal
+        defaults.set(try JSONSerialization.data(withJSONObject: legacyProfiles), forKey: "services.v1")
+        let repaired = Preferences(defaults: defaults, secrets: keys)
+        let restoredSettings = try repaired.service().settings
+        check(restoredSettings.model == "my-local-model" && restoredSettings.fontPercent == nil)
+        check(restoredSettings.shortcuts == ["run": "F5", "selection": "", "capture": "", "toggle": ""])
+        check(restoredSettings.menuOnly == true && repaired.get(.cloud).hasKey)
+        _ = try repaired.save(restoredSettings, apiKey: nil)
+        check(Preferences(defaults: defaults, secrets: keys).get() == restoredSettings)
+        oldLocal["shortcuts"] = ["capture": "Alt+KeyD", "toggle": ""]
+        let single: [String: Any] = ["local": oldLocal]
+        defaults.set(try JSONSerialization.data(withJSONObject: single), forKey: "services.v1")
+        let partial = Preferences(defaults: defaults, secrets: keys)
+        try check(partial.service().settings.model == "my-local-model")
+        check(partial.get().shortcuts == ["selection": "", "capture": "Alt+KeyD", "toggle": ""])
+        check(partial.get().shortcut(.run)?.binding == "Meta+Enter")
+        check(partial.get().globalShortcuts(paused: true).isEmpty)
+        check(partial.get().globalShortcuts(paused: false).map(\.0) == [.capture])
+        print("PASS restored custom shortcuts, disabled collisions, invalid text size and partial legacy profiles")
 
         let catalog = prefs.catalog
         let rewrite = try catalog.find("rewrite", at: .selection)
@@ -175,6 +202,10 @@ private final class MemorySecrets: SecretStore {
         rejects { try preview.requireConfirmation(ModelPreview(.cloud, [("user", "changed")])) }
         rejects { try preview.requireConfirmation(ModelPreview(changed, input.messages(for: rewrite))) }
         try preview.requireConfirmation(preview)
+        let fresh = try ModelPreview(.cloud, input.messages(for: rewrite), confirmationID: UUID())
+        rejects { try fresh.requireConfirmation(preview) }
+        rejects { try fresh.requireConfirmation(ModelPreview(.cloud, input.messages(for: rewrite), confirmationID: UUID())) }
+        try fresh.requireConfirmation(fresh)
         print("PASS action persistence, trigger validation and cloud confirmation binding")
 
         func parse(_ source: String, streaming: Bool = true) throws -> String {

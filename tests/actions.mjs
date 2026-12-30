@@ -1,6 +1,65 @@
 import assert from 'node:assert/strict'
 import { changes } from '../src/actions/diff.ts'
 import { alreadyStructured, convert, markdown, spreadsheet } from '../src/actions/conversion.ts'
+import { questionInput, sourceLimit, splitSource, validPassage } from '../src/ask/conversation.ts'
+import { addRecent, historyLimit, selectedText } from '../src/ui/history.ts'
+
+const passageTexts = [
+  'a'.repeat(8000),
+  'x'.repeat(8493),
+  'a'.repeat(7999) + '🚀tail',
+  'a'.repeat(7999) + '\r\ntail',
+  'a'.repeat(7999) + 'e\u0301tail',
+  '👩🏽‍🚀'.repeat(3000),
+  '长段落。末尾！\r\n\r\n'.repeat(6000),
+  '\t'.repeat(16_010) + '终点',
+]
+for (const value of passageTexts) {
+  const parts = splitSource(value)
+  assert.equal(parts.length > 1, value.length > sourceLimit)
+  assert.ok(parts.every(p => validPassage(value, p)))
+  assert.equal(parts.map(({ start, end }) => value.slice(start, end)).join(''), value)
+}
+assert.deepEqual(splitSource('a'.repeat(8493)), [{ start: 0, end: 8000 }, { start: 8000, end: 8493 }])
+assert.equal(splitSource('a'.repeat(4400) + '\n\n' + 'b。'.repeat(2250))[0].end, 4402)
+assert.equal(splitSource('a'.repeat(6200) + '！' + 'X'.repeat(2400))[0].end, 6201)
+assert.equal(splitSource(passageTexts[4])[0].end, 7999)
+for (const [start, end] of [[1, 2], [0, 1], [-1, 3], [3, 2], [0, 8], [0.2, 3]]) {
+  assert.equal(validPassage('🚀a', { start, end }), false)
+}
+assert.equal(validPassage('🚀a', { start: 0, end: 2 }), true)
+assert.equal(validPassage('a\r\nb', { start: 0, end: 2 }), false)
+assert.equal(validPassage('x'.repeat(8493), { start: 0, end: 8001 }), false)
+assert.deepEqual(questionInput('test', [{question: 'q', answer: 'a', generatedBy: { key: 'private endpoint' }}], 'now').history,
+  [{question: 'q', answer: 'a'}])
+const longRecord = (historyID, text, start = 0) => ({
+  historyID, text, passage: { start, end: start + 50 }, actionID: 'translate', result: '相同的译文',
+})
+const documents = ['甲','乙','丙','丁','戊'].map(ch => ch.repeat(1024 * 1024))
+let recent = []
+for (const [i, document] of documents.entries()) recent = addRecent(longRecord(i, document), recent)
+assert.deepEqual(recent.map(item => item.historyID), [4, 3, 2, 1])
+recent = addRecent(longRecord(5, documents[4], 8000), recent)
+assert.equal(selectedText(recent[0]), '戊'.repeat(50))
+assert.deepEqual(recent.map(item => item.historyID), [5, 4, 3, 2, 1])
+recent = addRecent(longRecord(6, documents[4], 8000), recent)
+assert.deepEqual(recent.map(item => item.historyID), [6, 4, 3, 2, 1])
+for (let i = 0; i < historyLimit + 2; i++) recent = addRecent(longRecord(7 + i, documents[4], i), recent)
+assert.equal(recent.length, historyLimit)
+const originalSegmenter = Intl.Segmenter
+try {
+  Intl.Segmenter = undefined
+  const { changes: fallback } = await import('../src/actions/diff.ts?fallback')
+  const parts = fallback('🚀A', '🚀乙')
+  assert.equal(parts.filter(p => p.kind !== 'remove').map(p => p.text).join(''), '🚀乙')
+  assert.equal(parts.filter(p => p.kind !== 'add').map(p => p.text).join(''), '🚀A')
+  assert.equal(splitSource(passageTexts[2])[0].end, 7999)
+  assert.equal(splitSource(passageTexts[3])[0].end, 7999)
+} finally {
+  Intl.Segmenter = originalSegmenter
+}
+console.log('PASS lossless long passages, paragraph and sentence boundaries, Unicode, CRLF and manual range guards')
+
 for (const [a,b] of [['Dear Alex, please reply.','Alex, please reply today.'], ['提高文档质量。', '改善文档质量！'], ['', '文字'],
   ['🙂👍🏻A\n', '👍🏻A\n'], ['a b '.repeat(1800), 'c d '.repeat(1800)], ['keep', 'keep'], ['删除','']]) {
   const diff = changes(a,b)

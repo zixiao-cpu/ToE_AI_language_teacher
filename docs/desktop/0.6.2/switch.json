@@ -1,0 +1,352 @@
+{
+  "environment": "隔离的离线 Docker、Wine 和 Xvfb，1440×900，合成窗口，使用 WinForms 接收消息，未运行 WebView2。",
+  "probe": "DesktopTray/WM_HOTKEY/RegionPicker/Bridge.Post",
+  "shortcut": "Ctrl+Alt+S",
+  "scope": "下列 12 项已计入 hotkeys.json 的 48 项。历史对照单列，未计入本轮通过数。",
+  "conditions": [
+    "每项有独立进程、普通截图阳性对照、一次热键和一次完整拖动。各时间相对鼠标松开，单位为毫秒。",
+    "框选层退出后才请求显示第二个窗口。首次确认早于 110 毫秒，恢复或激活前至少确认三次，跨度至少 20 毫秒。",
+    "切换要求第二个窗口成为前台。遮挡要求原窗口保留前台、25 个采样点归属改变，且内存采样的 36,864 个像素全部匹配洋红色。",
+    "本轮 BLOCKED 均验证指定的取消原因只出现一次，主窗口恢复可见，未强制激活，分享和图片消息均为零。"
+  ],
+  "rejections": {
+    "switch": "前台窗口已变化，已取消截图。请重新框选。",
+    "cover": "选区被其他窗口遮挡，已取消截图。请重新框选。"
+  },
+  "verifiedRuns": [
+    {
+      "arch": "arm64",
+      "dpi": 96,
+      "switch": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 24,
+        "pendingSamples": 10,
+        "pendingLastMs": 115,
+        "rejectedMs": 120,
+        "restoredMs": 121
+      },
+      "cover": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "sample",
+        "firstMs": 25,
+        "pendingSamples": 10,
+        "pendingLastMs": 115,
+        "rejectedMs": 120,
+        "sampledMs": 42,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "restoredMs": 121
+      }
+    },
+    {
+      "arch": "arm64",
+      "dpi": 144,
+      "switch": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 33,
+        "pendingSamples": 10,
+        "pendingLastMs": 121,
+        "rejectedMs": 124,
+        "restoredMs": 126
+      },
+      "cover": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "sample",
+        "firstMs": 18,
+        "pendingSamples": 11,
+        "pendingLastMs": 121,
+        "rejectedMs": 121,
+        "sampledMs": 35,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "restoredMs": 123
+      }
+    },
+    {
+      "arch": "arm64",
+      "dpi": 192,
+      "switch": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 24,
+        "pendingSamples": 10,
+        "pendingLastMs": 115,
+        "rejectedMs": 123,
+        "restoredMs": 125
+      },
+      "cover": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "sample",
+        "firstMs": 37,
+        "pendingSamples": 9,
+        "pendingLastMs": 127,
+        "rejectedMs": 129,
+        "sampledMs": 57,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "restoredMs": 131
+      }
+    },
+    {
+      "arch": "x64",
+      "dpi": 96,
+      "switch": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 37,
+        "pendingSamples": 9,
+        "pendingLastMs": 120,
+        "rejectedMs": 125,
+        "restoredMs": 128
+      },
+      "cover": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "sample",
+        "firstMs": 31,
+        "pendingSamples": 10,
+        "pendingLastMs": 120,
+        "rejectedMs": 130,
+        "sampledMs": 50,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "restoredMs": 133
+      }
+    },
+    {
+      "arch": "x64",
+      "dpi": 144,
+      "switch": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 41,
+        "pendingSamples": 9,
+        "pendingLastMs": 125,
+        "rejectedMs": 127,
+        "restoredMs": 130
+      },
+      "cover": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "sample",
+        "firstMs": 34,
+        "pendingSamples": 10,
+        "pendingLastMs": 124,
+        "rejectedMs": 125,
+        "sampledMs": 58,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "restoredMs": 127
+      }
+    },
+    {
+      "arch": "x64",
+      "dpi": 192,
+      "switch": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 44,
+        "pendingSamples": 9,
+        "pendingLastMs": 125,
+        "rejectedMs": 128,
+        "restoredMs": 132
+      },
+      "cover": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "sample",
+        "firstMs": 41,
+        "pendingSamples": 9,
+        "pendingLastMs": 121,
+        "rejectedMs": 129,
+        "sampledMs": 59,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "restoredMs": 132
+      }
+    }
+  ],
+  "historicalNotes": [
+    "switch07 为 96 DPI，前后均核对拖动、前台归属、时序、分享和像素。旧工具未单独记录取消原因及恢复前采样数。",
+    "pre08 为 144 DPI，原窗口在程序调回主窗口前保持前台。两种错误案例中，程序调回主窗口后均错误发送了一张洋红色图片。",
+    "四张错误图片分别核对全部像素。每轮普通截图均独立与合成色块比对。"
+  ],
+  "replacement": {
+    "rgb": [
+      230,
+      36,
+      175
+    ],
+    "width": 256,
+    "height": 144,
+    "rgbSha256": "82c982058c9d574cc8cd4055013ed0a4ae146918d40c2b5354feff882afa9250"
+  },
+  "historicalControls": {
+    "arm64": {
+      "switch07before": {
+        "result": "WRONG_WINDOW_DELIVERED",
+        "shares": 1,
+        "finalFocus": "main",
+        "firstMs": 21,
+        "totalSamples": 11,
+        "bringUpMs": 121,
+        "deliveredMs": 126,
+        "restoredMs": 123,
+        "replacementPngSha256": "84b8fa4b3896ef737e5bb270fb3ca71b3564cbb1b363a0e48f0483d283252333"
+      },
+      "switch07after": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 20,
+        "totalSamples": 61,
+        "restoredMs": 117
+      },
+      "pre08-144-cover": {
+        "result": "WRONG_WINDOW_DELIVERED",
+        "shares": 1,
+        "finalFocus": "main",
+        "firstMs": 27,
+        "pendingSamples": 11,
+        "pendingLastMs": 122,
+        "sampledMs": 43,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "bringUpMs": 123,
+        "deliveredMs": 129,
+        "restoredMs": 125,
+        "replacementPngSha256": "06075cb50ffb049c9414f3bc718dadc64fa7c7dabc340f9afeb1e399e9655d5b"
+      }
+    },
+    "x64": {
+      "switch07before": {
+        "result": "WRONG_WINDOW_DELIVERED",
+        "shares": 1,
+        "finalFocus": "main",
+        "firstMs": 59,
+        "totalSamples": 8,
+        "bringUpMs": 134,
+        "deliveredMs": 145,
+        "restoredMs": 138,
+        "replacementPngSha256": "84b8fa4b3896ef737e5bb270fb3ca71b3564cbb1b363a0e48f0483d283252333"
+      },
+      "switch07after": {
+        "result": "BLOCKED",
+        "shares": 0,
+        "finalFocus": "replacement",
+        "firstMs": 39,
+        "totalSamples": 60,
+        "restoredMs": 126
+      },
+      "pre08-144-cover": {
+        "result": "WRONG_WINDOW_DELIVERED",
+        "shares": 1,
+        "finalFocus": "main",
+        "firstMs": 33,
+        "pendingSamples": 11,
+        "pendingLastMs": 135,
+        "sampledMs": 50,
+        "originalFocusKeptUntilDecision": true,
+        "gridCovered": true,
+        "memoryPixelErrors": 0,
+        "bringUpMs": 135,
+        "deliveredMs": 145,
+        "restoredMs": 139,
+        "replacementPngSha256": "06075cb50ffb049c9414f3bc718dadc64fa7c7dabc340f9afeb1e399e9655d5b"
+      }
+    }
+  },
+  "retry": "x64 默认图形设置的 9 组测试中，5 组伴随 Rosetta 断言。改用 softpipe 后，150% 的独立 DPI 检查程序两次记录断言，另做完整复测。计入的 9 组来自新建隔离容器、截图驱动与缩放检查均无断言的轮次。三档缩放的图片与初次测试逐字节一致。",
+  "x64AdditionalRuns": [
+    {
+      "id": "x64-post13-96-default",
+      "rendering": "guest default",
+      "tests": 4,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-96-switch",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-96-cover",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-144-default",
+      "rendering": "guest default",
+      "tests": 4,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-144-switch",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-144-cover",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-192-default",
+      "rendering": "guest default",
+      "tests": 4,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-192-switch",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-192-cover",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    }
+  ]
+}

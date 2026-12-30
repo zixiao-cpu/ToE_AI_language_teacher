@@ -3,8 +3,9 @@ import AppKit
 // The original includes a transparent margin. The web UI uses the 128px export.
 let logo = NSImage(contentsOfFile: "native/Resources/snug.png")!
 let directory = URL(fileURLWithPath: CommandLine.arguments[1])
-for points in [16, 32, 128, 256, 512] {
-    for scale in [1, 2] {
+let web = CommandLine.arguments.contains("--web")
+for points in web ? [192, 512] : [16, 32, 128, 256, 512] {
+    for scale in web ? [1] : [1, 2] {
         let pixels = points * scale
         let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8,
             samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!

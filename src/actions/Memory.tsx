@@ -63,9 +63,9 @@ export function MemoryEditor({ before, scope, initialKind = 'personality', examp
         placeholder={examples[kind]} onInput={e => setText(e.currentTarget.value)} /></label>
       {kind === 'shortTerm'
         ? before && before.kind !== 'shortTerm'
-          ? <p class="toe-danger">改为短期记忆后，本机文件中的原记录会被移除，退出 {productName} 后这条记忆将自动清除。</p>
+          ? <p class="toe-danger">改为短期记忆后，本机保存的原记录会被移除，退出 {productName} 后这条记忆将自动清除。</p>
           : <p>仅本次运行有效，退出 {productName} 后自动清除。</p>
-        : <p>{isNative ? '保存在本机，可随时停用或删除。' : '网页预览中的记忆在刷新后清除。'}</p>}
+        : <p>{isNative ? '保存在本机，可随时停用或删除。' : '保存在此浏览器，清除站点数据会删除这条记忆。'}</p>}
     </>}
     {error && <p role="alert">{error}</p>}
   </Dialog>

@@ -1,7 +1,8 @@
 import type { JSX } from 'preact'
 import { useRef, useState } from 'preact/hooks'
 import { ChevronRight, Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-preact'
-import { isNative, modelHub, type ModelState } from '../bridge'
+import { keyPolicy } from '../portable/device'
+import { isMac, modelHub, type ModelState } from '../bridge'
 import { Dialog } from '../ui/Dialog'
 import { IconButton, Spinner } from '../ui/common'
 import { messageFor, useTask } from '../ui/hooks'
@@ -58,7 +59,6 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
   }
 
   function paste(e: JSX.TargetedClipboardEvent<HTMLInputElement>) {
-    if (!isNative) { e.preventDefault(); return }
     const raw = e.clipboardData?.getData('text/plain') ?? ''
     if (!raw) return
     try {
@@ -110,7 +110,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
     }, done)
   }
 
-  return <Dialog title={title} close={close} confirm={submit} disabled={!isNative || !address.trim()}
+  return <Dialog title={title} close={close} confirm={submit} disabled={!address.trim()}
     busy={task.busy} wide submit={task.busy ? <><Spinner />正在接入</> : channel ? '保存渠道' : manual ? '保存并使用' : '一键接入'}
     extra={task.busy && <button class="toe-link" onClick={task.stop}>停止</button>}>
     <fieldset class="model-form" disabled={task.busy}>
@@ -146,7 +146,7 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
       <div class="model-secret">
         <KeyRound size={15} />
         <input id="channel-key" type={show ? 'text' : 'password'} autocomplete="new-password" spellcheck={false}
-          disabled={!isNative} value={secret} placeholder={!isNative ? '仅桌面应用可填写' : savedKey ? '已存入钥匙串，留空保留原密钥' : '粘贴 API Key'}
+          value={secret} placeholder={savedKey ? (isMac ? '已存入钥匙串，留空保留原密钥' : '留空保留原密钥') : '粘贴 API Key'}
           onPaste={paste} onInput={e => editKey(e.currentTarget.value)}
           onKeyDown={e => {
             if (e.key !== 'Enter' || e.isComposing) return
@@ -156,8 +156,9 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
           }} />
         <IconButton icon={show ? EyeOff : Eye} label={show ? '隐藏密钥' : '显示密钥'} disabled={!secret} onClick={() => setShow(v => !v)} />
       </div>
-      {local && same && channel.hasKey && !secret &&
-        <button class="toe-link" onClick={() => setClear(!clear)}>{clear ? '保存后清除密钥，点击撤销' : '移除已保存的密钥'}</button>}
+      {local && same && (channel.hasKey || channel.needsKey) && !secret &&
+        <button class="toe-link" onClick={() => setClear(!clear)}>{clear ? '保存后不再使用密钥，点击撤销'
+          : channel.needsKey ? '改为无需密钥的本机连接' : '移除已保存的密钥'}</button>}
       {notice && <p class="model-note" role="status">{notice}</p>}
       {!notice && mode === 'auto' && !platform && !channel &&
         <p class="model-note">可直接粘贴含地址、Key 和模型的整段配置，或 CC Switch 供应商链接。</p>}
@@ -188,9 +189,8 @@ export default function ChannelForm({ channel, platform = false, platformURL, cl
         }}>手动指定模型</button>}
       </div>}
       <p class="model-privacy"><ShieldCheck size={15} /><span>
-        {!isNative ? '网页仅供预览，请在 snug 桌面应用中接入模型。'
-          : checkList ? '只向所填地址请求模型列表。Key 保存在本机钥匙串中。'
-            : manual ? '将直接保存配置，未验证密钥和模型可用性。' : '保存到本机，原有的模型列表将保留。'}
+        {checkList ? '只向所填地址请求模型列表。' : manual ? '直接保存配置，不验证密钥和模型。' : '保留原有模型列表。'}
+        {isMac ? 'Key 保存在本机钥匙串中。' : keyPolicy}
         {resolved && resolved.baseURL !== address.trim() && <small>实际地址为 {resolved.baseURL}</small>}
       </span></p>
     </fieldset>

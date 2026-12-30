@@ -140,8 +140,8 @@ protocol SecretStore {
 final class Preferences {
     private let defaults: UserDefaults
     let catalog: ActionStore
-    let vault = VaultStore()
-    let memory = MemoryStore()
+    let vault: VaultStore
+    let memory: MemoryStore
     private let secrets: SecretStore
     private struct Profiles: Codable {
         var active: Provider = .local
@@ -152,9 +152,18 @@ final class Preferences {
         init() { migrate() }
         init(from decoder: Decoder) throws {
             let data = try decoder.container(keyedBy: CodingKeys.self)
-            active = try data.decode(Provider.self, forKey: .active)
-            local = try data.decode(Settings.self, forKey: .local)
-            cloud = try data.decode(Settings.self, forKey: .cloud)
+            func restored(_ key: CodingKeys, fallback: Settings) throws -> Settings {
+                var value = try data.decodeIfPresent(Settings.self, forKey: key) ?? fallback
+                value.restoreShortcuts()
+                if let size = value.fontPercent, !(85...140).contains(size) || !size.isMultiple(of: 5) {
+                    value.fontPercent = nil
+                }
+                if value.provider == .cloud && value.selectionMode == .auto { value.selectionMode = .button }
+                return value
+            }
+            active = try data.decodeIfPresent(Provider.self, forKey: .active) ?? .local
+            local = try restored(.local, fallback: Settings())
+            cloud = try restored(.cloud, fallback: .cloud)
             if let saved = try data.decodeIfPresent(ModelDirectory.self, forKey: .directory) { directory = saved }
             else { migrate() }
         }
@@ -192,17 +201,17 @@ final class Preferences {
 
     init(defaults: UserDefaults = .standard, secrets: SecretStore,
          platform: String? = Bundle.main.object(forInfoDictionaryKey: "SnugAPIBaseURL") as? String,
+         directory: URL = LocalFiles.home,
          translator: @escaping (Service) -> Translator = { Translator($0) }) {
         self.defaults = defaults
+        vault = VaultStore(directory: directory)
+        memory = MemoryStore(directory: directory)
         self.translator = translator
         platformURL = platform.flatMap { try? Settings(provider: .cloud, baseURL: $0).canonicalURL() }
         catalog = ActionStore(defaults: defaults)
         self.secrets = secrets
         profiles = defaults.data(forKey: "services.v1")
             .flatMap { try? JSONDecoder().decode(Profiles.self, from: $0) } ?? Profiles()
-        // Ignore retired bindings in saved profiles before validating or editing them.
-        profiles.local.shortcuts = profiles.local.shortcuts?.filter { ShortcutID(rawValue: $0.key) != nil }
-        profiles.cloud.shortcuts = profiles.cloud.shortcuts?.filter { ShortcutID(rawValue: $0.key) != nil }
     }
 
     func get(_ provider: Provider? = nil) -> Settings {

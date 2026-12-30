@@ -26,7 +26,17 @@ for dep in preact lucide-preact; do
     cp "node_modules/$dep/LICENSE" "$resources/licenses/$dep.LICENSE"
 done
 
-swiftc "${flags[@]}" -O "${sources[@]}" -o "$contents/MacOS/snug"
+if [[ "${1:-}" == --universal ]]; then
+    for arch in arm64 x86_64; do
+        swiftc -swift-version 5 -target "$arch-apple-macos14.0" -module-cache-path .build/modules \
+            -parse-as-library -O "${sources[@]}" -o "$stage/snug-$arch"
+    done
+    lipo -create "$stage/snug-arm64" "$stage/snug-x86_64" -output "$contents/MacOS/snug"
+    lipo "$contents/MacOS/snug" -verify_arch arm64
+    lipo "$contents/MacOS/snug" -verify_arch x86_64
+else
+    swiftc "${flags[@]}" -O "${sources[@]}" -o "$contents/MacOS/snug"
+fi
 swift -module-cache-path .build/modules scripts/icon.swift "$stage/snug.iconset"
 iconutil --convert icns --output "$resources/snug.icns" "$stage/snug.iconset"
 plutil -lint "$contents/Info.plist"

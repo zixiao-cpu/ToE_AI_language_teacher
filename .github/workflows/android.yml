@@ -1,0 +1,102 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'src/**'
+      - 'web/**'
+      - 'native/Resources/**'
+      - 'native/Vendor/FlowTranslate.LICENSE'
+      - 'LICENSE'
+      - 'package*.json'
+      - 'index.html'
+      - 'vite.config.mjs'
+      - 'tsconfig.json'
+  pull_request:
+    paths:
+      - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'src/**'
+      - 'web/**'
+      - 'native/Resources/**'
+      - 'native/Vendor/FlowTranslate.LICENSE'
+      - 'LICENSE'
+      - 'package*.json'
+      - 'index.html'
+      - 'vite.config.mjs'
+      - 'tsconfig.json'
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Configure headless JDK
+        shell: bash
+        run: |
+          {
+            echo "JAVA_TOOL_OPTIONS=${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Djava.awt.headless=true"
+            echo "JAVA_HOME=$JAVA_HOME_21_X64"
+          } >> "$GITHUB_ENV"
+          {
+            echo "$JAVA_HOME_21_X64/bin"
+            echo "$ANDROID_HOME/platform-tools"
+            echo "$ANDROID_HOME/emulator"
+            echo "$ANDROID_HOME/cmdline-tools/latest/bin"
+          } >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Run native tests and build signed APK
+        run: |
+          npm ci
+          bash android/test.sh
+          bash android/build.sh
+          (cd build/android && sha256sum --check ./*.apk.sha256)
+      - name: Boot Android 15 emulator and test the installed WebView
+        shell: bash
+        run: |
+          set -euo pipefail
+          image='system-images;android-35;google_apis;x86_64'
+          # Rely on the hosted SDK's existing license state. Never accept new terms here.
+          sdkmanager --install 'emulator' "$image" </dev/null
+          avdmanager create avd --name snug-ci --package "$image" --device pixel_6 </dev/null
+          if [[ ! -w /dev/kvm ]]; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+          emulator -avd snug-ci -no-window -no-audio -no-boot-anim -no-snapshot \
+            -no-metrics -gpu swiftshader_indirect -camera-back none -camera-front none \
+            >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator_pid=$!
+          trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 120 adb -e wait-for-device
+          deadline=$((SECONDS + 300))
+          until [[ "$(adb -e shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; do
+            if ((SECONDS >= deadline)) || ! kill -0 "$emulator_pid" 2>/dev/null; then
+              tail -n 40 "$RUNNER_TEMP/emulator.log"
+              exit 1
+            fi
+            sleep 2
+          done
+          adb -e shell input keyevent 82
+          timeout 180 bash android/smoke.sh
+      - name: Upload verified package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: snug-android
+          path: |
+            build/android/*.apk
+            build/android/*.apk.sha256
+          if-no-files-found: error
+          retention-days: 7

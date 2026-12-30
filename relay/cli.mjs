@@ -2,7 +2,7 @@ import { readFileSync, mkdirSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { Ledger } from './ledger.mjs'
-import { gateway } from './gateway.mjs'
+import { gateway, webOrigins } from './gateway.mjs'
 import { readRoutes } from './routes.mjs'
 
 process.umask(0o077)
@@ -22,13 +22,14 @@ function run() {
     return
   }
   const routes = ['serve','check'].includes(command) ? load() : null
+  const origins = routes ? webOrigins(process.env.SNUG_WEB_ORIGINS) : undefined
   if (command === 'check') return console.log('配置有效，可发布的模型数量为', routes.size)
   mkdirSync(root, { recursive: true, mode: 0o700 })
   const ledger = new Ledger(join(root, 'relay.sqlite'))
   if (command === 'serve') {
     const port = Number(process.env.SNUG_RELAY_PORT || 4399)
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('无效的服务端口。')
-    const server = createServer({ requestTimeout: 30000, headersTimeout: 10000 }, gateway(routes, ledger))
+    const server = createServer({ requestTimeout: 30000, headersTimeout: 10000 }, gateway(routes, ledger, { origins }))
     server.on('error', () => {
       console.error('无法启动中转服务，请检查端口。')
       process.exitCode = 1

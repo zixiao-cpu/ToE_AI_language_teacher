@@ -1,0 +1,63 @@
+.passages {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 5px 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.passages > div { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.toe-app .passages .toe-icon { width: 28px; height: 28px; }
+.toe-app .passages select {
+  min-width: 0;
+  max-width: 132px;
+  padding: 5px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 550;
+  color: var(--ink);
+  background: #f3f5fa;
+}
+.passages small { font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.toe-app .passages .toe-text-button { padding-inline: 7px; color: var(--accent); font-size: 12px; }
+.passages + textarea[readonly] { cursor: text; }
+.previous-model {
+  display: block;
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toe-dialog textarea.passage-full { min-height: 108px; height: 32vh; line-height: 1.65; }
+.passage-offsets { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-block: 12px; }
+.toe-dialog .passage-offsets label { display: flex; gap: 5px; align-items: center; margin: 0; }
+.passage-offsets input[type=number] { width: 98px; padding-inline: 7px; margin: 0; }
+.toe-dialog .passage-sample {
+  padding: 8px 12px;
+  border-left: 3px solid #b1baf4;
+  background: #f6f8fc;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+@media (max-width: 720px) {
+  .passages { padding-top: 0; }
+  .toe-app .passages .toe-icon { width: 34px; height: 34px; }
+  .toe-app .passages select, .toe-app .passages .toe-text-button { min-height: 34px; font-size: 13px; }
+  .toe-dialog textarea.passage-full { height: 24vh; }
+}
+.qa-panel .toe-translator .toe-editors[data-segmented=true] {
+  grid-template-rows: minmax(140px, 36%) minmax(0,1fr);
+}
+.qa-panel .toe-translator .toe-editors[data-segmented=true][data-conversion=true] {
+  grid-template-rows: minmax(170px, 42%) minmax(0,1fr);
+}
+@media (max-height: 430px) {
+  .qa-panel .passages { gap: 0 8px; padding-bottom: 4px; }
+  .qa-panel .qa-page .passages + textarea.qa-source { min-height: 48px; flex-basis: 48px; }
+}

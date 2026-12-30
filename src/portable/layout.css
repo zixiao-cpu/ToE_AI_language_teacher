@@ -1,0 +1,237 @@
+.snug-start {
+  flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column;
+  align-items: flex-start; padding: 16px 24px; gap: 8px;
+}
+.snug-start > span { margin-top: auto; padding: 9px; border-radius: 12px; display: flex; color: #535bd4; background: #edefff }
+.snug-start h2 { margin: 6px 0 0; font-size: 17px; font-weight: 600 }
+.snug-start p { margin: 0; color: #606679; font-size: 14px; line-height: 1.75; max-width: 30em }
+.snug-start button { margin: 3px 0 auto }
+.vault-tools { display: flex; align-items: center; justify-content: space-between; padding: 1px 12px 7px; gap: 3px }
+.snug-incoming { width: 100%; max-height: 35vh; object-fit: contain }
+.model-scroll .model-reconnect { background: #fff6dc; padding: 10px 14px; margin-bottom: 12px; border-radius: 9px; color: #66511d }
+.vault-tools { padding-inline: 0 }
+.vault-tools .toe-text-button { padding-inline: 5px }
+.vault-reader footer > button[title="导出 Markdown"], .vault-reader footer > button[title="已导出"] { margin-right: auto }
+.toe-app[data-platform]:not([data-platform=mac]) {
+  --faint: #697282; min-width: 0; min-height: 0; height: 100vh; height: 100dvh;
+  position: relative; box-sizing: border-box; overflow: hidden; -webkit-text-size-adjust: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+.toe-app[data-platform]:not([data-platform=mac]) .toe-header { padding-top: env(safe-area-inset-top); flex-basis: calc(58px + env(safe-area-inset-top)) }
+.toe-app[data-platform]:not([data-platform=mac]) :is(.toe-editor-head, .toe-editor footer,.manager-row,.model-form label) { min-width: 0 }
+.toe-app .snug-start { align-self: center; justify-content: flex-start; width: min(100%, 390px) }
+.toe-app .snug-start h2 { font-size: 18px; letter-spacing: -.01em }
+.toe-app .snug-start p { line-height: 1.7; font-size: 14px }
+.toe-app .snug-start .toe-link { gap: 6px; min-height: 32px; font-size: 14px }
+.toe-loading { min-width: 0; min-height: 0; text-align: center; padding-inline: 18px; box-sizing: border-box }
+@media (max-width: 910px) {
+  .model-hub .model-detail > div { flex-wrap: wrap }
+  .model-hub .model-snug { padding: 15px; gap: 10px }
+  .model-stats { gap: 3% }
+}
+@media (pointer: coarse) {
+  .toe-app :is(button,select,summary) { touch-action: manipulation }
+  .model-row .toe-copy { opacity: 1 }
+  .toe-app .toe-editor .toe-primary kbd { display: none }
+}
+/* The navigation remains available above a gesture inset. The main grid owns
+   the viewport so switching tabs keeps the editor and conversation positions. */
+@media (max-width: 720px) {
+  .toe-app[data-platform]:not([data-platform=mac]) {
+    --inset: 17px; --nav: calc(61px + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) var(--nav) env(safe-area-inset-left);
+    background: white;
+  }
+  .toe-app[data-platform]:not([data-platform=mac]) .toe-header {
+    position: static; flex-basis: calc(51px + env(safe-area-inset-top)); gap: 5px;
+    padding-inline: 15px 10px; border-color: var(--quiet-line)
+  }
+  .toe-app[data-platform] .toe-header nav { gap: 1px }
+  .toe-app[data-platform] .toe-header .toe-brand { font-size: 18px; gap: 6px }
+  .toe-app[data-platform] .toe-header .toe-brand img { width: 28px; height: 28px }
+  .toe-app[data-platform] .toe-header nav button { min-height: 38px; min-width: 38px; padding: 0 8px }
+  .toe-app[data-platform] .toe-header nav button[aria-label="设置"] { font-size: 0; gap: 0 }
+  .toe-app[data-platform] .toe-header nav svg { width: 19px; height: 19px }
+  .toe-app[data-platform] .toe-tabs {
+    bottom: 0; left: 0; right: 0; transform: none; z-index: 5; width: auto; height: var(--nav);
+    padding: 3px max(6px, env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    border-top: 1px solid var(--line); border-radius: 0; background: #fff;
+  }
+  .toe-app[data-platform] .toe-tabs button {
+    flex: 1; padding: 0; gap: 4px; flex-direction: column; font-size: 11.5px;
+    line-height: 1.25; color: #606b7d; border-radius: 11px; min-width: 0;
+  }
+  .toe-app[data-platform] .toe-tabs button svg { width: 20px; height: 20px }
+  .toe-app[data-platform] .toe-tabs button[aria-pressed=true] { color: var(--accent-dark); background: var(--accent-soft); box-shadow: none }
+  .toe-app[data-platform] .toe-tabs button[aria-pressed=true] svg { stroke-width: 2 }
+  .toe-app[data-platform] :is(.toe-primary, .toe-outlined) { height: 38px; border-radius: 9px; padding: 0 12px }
+  .toe-app[data-platform] .toe-icon { width: 36px; height: 36px }
+  .toe-app[data-platform] .toe-link { min-height: 30px }
+  .toe-app[data-platform] .toe-scroll { padding-block: 18px 24px }
+  .toe-app[data-platform] .toe-translator {
+    --pad: 17px; --head: 46px; grid-template-rows: auto minmax(0,1fr); overflow-y: auto;
+  }
+  .toe-app[data-platform] .action-bar { gap: 0; padding: 5px 10px; min-width: 0; overflow: visible }
+  .toe-app[data-platform] .action-bar > div { gap: 2px; width: 100%; scrollbar-width: none }
+  .toe-app[data-platform] .action-bar .toe-text-button { font-size: 14px; padding-inline: 10px; height: 37px }
+  .toe-app[data-platform] .action-bar .action-provider {
+    position: absolute; top: calc(7px + env(safe-area-inset-top)); right: calc(91px + env(safe-area-inset-right));
+    max-width: min(48vw, calc(100vw - 188px)); font-size: 12px; gap: 4px;
+    color: var(--muted); background: #f5f6fa; padding-inline: 8px; height: 35px;
+  }
+  .toe-app[data-platform] .toe-editors {
+    grid-template: repeat(2, minmax(0,1fr)) / minmax(0,1fr); min-height: 396px;
+  }
+  .toe-app[data-platform] .toe-editors:has(.passages) { min-height: 530px }
+  .toe-app[data-platform] .toe-editor { min-width: 0; padding: 0 var(--pad) 10px; overflow: hidden }
+  .toe-app[data-platform] .toe-output { border-left: 0; border-top: 1px solid var(--line); background: #fafbff }
+  .toe-app[data-platform] .toe-editor-head { gap: 6px }
+  .toe-app[data-platform] .toe-editor-head .toe-language { height: 40px; font-size: 14px }
+  .toe-app[data-platform] .toe-editor :is(textarea,.toe-result) { font-size: calc(17px * var(--text-scale)); line-height: 1.65 }
+  .toe-app[data-platform] .toe-editor .toe-placeholder, .toe-app[data-platform] .toe-editor textarea::placeholder { font-size: 15px }
+  .toe-app[data-platform] .toe-editor footer { margin-top: 7px; color: var(--muted); gap: 5px }
+  .toe-app[data-platform] .toe-editor footer .toe-primary { min-width: 82px; height: 38px; font-size: 14px; padding-inline: 18px }
+  .toe-app[data-platform] .toe-editor footer .toe-primary kbd { display: none }
+  .toe-app[data-platform] .toe-editor footer .toe-icon { width: 32px; height: 36px }
+  .toe-app[data-platform] .toe-editor footer .toe-text-button { min-height: 38px; padding: 0 7px }
+  .toe-app[data-platform] .toe-editors .toe-swap { top: 50%; left: 50%; rotate: 90deg; box-shadow: 0 1px 5px #222e5512 }
+  .toe-app[data-platform] .toe-result-message { gap: 8px; font-size: 13px }
+  .toe-app[data-platform] .snug-start { display: flex; align-self: stretch; width: auto; padding: 2px 0; gap: 6px }
+  .toe-app[data-platform] .snug-start > span { display: none }
+  .toe-app[data-platform] .snug-start h2 { font-size: 16px; margin-top: auto }
+  .toe-app[data-platform] .snug-start p { font-size: 13px; line-height: 1.65 }
+  .toe-app[data-platform] .snug-start .toe-link { margin-top: 0 }
+  .toe-app[data-platform] .qa-page h1 { font-size: 23px; margin-bottom: 19px }
+  .toe-app[data-platform] .qa-page .qa-composer { padding: 12px 10px 9px }
+  .toe-app[data-platform] .qa-composer .qa-meta button { min-height: 36px }
+  .toe-app[data-platform] .qa-composer .qa-submit { width: 38px; border-radius: 50%; padding: 0 }
+  .toe-app[data-platform] .qa-prompts .toe-outlined { border-radius: 18px; height: 34px }
+  .toe-app[data-platform] .qa-tools { flex-wrap: wrap; row-gap: 2px }
+  .toe-app[data-platform] .qa-tools .toe-text-button { height: 36px }
+  .toe-app[data-platform] .vault-tools { padding: 0 0 6px }
+  .toe-app[data-platform] .vault-index label { min-height: 38px }
+  .toe-app[data-platform] .vault-reader .vault-editor { font-size: 16px }
+  .toe-app[data-platform] .vault-reader footer .toe-text-button { padding-inline: 6px }
+  .toe-app[data-platform] .vault-trail { padding-top: 4px }
+  .toe-app[data-platform] .toe-page-heading { gap: 12px; align-items: flex-start }
+  .toe-app[data-platform] .toe-page-heading p { line-height: 1.65 }
+  .toe-app[data-platform] .memory-page { padding-top: 0 }
+  .toe-app[data-platform] .memory-toolbar { flex-direction: column; align-items: stretch; gap: 12px; border: none }
+  .toe-app[data-platform] .memory-kinds { gap: 6px; justify-content: space-between; border-bottom: 1px solid var(--line) }
+  .toe-app[data-platform] .memory-kinds button { gap: 4px; font-size: 13px; height: 41px }
+  .toe-app[data-platform] .memory-search { height: 39px; border-radius: 9px; background: var(--canvas) }
+  .toe-app[data-platform] .memory-search input { width: 100%; font-size: 16px }
+  .toe-app[data-platform] .memory-search input::placeholder { font-size: 14px }
+  .toe-app[data-platform] .memory-empty { padding: 12vh 15px 0; line-height: 1.65 }
+  .toe-app[data-platform] .manager-row { gap: 1px; padding-block: 13px }
+  .toe-app[data-platform] .manager-row .toggle { margin-left: 5px }
+  .toe-app[data-platform] .toe-preferences { --panel-pad: 16px; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) }
+  .toe-app[data-platform] .toe-settings-nav {
+    grid-row: 1; flex-direction: row; padding: 7px 8px; border: 0; border-bottom: 1px solid var(--quiet-line); background: white;
+  }
+  .toe-app[data-platform] .toe-settings-nav button { flex: 1 0 auto; justify-content: center; font-size: 13px; padding: 0 8px }
+  .toe-app[data-platform] .toe-settings-nav svg { display: none }
+  .toe-app[data-platform] .toe-setting-row { min-height: 61px; padding-block: 9px }
+  .toe-app[data-platform] .toe-setting-row p { line-height: 1.65; font-size: 13px }
+  .toe-app[data-platform] .toe-setting-row select { height: 39px; width: 130px }
+  .toe-app[data-platform] .toe-actions { gap: 6px; padding: 10px 12px }
+  .toe-app[data-platform] .toe-actions > div { font-size: 12px }
+  .toe-app[data-platform] .toe-field :is(select,input) { height: 41px; font-size: 16px }
+  .toe-app[data-platform] .toe-key svg { top: 13px }
+  .toe-app[data-platform] .toe-dialog { max-height: 92dvh; border-radius: 15px }
+  .toe-app[data-platform] .toe-dialog > div { padding: 15px 16px 17px }
+  .toe-app[data-platform] .toe-dialog header { margin-bottom: 12px }
+  .toe-app[data-platform] .toe-dialog footer { flex-wrap: wrap; margin-top: 14px; gap: 8px }
+  .toe-app[data-platform] .toe-dialog :is(input:not([type=checkbox]),textarea,select) { min-width: 0; font-size: 16px }
+  .toe-app[data-platform] .toe-dialog .entry-options { gap: 7px 14px; flex-wrap: wrap }
+  .toe-app[data-platform] .model-form-row { flex-direction: column; gap: 8px }
+  .toe-app[data-platform] .model-advanced span { max-width: 63%; text-overflow: ellipsis; overflow: hidden }
+  .toe-app[data-platform] .model-picker {
+    top: auto !important; left: 12px !important; bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    width: calc(100vw - 24px); max-width: none; max-height: 85dvh !important; border-radius: 18px;
+  }
+  .toe-app[data-platform] .model-picker::backdrop { background: #22305335 }
+  .toe-app[data-platform] .model-picker .model-pick-item { height: 45px; font-size: 14px }
+  .toe-app[data-platform] .model-search { height: 39px }
+  .toe-app[data-platform] .model-search input { font-size: 16px }
+  .toe-app[data-platform] .model-search input::placeholder { font-size: 13px }
+  .toe-app[data-platform] .model-hub { grid-template: auto minmax(0,1fr) / minmax(0,1fr) }
+  .toe-app[data-platform] .model-hub aside { padding: 6px 10px 7px; background: white; border: 0; border-bottom: 1px solid var(--quiet-line) }
+  .toe-app[data-platform] .model-hub aside :is(nav,.model-side-list) { display: flex; overflow: auto; scrollbar-width: thin }
+  .toe-app[data-platform] .model-hub nav button { flex: 1; justify-content: center; font-size: 14px; height: 39px }
+  .toe-app[data-platform] .model-side-list { margin-top: 6px; gap: 5px }
+  .toe-app[data-platform] .model-side-list button { padding-inline: 10px; max-width: 75%; gap: 7px; background: var(--canvas); border: 1px solid var(--quiet-line) }
+  .toe-app[data-platform] .model-side-list small { display: none }
+  .toe-app[data-platform] :is(.model-side-heading,.model-side-current,.model-head) { display: none }
+  .toe-app[data-platform] .model-scroll { padding: 17px var(--inset) 32px }
+  .toe-app[data-platform] .model-heading { margin-bottom: 16px }
+  .toe-app[data-platform] .model-snug { flex-wrap: wrap; gap: 9px; padding: 14px }
+  .toe-app[data-platform] .model-snug > div { flex: 1; min-width: 150px }
+  .toe-app[data-platform] .model-snug img { width: 34px; height: 34px }
+  .toe-app[data-platform] .model-snug .toe-outlined { margin-left: 0; padding-inline: 9px; height: 34px }
+  .toe-app[data-platform] .model-list-heading { gap: 5px; margin: 22px 0 12px }
+  .toe-app[data-platform] .model-list-heading h2 { font-size: 15px; flex: none }
+  .toe-app[data-platform] .model-list-heading .model-search { flex: 1 }
+  .toe-app[data-platform] .model-list-heading .toe-text-button { padding-inline: 5px; height: 38px }
+  .toe-app[data-platform] .model-row { grid-template: auto auto / minmax(0,1fr) auto; gap: 0 5px; padding: 8px 0 }
+  .toe-app[data-platform] .model-row > div { gap: 3px }
+  .toe-app[data-platform] .model-row > div:last-child { grid-row: 1 / 3; grid-column: 2 }
+  .toe-app[data-platform] .model-row .model-source { padding: 1px 0 4px 39px; font-size: 12px }
+  .toe-app[data-platform] .model-row .toe-outlined { padding: 0 }
+  .toe-app[data-platform] .model-row .toe-copy { min-height: 34px }
+  .toe-app[data-platform] .model-actions button { padding-inline: 9px }
+  .toe-app[data-platform] .model-toast { max-width: 94%; left: 50%; bottom: 8px }
+  .toe-app[data-platform] .model-stats { flex-wrap: wrap; justify-content: space-between; gap: 12px 5px }
+  .toe-app[data-platform] .model-stats select { margin: 0; width: 100%; max-width: none }
+  .toe-app[data-platform] .model-usage-line { grid-template-columns: 56px minmax(0,1fr) 15% 15% 32px; padding-inline: 0; font-size: 12px; gap: 5px }
+}
+@media (max-width: 370px) {
+  .toe-app[data-platform] .toe-editor footer .save-clip, .toe-app[data-platform] .toe-editor footer .remember { font-size: 0; gap: 0 }
+  .toe-app[data-platform] .manager-row { flex-wrap: wrap }
+  .toe-app[data-platform] .manager-row > div:first-child { flex-basis: 100%; margin-bottom: 6px }
+  .toe-app[data-platform] .manager-row .toggle { margin-left: auto }
+}
+@media (max-height: 500px) and (max-width: 720px) {
+  .toe-app[data-platform]:not([data-platform=mac]) { --nav: calc(48px + env(safe-area-inset-bottom)) }
+  .toe-app[data-platform] .toe-tabs button { gap: 1px; font-size: 10.5px }
+  .toe-app[data-platform] .toe-tabs button svg { height: 17px; width: 17px }
+  .toe-app[data-platform] .qa[data-started=false] .qa-page { padding-bottom: 12px }
+  .toe-app[data-platform] .vault-reader { overflow-y: auto }
+  .toe-app[data-platform] .vault-reader .vault-editor { min-height: 105px }
+}
+
+@media (max-height: 530px) {
+  .toe-app[data-platform] .snug-start { padding-block: 0; gap: 3px }
+  .toe-app[data-platform] .snug-start > span { display: none }
+  .toe-app[data-platform] .snug-start h2 { margin-top: auto; font-size: 16px }
+  .toe-app[data-platform] .snug-start p { font-size: 13px; line-height: 1.5 }
+}
+/* The keyboard can reduce a landscape WebView to fewer than 200 CSS pixels.
+   Preserve room to type and let the outer pane scroll to its controls. */
+@media (max-height: 400px) {
+  .toe-app[data-platform] .qa-sidebar,
+  .toe-app[data-platform] .model-hub aside,
+  .toe-app[data-platform] .vault > :is(aside,.vault-index,.vault-reader),
+  .toe-app[data-platform] .model-picker { overflow-y: auto }
+  .toe-app[data-platform] :is(.qa-threads,.vault-list) { min-height: 66px }
+  .toe-app[data-platform] .vault-reader :is(.vault-editor,.md-body) { min-height: 104px; padding-block: 6px }
+  .toe-app[data-platform] .vault-reader > header { flex-wrap: nowrap; min-height: 44px; padding-block: 0 }
+  .toe-app[data-platform] .vault-reader > header strong { flex: 1; min-width: 0 }
+  .toe-app[data-platform] .vault-reader > footer { min-height: 46px; padding-block: 3px }
+  .toe-app[data-platform] .qa[data-started=false] .qa-page { padding-bottom: 0 }
+  .toe-app[data-platform] .qa[data-started=false] h1,
+  .toe-app[data-platform] .qa-thread-head:empty { display: none }
+  .toe-app[data-platform] .qa-sidebar h2 { margin-block: 9px 3px }
+  .toe-app[data-platform] .qa-composer { padding-block: 8px }
+  .toe-app[data-platform] .qa-composer footer { margin-top: 4px }
+  .toe-app[data-platform] .qa-page textarea.qa-source,
+  .toe-app[data-platform] .qa-log { overscroll-behavior-y: auto }
+  .toe-app[data-platform] .model-hub aside > .model-side-list { flex-shrink: 0 }
+}
+@media (min-width: 721px) and (max-height: 400px) {
+  .toe-app[data-platform]:not([data-platform=mac]) .toe-header { flex-basis: calc(46px + env(safe-area-inset-top)) }
+  .toe-app[data-platform] .toe-translator { --head: 42px; overflow-y: auto }
+  .toe-app[data-platform] .toe-editors { min-height: 176px }
+  .toe-app[data-platform] .toe-editors[data-segmented=true] { min-height: 232px }
+  .toe-app[data-platform] .toe-editor :is(textarea,.toe-result) { overscroll-behavior-y: auto }
+}

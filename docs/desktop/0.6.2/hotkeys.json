@@ -1,0 +1,186 @@
+{
+  "environment": "隔离的离线 Docker、Wine 和 Xvfb，1440×900，合成窗口，使用 WinForms 接收消息，未运行 WebView2。",
+  "probe": "DesktopTray/WM_HOTKEY/RegionPicker/Bridge.Post",
+  "shortcut": "Ctrl+Alt+S",
+  "matrix": "每个架构和 DPI 各跑默认四项、切换两项、遮挡两项。两个专项均先确认普通正拖成功。",
+  "total": {
+    "suites": 18,
+    "checks": 48,
+    "passed": 48,
+    "failed": 0,
+    "wmHotkeys": 48,
+    "passedByAction": {
+      "fast": 18,
+      "reverse": 6,
+      "right": 6,
+      "escape": 6,
+      "switch": 6,
+      "cover": 6
+    },
+    "png": 24,
+    "pixelsVerified": 884736,
+    "zeroShareCancellations": 24
+  },
+  "checks": [
+    "每项收到一次 WM_HOTKEY，记录的组合键参数为 0x530003，框选层获得焦点，主窗口最终可见。",
+    "正拖和反拖各产生一次图片消息，主窗口回到前台。PNG 通过 CRC、分辨率、DPI 和全图逐像素比对。",
+    "右键和 Esc 消息均送达框选层，图片消息为零，原窗口保留前台。切换和遮挡的时序证据见 switch.json。"
+  ],
+  "runs": [
+    {
+      "arch": "arm64",
+      "dpi": 96,
+      "wmHotkeys": 8,
+      "png": 4,
+      "switch": "BLOCKED",
+      "cover": "BLOCKED"
+    },
+    {
+      "arch": "arm64",
+      "dpi": 144,
+      "wmHotkeys": 8,
+      "png": 4,
+      "switch": "BLOCKED",
+      "cover": "BLOCKED"
+    },
+    {
+      "arch": "arm64",
+      "dpi": 192,
+      "wmHotkeys": 8,
+      "png": 4,
+      "switch": "BLOCKED",
+      "cover": "BLOCKED"
+    },
+    {
+      "arch": "x64",
+      "dpi": 96,
+      "wmHotkeys": 8,
+      "png": 4,
+      "switch": "BLOCKED",
+      "cover": "BLOCKED"
+    },
+    {
+      "arch": "x64",
+      "dpi": 144,
+      "wmHotkeys": 8,
+      "png": 4,
+      "switch": "BLOCKED",
+      "cover": "BLOCKED"
+    },
+    {
+      "arch": "x64",
+      "dpi": 192,
+      "wmHotkeys": 8,
+      "png": 4,
+      "switch": "BLOCKED",
+      "cover": "BLOCKED"
+    }
+  ],
+  "control": {
+    "width": 256,
+    "height": 144,
+    "rgbSha256": "db1483f904db08c2332bdd3638ebeaeebaa4d4c490edf056e7854a4608ae8ed2",
+    "pngSha256ByDpi": {
+      "96": "61a8dfd39475e5694079350632ec912df32090114cf3d43aac07b78da4aa86dc",
+      "144": "ec3f715029f72e2e360dea5aaad9abd211ae8d53e79d5f0199cef0efd4864453",
+      "192": "478740974e7eb306580791ff0c3b33010b7f8962a240e68bedb14df9632b1153"
+    }
+  },
+  "probeSha256": {
+    "arm64": {
+      "tested": "b01b686d56d77d7b8a745f37f1690cf8d9d5262ae202f87762089dc738f245f2",
+      "pre08": "6ad885cdedb241d16c1947c81ea1833f25c09a68c38775625fbb87aad193c65a"
+    },
+    "x64": {
+      "tested": "028845706ae2e6e5f5d4bb09f09ad4b66301746a0deb1de7178e12e9443e4ab8",
+      "pre08": "d365e59af3a8a2fbb949baf6efad85d8424c3dacd29d4adb8f566de1782033cd"
+    }
+  },
+  "driverSha256": "48bbecc447c38f690a3c5ef70137b5a58ff862ee6c69a1fa6f4f9b38c9f59a45",
+  "notes": [
+    "x64 默认图形设置的 9 组测试中，5 组伴随 Rosetta 断言。改用 softpipe 后，150% 的独立 DPI 检查程序两次记录断言，另做完整复测。计入的 9 组来自新建隔离容器、截图驱动与缩放检查均无断言的轮次。三档缩放的图片与初次测试逐字节一致。",
+    "本组未验证原生 Windows、真实 GPU 或 WebView2 预览。"
+  ],
+  "x64AdditionalRuns": [
+    {
+      "id": "x64-post13-96-default",
+      "rendering": "guest default",
+      "tests": 4,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-96-switch",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-96-cover",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-144-default",
+      "rendering": "guest default",
+      "tests": 4,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-144-switch",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-144-cover",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-192-default",
+      "rendering": "guest default",
+      "tests": 4,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-192-switch",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": false,
+      "driverExit": 0,
+      "counted": false
+    },
+    {
+      "id": "x64-post13-192-cover",
+      "rendering": "guest default",
+      "tests": 2,
+      "runtimeAssertion": true,
+      "driverExit": 0,
+      "counted": false
+    }
+  ],
+  "x64Additional144Dpi": {
+    "probeAssertions": [
+      "post13b",
+      "post13c"
+    ],
+    "uncountedSuites": 6,
+    "counted": "post13d"
+  }
+}

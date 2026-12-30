@@ -1,6 +1,8 @@
 type Part = { kind: 'keep' | 'add' | 'remove'; text: string }
-const segmenter = new Intl.Segmenter('zh', { granularity: 'word' })
-const words = (text: string) => Array.from(segmenter.segment(text), item => item.segment)
+// A WebView may ship without ICU segmentation. Fall back to code points
+// instead of preventing the whole workspace from loading.
+const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('zh', { granularity: 'word' })
+const words = (text: string) => segmenter ? Array.from(segmenter.segment(text), item => item.segment) : Array.from(text)
 
 // Bound the LCS table for long, unrelated inputs. Unchanged edges are free.
 export function changes(before: string, after: string) {

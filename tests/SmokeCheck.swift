@@ -60,8 +60,8 @@ import WebKit
         }
     }
 
-    private static func checkQuestions(_ main: WebWindow, overlay: Overlay,
-                                       chooseAction: (String, NSPoint, Screenshot?) -> Void) async throws {
+    static func checkQuestions(_ main: WebWindow, overlay: Overlay? = nil,
+                               chooseAction: ((String, NSPoint, Screenshot?) -> Void)? = nil) async throws {
         let source = "The sea was still half asleep."
         var web = main.web
         func js(_ code: String) async throws { _ = try await web.evaluateJavaScript(code) }
@@ -153,6 +153,9 @@ import WebKit
         main.window.close()
         print("PASS multiple threads, drafts, background streams, stop, retry, regeneration, follow-up, rename, filter and deletion")
 
+        // The non-activating host exercises the transcript without a chooser,
+        // screen, global shortcuts or bringing any window to the foreground.
+        guard let overlay, let chooseAction else { return }
         let temp = LocalFiles.home.appendingPathComponent("Clips")
         try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: LocalFiles.home) }
@@ -215,8 +218,14 @@ import WebKit
         try await ready(fits)
         try await snapshot(web, "qa-panel")
         try await type(String(repeating: "x", count: 8001), into: "textarea.qa-source")
-        try await ready("document.querySelector('.qa-head [role=alert]') && document.querySelector('.qa-prompts button:disabled')")
-        try await type(source, into: "textarea.qa-source")
+        try await ready("document.querySelector('.qa .passages select')?.length === 2 && document.querySelector('.qa-prompts button:enabled')")
+        try await click(".qa .passages [aria-label=下一段]")
+        try await ready("\(original) === 'x'")
+        try await click(".qa .passages .toe-text-button")
+        try await ready("document.querySelector('dialog .passage-full')?.value.length === 8001")
+        try await type(source, into: "dialog .passage-full")
+        try await click("dialog .toe-primary")
+        try await ready("!document.querySelector('dialog,.qa .passages') && \(original) === '\(source)'")
         try await ready("document.querySelector('.qa-prompts button:enabled')")
         try await click(".qa-prompts button")
         try await ready("\(finished)?.innerText.includes('大海')")

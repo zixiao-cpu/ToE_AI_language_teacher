@@ -159,13 +159,15 @@ struct ActionInput: Codable {
 // Rebuild and compare the full request on confirmation, including the destination.
 // No credentials are exposed or looked up during a preview.
 struct ModelPreview: Codable, Equatable {
+    let confirmationID: UUID?
     let baseURL: String
     let model: String
     let channelID: String?
     let apiFormat: APIFormat
     let messages: [[String: String]]
 
-    init(_ settings: Settings, _ messages: [ChatMessage]) {
+    init(_ settings: Settings, _ messages: [ChatMessage], confirmationID: UUID? = nil) {
+        self.confirmationID = confirmationID
         baseURL = settings.baseURL
         model = settings.model
         channelID = settings.channelID

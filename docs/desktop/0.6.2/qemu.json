@@ -1,0 +1,3890 @@
+{
+  "platform": "本机 Mac，QEMU 无网卡、无宿主共享目录。Linux 客体运行 Wine 12.0-rc3，Xvfb 1440 × 900。微软固定版 WebView2 159.0.4402.78。",
+  "isWindowsOS": false,
+  "configuration": "stock 使用客体默认图形设置。softpipe 仅在 Linux 客体内选择软件渲染，不改 EXE 或浏览器参数。其他配置仅在临时客体内增加 extraGuestGraphicsOptions 列出的显示参数，不改变安装包。inspect 为增加读数的诊断副本，split 是原生绘制与空白页图片的独立对照。",
+  "checks": "每个编号独立开机。退出后四次复查的 delay 为间隔，累计约 0、2、8、18 秒。有热键时测试程序可继续发送按键和合成框选。窗口纯黑或纯白时不计为界面可见。驱动返回 0 只代表该轮操作结束，不代表屏幕显示正确。交付版自检要求 32 位返回值为 0、完成信号到达、没有崩溃记录和临时目录残留。diagnostics 中的其他版本仅用于排查。",
+  "currentBuild": {
+    "arm64": {
+      "exe": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "zip": "6ed1c2918fcccdedcf5a95ff95ca07da59820971005fed0a135b3f56753727fd"
+    },
+    "x64": {
+      "exe": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "zip": "5fb9e7c89b0b3dc598234b208c449c24fbf4041427b27e8abd5558caa5b5f103"
+    }
+  },
+  "releaseRuns": [
+    {
+      "id": "qarm-27",
+      "deliveryBuild": true,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": false,
+      "logSha256": "14da8a8818e188f50cd0c55642f0cf428e23ff01f331d43d5032398ef243ae7f",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-28",
+      "deliveryBuild": true,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": false,
+      "logSha256": "3627a512903e4014d216a5e862b15806366a42bf846e88a2a2a1da8019f086d2",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-29",
+      "deliveryBuild": true,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "stock",
+      "exeSha256": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": false,
+      "logSha256": "9f961a62ef45ffaf09828270ffbdca41a559aa997d297b493eb5d32112a07abd",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        3,
+        3,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "qarm-30",
+      "deliveryBuild": true,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": false,
+      "logSha256": "679c556cff02ba73bf9157aa3970f2d6244c8e0080f6c298ab09a1c92afa3f6a",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        3,
+        3,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "tcg-60",
+      "deliveryBuild": true,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": false,
+      "logSha256": "a79da1022577efff1bc40172984fccc364abc22ec33701f71c5df83a3920927d",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-61",
+      "deliveryBuild": true,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": false,
+      "logSha256": "6569839f1ed0aea7a77bd9427258c183d102592c8d3642ca958c3d5a8b3e55a9",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-62",
+      "deliveryBuild": true,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": false,
+      "logSha256": "57a932277eca09a0c4a6127ca0a80c7033df3865e95ccbba4405a0a739e28a9d",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-63",
+      "deliveryBuild": true,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 125,
+      "diagnosticsOnly": false,
+      "logSha256": "8d2ce1153ed91e9cb53913afbf43dce547a20aaacc15148744bd2f8d039d1e1f",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": null,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": true,
+      "temporaryProfileLeft": true,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 1,
+          "processes": 5
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 1,
+          "processes": 4
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 1,
+          "processes": 1
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 1,
+          "processes": 1
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": false,
+      "selfTestPassed": false
+    }
+  ],
+  "diagnostics": [
+    {
+      "id": "qarm-09",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "stock",
+      "exeSha256": "18fbca0ab0fd29b964c90e0d9c6af48fdd0ef8fde10ba79e0f3f563f65cef704",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": true,
+      "logSha256": "209e88bc5a11e2bd7462c0d4a0d4743ec678a5effbaf1e5068314a7ddf96b27c",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "272847b0b8132c8859d8acd49b22f3f42a96322b9c7b40f14d6e7244e9c54294",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "qarm-10",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "18fbca0ab0fd29b964c90e0d9c6af48fdd0ef8fde10ba79e0f3f563f65cef704",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": true,
+      "logSha256": "176ceb5c67c321420892f19d2b370dcb89db713a1a3a8bdd34ee7c4668b1409e",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "exitObservations": [],
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-17",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "a61e19d13c8bf2fd405b65da0ea1b9e9e4ef42567e9ce721dd61a788159668d7",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": true,
+      "logSha256": "0bf700131189807c9cf4492a10e9630afda7f58b2f5c58fdb1160fde0fcefb83",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-18",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "stock",
+      "exeSha256": "a61e19d13c8bf2fd405b65da0ea1b9e9e4ef42567e9ce721dd61a788159668d7",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": true,
+      "logSha256": "5574c18c4eb4d750d240a12162235cc68ba5f2f80cbcc77ce57764f3d53f1da1",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "qarm-19",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "a61e19d13c8bf2fd405b65da0ea1b9e9e4ef42567e9ce721dd61a788159668d7",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": true,
+      "logSha256": "8792a255ba459bed342d0b9f0924285461839949d15dd50a7d723660b52d711c",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-20",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "a61e19d13c8bf2fd405b65da0ea1b9e9e4ef42567e9ce721dd61a788159668d7",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": true,
+      "logSha256": "547446530a8a096553d5b5d5b9063b5099a1a11c8c88d02514c078a1a7ebae8c",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "qarm-21",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "cpu2d",
+      "exeSha256": "a61e19d13c8bf2fd405b65da0ea1b9e9e4ef42567e9ce721dd61a788159668d7",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": true,
+      "logSha256": "14b2339237ef279beb2644bfc077ffd679cd69200da6f91bc4c50f3b585e8f4c",
+      "cleanProfileBeforeLaunch": true,
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-22",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "cpu2d",
+      "exeSha256": "a61e19d13c8bf2fd405b65da0ea1b9e9e4ef42567e9ce721dd61a788159668d7",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": true,
+      "logSha256": "beb7637e7f77b4ffb393d265b68f8ff255bcdc6b0b3cc7364770d3e7c5d94f10",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "18a416cbda0a911791ce8b868d7afdad3f1d35be5c4a190ed7b443787ede16aa",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "db56d31c22ac4cff10128a551ce04b10198041d6cee1165202b641a058e871a6"
+      },
+      "windowTitle": "snug · 诊断码 77",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 185,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "qarm-23",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "f3c95dcf757d1ef745df7ee4ce231902cc44b1a226eeccff4dbbe4a2cc567eb0",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": true,
+      "logSha256": "b5710b3770a573be5a6fc9b9a237e5f737a9371a0a5a2a51b43334402c19c948",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-24",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "stock",
+      "exeSha256": "f3c95dcf757d1ef745df7ee4ce231902cc44b1a226eeccff4dbbe4a2cc567eb0",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": true,
+      "logSha256": "d1d0995fa7300ab139c3da69f20149a30c61c29e06022cea066fc5950eca0a1e",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "qarm-25",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "f3c95dcf757d1ef745df7ee4ce231902cc44b1a226eeccff4dbbe4a2cc567eb0",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 1,
+      "diagnosticsOnly": true,
+      "logSha256": "88aaf4f207394ee9de6e5f6d49becc2a7372b15f57c7c35aafbeca8b87c76dde",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 77,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": true,
+      "selfTestPassed": false
+    },
+    {
+      "id": "qarm-26",
+      "deliveryBuild": false,
+      "arch": "arm64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "f3c95dcf757d1ef745df7ee4ce231902cc44b1a226eeccff4dbbe4a2cc567eb0",
+      "webViewSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 2,
+      "diagnosticsOnly": true,
+      "logSha256": "c1e516e56d9344b59857c1678cc140b3a8051dbc5f6aad6b92f5319ce52fb936",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0
+      },
+      "imageEvidence": {
+        "workbench": "d15835870299138e34a9c4a72c0bbbe14b5345824596344e088d4cd2e5f626ea"
+      },
+      "windowTitle": "snug · 诊断码 75",
+      "guiDriverExit": 2,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "tcg-12",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "69924b77048db0ba4831ec6c53c8d379eedfe54838ebc7e88f6ce9a772810e43",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 125,
+      "diagnosticsOnly": true,
+      "logSha256": "83794f38af218a7d65718bdf17a97e85e37dfd9b011798a65eac06b9ec234b12",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": null,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": true,
+      "temporaryProfileLeft": true,
+      "exitObservations": [],
+      "selfTestPassed": false
+    },
+    {
+      "id": "tcg-14",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "stock",
+      "exeSha256": "69924b77048db0ba4831ec6c53c8d379eedfe54838ebc7e88f6ce9a772810e43",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "31a7181ddd1b4368bdb583d84c4551398da9672e7956d57a891c8a60da5a6f06",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "272847b0b8132c8859d8acd49b22f3f42a96322b9c7b40f14d6e7244e9c54294",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 0
+      },
+      "imageEvidence": {
+        "workbench": "f1572d66f077ece024e515af2e0806eb43f00d3b66e9a45e6beef73a111c2ee5"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 43,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 183,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "tcg-16",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "69924b77048db0ba4831ec6c53c8d379eedfe54838ebc7e88f6ce9a772810e43",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "1189bf58843bbbfee0b02aff6f27b95cf268a240e2e7229bd288b7bb5a2a27be",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": true,
+      "exitObservations": [],
+      "selfTestPassed": false
+    },
+    {
+      "id": "tcg-18",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "phases",
+      "configuration": "stock",
+      "exeSha256": "cdf1898659234a8241e1d4cf34a90f06561c7b29f0226b24b11a8aa5364896b2",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 125,
+      "diagnosticsOnly": true,
+      "logSha256": "4f3e3cb2042681208f27f9478ab969f5d66511844e5a9bce2880b57a4697fc67",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": null,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": true,
+      "temporaryProfileLeft": true,
+      "exitObservations": [],
+      "timing": {
+        "markersMs": [
+          [
+            10,
+            "Begin"
+          ],
+          [
+            570,
+            "Startup"
+          ],
+          [
+            964,
+            "TemporaryProfile"
+          ],
+          [
+            964,
+            "WindowCreate"
+          ],
+          [
+            2391,
+            "WindowCreated"
+          ],
+          [
+            2407,
+            "MessageLoop"
+          ],
+          [
+            2756,
+            "Shown"
+          ],
+          [
+            2784,
+            "Initialize"
+          ],
+          [
+            2794,
+            "Timer45Armed"
+          ],
+          [
+            2794,
+            "TimerStart"
+          ],
+          [
+            2795,
+            "EnvironmentBegin"
+          ],
+          [
+            3126,
+            "EnvironmentReady"
+          ],
+          [
+            3152,
+            "ProfileConfirmed"
+          ],
+          [
+            3152,
+            "ControllerBegin"
+          ],
+          [
+            15894,
+            "ControllerReady"
+          ],
+          [
+            15897,
+            "SettingsBegin"
+          ],
+          [
+            16026,
+            "SettingsReady"
+          ],
+          [
+            16199,
+            "FiltersReady"
+          ],
+          [
+            16259,
+            "NavigateBegin"
+          ],
+          [
+            16279,
+            "NavigateReturned"
+          ],
+          [
+            16513,
+            "NavigationStarting"
+          ],
+          [
+            16561,
+            "Timer45Armed"
+          ],
+          [
+            17116,
+            "RequestMain"
+          ],
+          [
+            17236,
+            "SentMain"
+          ],
+          [
+            17703,
+            "ReceivedMain"
+          ],
+          [
+            21288,
+            "ContentLoading"
+          ],
+          [
+            21556,
+            "RequestJs"
+          ],
+          [
+            21576,
+            "SentJs"
+          ],
+          [
+            21592,
+            "RequestCss"
+          ],
+          [
+            21596,
+            "SentCss"
+          ],
+          [
+            21939,
+            "ReceivedCss"
+          ],
+          [
+            22100,
+            "ReceivedJs"
+          ],
+          [
+            22774,
+            "DomLoaded"
+          ],
+          [
+            22836,
+            "NavigationSuccess200"
+          ],
+          [
+            22869,
+            "Timer30Armed"
+          ],
+          [
+            22869,
+            "NavigationVerified"
+          ],
+          [
+            22903,
+            "NavigationCallback"
+          ],
+          [
+            23147,
+            "SmokeBegin"
+          ],
+          [
+            23147,
+            "DpapiBegin"
+          ],
+          [
+            24585,
+            "DpapiDone"
+          ],
+          [
+            24586,
+            "ScriptBegin"
+          ],
+          [
+            24680,
+            "RequestOther"
+          ],
+          [
+            24682,
+            "SentOther"
+          ],
+          [
+            25672,
+            "FirstMessage"
+          ],
+          [
+            25682,
+            "FirstTrustedMessage"
+          ],
+          [
+            25711,
+            "FirstBridgeDispatch"
+          ],
+          [
+            25992,
+            "FirstBridgePost"
+          ],
+          [
+            26002,
+            "FirstBridgePosted"
+          ],
+          [
+            26006,
+            "FirstBridgeReturn"
+          ],
+          [
+            26100,
+            "RequestOther"
+          ],
+          [
+            26103,
+            "SentOther"
+          ],
+          [
+            26136,
+            "ScriptSubmitted"
+          ],
+          [
+            26136,
+            "FirstPoll"
+          ],
+          [
+            26137,
+            "ScriptPollBegin"
+          ],
+          [
+            26145,
+            "ReceivedOther"
+          ],
+          [
+            26153,
+            "Ready"
+          ],
+          [
+            26155,
+            "PagePresented"
+          ]
+        ],
+        "extraOccurrences": {}
+      }
+    },
+    {
+      "id": "tcg-20",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "phases",
+      "configuration": "softpipe",
+      "exeSha256": "cdf1898659234a8241e1d4cf34a90f06561c7b29f0226b24b11a8aa5364896b2",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 28,
+      "diagnosticsOnly": true,
+      "logSha256": "f4ae115776cc407f7d21cf5427ea1866e2cc31e5cdfd97b41c89d6cab658c224",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 1,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 1,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 1,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 1,
+          "processes": 0
+        }
+      ],
+      "timing": {
+        "markersMs": [
+          [
+            9,
+            "Begin"
+          ],
+          [
+            547,
+            "Startup"
+          ],
+          [
+            968,
+            "TemporaryProfile"
+          ],
+          [
+            968,
+            "WindowCreate"
+          ],
+          [
+            2393,
+            "WindowCreated"
+          ],
+          [
+            2409,
+            "MessageLoop"
+          ],
+          [
+            2773,
+            "Shown"
+          ],
+          [
+            2798,
+            "Initialize"
+          ],
+          [
+            2807,
+            "Timer45Armed"
+          ],
+          [
+            2807,
+            "TimerStart"
+          ],
+          [
+            2807,
+            "EnvironmentBegin"
+          ],
+          [
+            3143,
+            "EnvironmentReady"
+          ],
+          [
+            3169,
+            "ProfileConfirmed"
+          ],
+          [
+            3169,
+            "ControllerBegin"
+          ],
+          [
+            15963,
+            "ControllerReady"
+          ],
+          [
+            15963,
+            "SettingsBegin"
+          ],
+          [
+            16085,
+            "SettingsReady"
+          ],
+          [
+            16350,
+            "FiltersReady"
+          ],
+          [
+            16456,
+            "NavigateBegin"
+          ],
+          [
+            16483,
+            "NavigateReturned"
+          ],
+          [
+            16666,
+            "NavigationStarting"
+          ],
+          [
+            16788,
+            "Timer45Armed"
+          ],
+          [
+            17142,
+            "RequestMain"
+          ],
+          [
+            17227,
+            "SentMain"
+          ],
+          [
+            17650,
+            "ReceivedMain"
+          ],
+          [
+            21789,
+            "ContentLoading"
+          ],
+          [
+            22090,
+            "RequestJs"
+          ],
+          [
+            22103,
+            "SentJs"
+          ],
+          [
+            22111,
+            "RequestCss"
+          ],
+          [
+            22114,
+            "SentCss"
+          ],
+          [
+            22403,
+            "ReceivedCss"
+          ],
+          [
+            22508,
+            "ReceivedJs"
+          ],
+          [
+            23210,
+            "DomLoaded"
+          ],
+          [
+            23278,
+            "NavigationSuccess200"
+          ],
+          [
+            23340,
+            "Timer30Armed"
+          ],
+          [
+            23340,
+            "NavigationVerified"
+          ],
+          [
+            23371,
+            "NavigationCallback"
+          ],
+          [
+            23385,
+            "SmokeBegin"
+          ],
+          [
+            23386,
+            "DpapiBegin"
+          ],
+          [
+            24671,
+            "DpapiDone"
+          ],
+          [
+            24671,
+            "ScriptBegin"
+          ],
+          [
+            24776,
+            "RequestOther"
+          ],
+          [
+            24779,
+            "SentOther"
+          ],
+          [
+            25947,
+            "FirstMessage"
+          ],
+          [
+            25965,
+            "FirstTrustedMessage"
+          ],
+          [
+            25992,
+            "FirstBridgeDispatch"
+          ],
+          [
+            26266,
+            "FirstBridgePost"
+          ],
+          [
+            26278,
+            "FirstBridgePosted"
+          ],
+          [
+            26286,
+            "FirstBridgeReturn"
+          ],
+          [
+            26391,
+            "RequestOther"
+          ],
+          [
+            26392,
+            "SentOther"
+          ],
+          [
+            26418,
+            "ScriptSubmitted"
+          ],
+          [
+            26418,
+            "FirstPoll"
+          ],
+          [
+            26420,
+            "ScriptPollBegin"
+          ],
+          [
+            26430,
+            "ReceivedOther"
+          ],
+          [
+            26438,
+            "Ready"
+          ],
+          [
+            26439,
+            "PagePresented"
+          ],
+          [
+            26495,
+            "ScriptPollReturned"
+          ],
+          [
+            26669,
+            "PollHandshake"
+          ],
+          [
+            26669,
+            "WorkspaceReady"
+          ],
+          [
+            26669,
+            "HandshakeEventsBegin"
+          ],
+          [
+            26686,
+            "DirtyBegin"
+          ],
+          [
+            26709,
+            "ReceivedOther"
+          ],
+          [
+            26720,
+            "DirtyReceived"
+          ],
+          [
+            26721,
+            "DraftBegin"
+          ],
+          [
+            26788,
+            "DraftReceived"
+          ],
+          [
+            26788,
+            "CloseGuardBegin"
+          ],
+          [
+            26791,
+            "Closing"
+          ],
+          [
+            26794,
+            "ClosingCancelled"
+          ],
+          [
+            26795,
+            "CloseGuardChecked"
+          ],
+          [
+            26814,
+            "CleanReceived"
+          ],
+          [
+            26815,
+            "ShareTextBegin"
+          ],
+          [
+            27292,
+            "ShareTextPreview"
+          ],
+          [
+            27552,
+            "ShareTextClick"
+          ],
+          [
+            27590,
+            "ShareTextApplied"
+          ],
+          [
+            27591,
+            "ShareImageBegin"
+          ],
+          [
+            27644,
+            "ShareImagePosted"
+          ],
+          [
+            27769,
+            "ShareImagePreview"
+          ],
+          [
+            27769,
+            "HandshakeEventsReturned"
+          ],
+          [
+            27769,
+            "SmokeSuccess"
+          ],
+          [
+            27773,
+            "Closing"
+          ],
+          [
+            27781,
+            "TimerDispose"
+          ],
+          [
+            27809,
+            "FormDispose"
+          ],
+          [
+            28640,
+            "MessageLoopEnded"
+          ],
+          [
+            28647,
+            "Cleanup"
+          ],
+          [
+            30142,
+            "EndOk"
+          ]
+        ],
+        "extraOccurrences": {
+          "ReceivedOther": 1
+        }
+      }
+    },
+    {
+      "id": "tcg-22",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "078151b3cb0b9100701137f64c8d9690d4221fdae69bd4e160de2f36f1a39e88",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "dca2ebc5fe718bdae990ba9cdb7e873ac551710fd0b845eea77fb38fe81a6e04",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-23",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "078151b3cb0b9100701137f64c8d9690d4221fdae69bd4e160de2f36f1a39e88",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "2ebb518eab17c8c9a993b330f729a039dbcf012deb0251b0a0693647eae64b87",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "ea51e321453017c2422d835f5dcd4097b26cf283c97ebc1162ca27e62c10005d",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "workbench": "e9fb4532ce3f9166d2d25017dfd9e6b6e633e518c527fee101af8715cee79bf2"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 1,
+      "reachedBothHotkeys": true,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "tcg-26",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "078151b3cb0b9100701137f64c8d9690d4221fdae69bd4e160de2f36f1a39e88",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 28,
+      "diagnosticsOnly": true,
+      "logSha256": "7d087cc13e6f7378c7284fb76f8d02d32d2d66d90415ed3802d97b3cd40bdfe3",
+      "cleanProfileBeforeLaunch": null,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": true,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 1,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 1,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 1,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 1,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": false,
+      "remainingProfile": "BrowserMetrics 空目录，文件数 0。修复前的自检未复核顶层目录。",
+      "selfTestPassed": false
+    },
+    {
+      "id": "tcg-27",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "e671c40eaec98896d55b1a8e0521164c57f8f893e272bac9e5bdd8e85368946a",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-28",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "adf3088060173847b2c7fcb4c980dabcdfa2f907c25aedfed60c02df9a052c85",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "early": "48b98c606238366c385fe482ea4ff1fe0548e98cdfc6fb5e205624e59138c15b",
+        "workbench": "48b98c606238366c385fe482ea4ff1fe0548e98cdfc6fb5e205624e59138c15b"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 46,
+      "reachedBothHotkeys": true,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 1,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {
+        "fast": "app",
+        "fast-image": "other"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-31",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "9c843bb5069069ab85ebd77b5eddae087c838d8f253265b344fa773017e86367",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-32",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "b7c880c903a2f1183af9a2c098c9a4d37c591f081170802b8fbc239d8cafe957",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-33",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "62b29b7128863a679a476a58f2c79d6902681370d9f7192a826aa68a4aae723b",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "17e314ab7e80f89119fa3aa503933007d45a7d4a4d4ec260ed6ddb9d77be509b",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [
+        "reverse"
+      ],
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "early": "48b98c606238366c385fe482ea4ff1fe0548e98cdfc6fb5e205624e59138c15b",
+        "fast-image": "48b98c606238366c385fe482ea4ff1fe0548e98cdfc6fb5e205624e59138c15b",
+        "fast-restored": "48b98c606238366c385fe482ea4ff1fe0548e98cdfc6fb5e205624e59138c15b",
+        "fast-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "reverse-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "48b98c606238366c385fe482ea4ff1fe0548e98cdfc6fb5e205624e59138c15b"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 46,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 1,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [
+        "fast",
+        "reverse"
+      ],
+      "foregroundAfterCapture": {
+        "fast": "app",
+        "fast-return": "app",
+        "no-picker": "other"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "reverse-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-34",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "cpu2d",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "bfcf3c438642bbd9ca6456a98190edeb99371315d8f00e253cd26f664b5cb80a",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "18a416cbda0a911791ce8b868d7afdad3f1d35be5c4a190ed7b443787ede16aa",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [
+        "esc"
+      ],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "early": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "fast-image": "f941bc8acc600b2a6436a9da720b2d1f42973b5b43fb9f0c4d801b689fc69869",
+        "fast-restored": "f941bc8acc600b2a6436a9da720b2d1f42973b5b43fb9f0c4d801b689fc69869",
+        "fast-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "reverse-image": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "reverse-restored": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "reverse-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 46,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 2,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [
+        "fast",
+        "reverse",
+        "esc"
+      ],
+      "foregroundAfterCapture": {
+        "fast": "app",
+        "fast-return": "app",
+        "reverse": "app",
+        "reverse-return": "app",
+        "no-picker": "sample"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "black"
+        },
+        "fast-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "black"
+        },
+        "fast-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "reverse-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "reverse-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "reverse-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-35",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "cpu2d",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "dd0adac329ef1b550bb480869e8a4c7e7031e9b059f91e8153757054016567ff",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "f9d30a0e8411692c78d40f925b5bf0cf44024da2f4ec80918a2ad32163e4d26c",
+      "closeTimeout": true,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [
+        "rich",
+        "text"
+      ],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "early": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "rich-checked": "f4db45e8ddf64aee4c2d9b75a4978794ccbd265d8aedba93e341586edc5de196",
+        "rich-input": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "text-checked": "f4db45e8ddf64aee4c2d9b75a4978794ccbd265d8aedba93e341586edc5de196",
+        "text-input": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 48,
+      "reachedBothHotkeys": true,
+      "scriptScope": "selectionOnly",
+      "remainingProcessesAtClose": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [
+        "rich",
+        "text"
+      ],
+      "cancellationFocusOK": [],
+      "mainExit": 124,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {
+        "rich-return": "sample",
+        "text-return": "sample"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "rich-checked": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "text-checked": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-36",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "cpu2d",
+      "exeSha256": "b0a13cf35bd66cee5ac1c29a819fa0495edf72b5a98d3a07eed7d1bab525ce13",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "d53cbb24f41006bd1b9598ddbe73104d19dcba905b9baad266cbc858e61a5fc2",
+      "cleanProfileBeforeLaunch": true,
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-37",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "1ce22418b465371ccaf49ae397c8d5103797e82d6456b42ee93d9232eedc9521",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-38",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "stock",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 125,
+      "diagnosticsOnly": true,
+      "logSha256": "3dd0b318908a0a4981bc9efa8d89be7673805e1d9fcf8046e3febe75e1f92c9c",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": null,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": true,
+      "temporaryProfileLeft": true,
+      "completionSignal": false,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 1,
+          "processes": 5
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 1,
+          "processes": 1
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 1,
+          "processes": 1
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 1,
+          "processes": 1
+        }
+      ],
+      "completedFunctionalChecks": false,
+      "postExitChecksPassed": false,
+      "selfTestPassed": false
+    },
+    {
+      "id": "tcg-39",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "softpipe",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 50,
+      "diagnosticsOnly": true,
+      "logSha256": "152e01b9b008a1a58ab15820efd5e6fa7bf81d3ee602812604462656cfd90cf3",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "f9d30a0e8411692c78d40f925b5bf0cf44024da2f4ec80918a2ad32163e4d26c",
+      "closeTimeout": false,
+      "windowListRace": true,
+      "selectionWithoutMainFocus": [
+        "rich",
+        "text"
+      ],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3,
+        "after": 0
+      },
+      "imageEvidence": {
+        "early": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "rich-checked": "f4db45e8ddf64aee4c2d9b75a4978794ccbd265d8aedba93e341586edc5de196",
+        "rich-input": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "text-checked": "f4db45e8ddf64aee4c2d9b75a4978794ccbd265d8aedba93e341586edc5de196",
+        "text-input": "8adf91dfe035c86f18405d4244e528ba05001fc803fde8e6d3e5a6d55653a0ae",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 50,
+      "reachedBothHotkeys": true,
+      "scriptScope": "selectionOnly",
+      "remainingProcessesAtClose": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "windowClosedByDriver": true,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [
+        "rich",
+        "text"
+      ],
+      "cancellationFocusOK": [],
+      "mainExit": 0,
+      "sampleExit": 0,
+      "captureCommands": [],
+      "foregroundAfterCapture": {
+        "rich-return": "sample",
+        "text-return": "sample"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "rich-checked": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "text-checked": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-40",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "cpu2d",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 46,
+      "diagnosticsOnly": true,
+      "logSha256": "c453233cb137db4cd3c871494fc00ec1bcb9181c9bec2e2b8df4ecbda5e3a62b",
+      "cleanProfileBeforeLaunch": null,
+      "driverSha256": "18a416cbda0a911791ce8b868d7afdad3f1d35be5c4a190ed7b443787ede16aa",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [
+        "fast"
+      ],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "early": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "fast-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 46,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [
+        "fast"
+      ],
+      "foregroundAfterCapture": {
+        "no-picker": "sample"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-41",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "109e8c9034054107b311081e8abcf9b853ff2dce8d69d6801e829b09caa09258",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-42",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "check",
+      "configuration": "softpipe",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "cdb79e9698c4f9605d11a1a1b3f320a8e0d63a43ca6bdad3baf44f0ed03c4ce6",
+      "cleanProfileBeforeLaunch": true,
+      "appExit32": 0,
+      "externalDeadlineMs": 150000,
+      "externalTimeout": false,
+      "temporaryProfileLeft": false,
+      "completionSignal": true,
+      "exitObservations": [
+        {
+          "waitSeconds": 0,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 2,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 6,
+          "tempFolders": 0,
+          "processes": 0
+        },
+        {
+          "waitSeconds": 10,
+          "tempFolders": 0,
+          "processes": 0
+        }
+      ],
+      "completedFunctionalChecks": true,
+      "postExitChecksPassed": true,
+      "selfTestPassed": true
+    },
+    {
+      "id": "tcg-43",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "stock",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "b0252825df3df3cb835b5680572100e9fb178cea8204d93ea15e9e7c5ce743da",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "4e8d921f62bb9561ee484fd707a2a0fc859873ada85b91abec07df01949e0fe3",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 0
+      },
+      "imageEvidence": {
+        "early": "0fa9d48612349d7a666c727c204cc4581da9419a2b008e8fb8acd2154f3b541d",
+        "workbench": "f1572d66f077ece024e515af2e0806eb43f00d3b66e9a45e6beef73a111c2ee5"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 43,
+      "reachedBothHotkeys": false,
+      "scriptScope": "combined",
+      "remainingProcessesAtClose": [
+        5,
+        5,
+        5,
+        5
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "captureCommands": [],
+      "foregroundAfterCapture": {},
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 183,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        }
+      }
+    },
+    {
+      "id": "tcg-44",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "inspect",
+      "configuration": "cpu2d",
+      "exeSha256": "5873bd22145b9bc529adf2222f6f1e36dc96ef06686345bb4844b3db58f58a5f",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 71,
+      "diagnosticsOnly": true,
+      "logSha256": "8ecf1e25400f4d91b56ed5ce1cdbc24ff02e75b49095820836849e10081fc690",
+      "cleanProfileBeforeLaunch": true,
+      "observer": "inspect12",
+      "driverSha256": "75e75ad4c33c73e6669e4366a7a6728c77947c081b74594d2fe7a2dd02ed2f10",
+      "closeTimeout": false,
+      "windowListRace": true,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "fast-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 71,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 1,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "diagnosticCopyOnly": true,
+      "events": [
+        "20 Begin",
+        "29330 PagePresented",
+        "29712 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "29730 PreviewBegin",
+        "32463 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "32464 PreviewPending",
+        "35371 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "35371 PreviewPending",
+        "38369 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "38369 PreviewPending",
+        "41368 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "41368 PreviewPending",
+        "44381 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "44381 PreviewPending",
+        "47378 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "47378 PreviewPending",
+        "50367 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "50368 PreviewPending",
+        "51621 HotkeyS",
+        "53465 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "53465 PreviewPending",
+        "53885 ImagePosted",
+        "56361 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "56361 PreviewPending",
+        "59360 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "59360 PreviewPending",
+        "62367 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "62367 PreviewPending",
+        "65372 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "65372 PreviewPending",
+        "68508 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "68509 PreviewPending",
+        "71362 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "71365 PreviewPending",
+        "74380 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "74383 PreviewPending",
+        "77359 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "77359 PreviewPending",
+        "80355 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "80356 PreviewPending"
+      ],
+      "registeredEvents": {
+        "PagePresented": 1,
+        "HotkeyS": 1,
+        "HotkeyD": 0,
+        "CaptureCancelled": 0,
+        "ImagePosted": 1,
+        "TextPosted": 0,
+        "SelectionError": 0,
+        "CaptureError": 0,
+        "DOMPending": 0,
+        "ClosingAccepted": 0,
+        "DisposeReturned": 0,
+        "LoopReturned": 0
+      },
+      "selectionErrors": [],
+      "observedTextMatch": false,
+      "imagesDecodedAtSize": [
+        "256x144"
+      ],
+      "canvasMatches": [],
+      "pngAndDomMatches": [],
+      "captureCommands": [
+        "fast"
+      ],
+      "foregroundAfterCapture": {
+        "fast": "app",
+        "fast-return": "app"
+      },
+      "observedClient": {
+        "fast-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-45",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "inspect",
+      "configuration": "cpu2d",
+      "exeSha256": "5873bd22145b9bc529adf2222f6f1e36dc96ef06686345bb4844b3db58f58a5f",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 50,
+      "diagnosticsOnly": true,
+      "logSha256": "f75f05b35b6fbe357e22ba977120b39d4fc664ccb2e479b706bda5478adf1514",
+      "cleanProfileBeforeLaunch": true,
+      "observer": "inspect12",
+      "driverSha256": "626c240c865910e6c1d378af08ac0200be7f3a32a0e605e5a73964309f6098c0",
+      "closeTimeout": false,
+      "windowListRace": true,
+      "selectionWithoutMainFocus": [
+        "rich",
+        "text"
+      ],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3,
+        "after": 0
+      },
+      "imageEvidence": {
+        "rich-checked": "f4db45e8ddf64aee4c2d9b75a4978794ccbd265d8aedba93e341586edc5de196",
+        "rich-input": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "text-checked": "f4db45e8ddf64aee4c2d9b75a4978794ccbd265d8aedba93e341586edc5de196",
+        "text-input": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 50,
+      "reachedBothHotkeys": true,
+      "scriptScope": "selectionOnly",
+      "remainingProcessesAtClose": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "windowClosedByDriver": true,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 0,
+      "observedSelectionInputs": [
+        "rich",
+        "text"
+      ],
+      "cancellationFocusOK": [],
+      "mainExit": 0,
+      "sampleExit": 0,
+      "diagnosticCopyOnly": true,
+      "events": [
+        "19 Begin",
+        "33040 PagePresented",
+        "33352 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "33368 PreviewBegin",
+        "36092 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "36092 PreviewPending",
+        "39082 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "39082 PreviewPending",
+        "42087 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "42087 PreviewPending",
+        "45079 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "45079 PreviewPending",
+        "48108 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "48108 PreviewPending",
+        "51091 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "51091 PreviewPending",
+        "53856 HotkeyD",
+        "54163 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "54164 PreviewPending",
+        "56015 SelectionError SelectionTimeout",
+        "57223 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "57223 PreviewPending",
+        "60085 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "60085 PreviewPending",
+        "63100 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "63101 PreviewPending",
+        "66095 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "66095 PreviewPending",
+        "66428 HotkeyD",
+        "66445 SelectionError Rejected",
+        "69089 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "69092 PreviewPending",
+        "72080 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "72083 PreviewPending",
+        "75086 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "75087 PreviewPending",
+        "80459 End code=0"
+      ],
+      "registeredEvents": {
+        "PagePresented": 1,
+        "HotkeyS": 0,
+        "HotkeyD": 2,
+        "CaptureCancelled": 0,
+        "ImagePosted": 0,
+        "TextPosted": 0,
+        "SelectionError": 2,
+        "CaptureError": 0,
+        "DOMPending": 0,
+        "ClosingAccepted": 0,
+        "DisposeReturned": 0,
+        "LoopReturned": 0
+      },
+      "selectionErrors": [
+        "SelectionTimeout",
+        "Rejected"
+      ],
+      "observedTextMatch": false,
+      "imagesDecodedAtSize": [],
+      "canvasMatches": [],
+      "pngAndDomMatches": [],
+      "captureCommands": [],
+      "foregroundAfterCapture": {
+        "rich-return": "sample",
+        "text-return": "sample"
+      },
+      "observedClient": {
+        "rich-checked": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "text-checked": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 2,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-48",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "gui",
+      "configuration": "cpu2d",
+      "exeSha256": "0fc90b8cfa02cfa054299a7b9ac7ce6f0601b28434f308cecf2926fa00fd5086",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "5c204d2779a7af3cbd17b914109873c66fa50337f991a4ad3fb61402055bddd3",
+      "cleanProfileBeforeLaunch": true,
+      "driverSha256": "735d83317629907deab96cc2d26bc6f7374c6912ccf24c8312ace1189d45ca54",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3,
+        "after": 0
+      },
+      "imageEvidence": {
+        "early": "3d5409df327c44c79feb1fe05479626591bafd5cbfad44457c50bcbe6b2ed07d",
+        "esc-cancel": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "right-cancel": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 0,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "windowClosedByDriver": true,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 2,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [
+        "esc",
+        "right"
+      ],
+      "mainExit": 0,
+      "sampleExit": 0,
+      "captureCommands": [
+        "esc",
+        "right"
+      ],
+      "foregroundAfterCapture": {
+        "esc": "sample",
+        "esc-return": "sample",
+        "right": "sample",
+        "right-return": "sample"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "esc-cancel": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "right-cancel": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-53",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "inspect",
+      "configuration": "cpu2d",
+      "exeSha256": "17a11785f5b9e5239024e3d02e55cb0481d1135e5629e7e27b778b9a837a993b",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "72e09e08829cbf8a084666067df9cff20a58610ca5556615f83b8ac37fb9bfb2",
+      "cleanProfileBeforeLaunch": true,
+      "observer": "inspect12b",
+      "driverSha256": "bd731b477503b95a4c6f3d271b516e952c417bf60fef1cc8c238db76db6de595",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3,
+        "after": 0
+      },
+      "imageEvidence": {
+        "fast-image": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "fast-restored": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "fast-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "reverse-image": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "reverse-restored": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "reverse-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 0,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "windowClosedByDriver": true,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 2,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": 0,
+      "sampleExit": 0,
+      "diagnosticCopyOnly": true,
+      "events": [
+        "22 Begin",
+        "37394 PagePresented",
+        "37776 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "39436 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "41468 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "43435 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "45652 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "47436 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "49435 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "51455 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "53444 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "55442 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "57469 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "59466 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "61476 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "62175 HotkeyS",
+        "63454 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "65410 ImagePosted",
+        "67471 DOMPending",
+        "69417 DOMPending",
+        "71410 DOMPending",
+        "73410 DOMPending",
+        "75409 DOMPending",
+        "77409 DOMPending",
+        "79409 DOMPending",
+        "81409 DOMPending",
+        "83409 DOMPending",
+        "85410 DOMPending",
+        "86671 HotkeyS",
+        "87470 DOMPending",
+        "89411 DOMPending",
+        "90384 ImagePosted",
+        "91406 DOMPending",
+        "93406 DOMPending",
+        "95405 DOMPending",
+        "97413 DOMPending",
+        "99409 DOMPending",
+        "101408 DOMPending",
+        "103416 DOMPending",
+        "105412 DOMPending",
+        "107981 DOMUnexpected",
+        "109840 End code=0"
+      ],
+      "registeredEvents": {
+        "PagePresented": 1,
+        "HotkeyS": 2,
+        "HotkeyD": 0,
+        "CaptureCancelled": 0,
+        "ImagePosted": 2,
+        "TextPosted": 0,
+        "SelectionError": 0,
+        "CaptureError": 0,
+        "DOMPending": 20,
+        "ClosingAccepted": 0,
+        "DisposeReturned": 0,
+        "LoopReturned": 0
+      },
+      "selectionErrors": [],
+      "observedTextMatch": false,
+      "imagesDecodedAtSize": [],
+      "canvasMatches": [],
+      "pngAndDomMatches": [],
+      "captureCommands": [
+        "fast",
+        "reverse"
+      ],
+      "foregroundAfterCapture": {
+        "fast": "app",
+        "fast-return": "app",
+        "reverse": "app",
+        "reverse-return": "app"
+      },
+      "observedClient": {
+        "fast-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "reverse-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "reverse-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "reverse-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-54",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "inspect",
+      "configuration": "cpu2d",
+      "exeSha256": "17a11785f5b9e5239024e3d02e55cb0481d1135e5629e7e27b778b9a837a993b",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": false,
+      "oom": false,
+      "guestExit": 0,
+      "diagnosticsOnly": true,
+      "logSha256": "1d19f912a6b3201be44f86ca9692ec87d16b250cbd1c22b2205d79ecfb24723a",
+      "cleanProfileBeforeLaunch": true,
+      "observer": "inspect12b",
+      "driverSha256": "974a2f5a49b512f55a4d08b4ed8430cae728c08ae6cd9d145217a8d906fa32aa",
+      "closeTimeout": false,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3,
+        "after": 0
+      },
+      "imageEvidence": {
+        "early": "3d5409df327c44c79feb1fe05479626591bafd5cbfad44457c50bcbe6b2ed07d",
+        "esc-cancel": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "right-cancel": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 0,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "windowClosedByDriver": true,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 2,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [
+        "esc",
+        "right"
+      ],
+      "mainExit": 0,
+      "sampleExit": 0,
+      "diagnosticCopyOnly": true,
+      "events": [
+        "33 Begin",
+        "77616 PagePresented",
+        "79243 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "79824 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "81834 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "83914 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "85841 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "88053 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "89963 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "91852 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "93780 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "95771 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "97747 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "99752 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "101781 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "103740 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "105787 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "107895 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "109762 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "111779 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "113734 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "114484 HotkeyS",
+        "117223 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "117769 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "119592 CaptureCancelled",
+        "120379 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "121720 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "123771 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "126403 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "127787 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "129747 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "131757 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "133767 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "135781 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "136763 HotkeyS",
+        "138212 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "139800 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "140226 CaptureCancelled",
+        "141727 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "143754 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "145730 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "147769 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "150276 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "151802 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1 verifying=0 pixels=0 mismatch=-1 match=0",
+        "157528 End code=0"
+      ],
+      "registeredEvents": {
+        "PagePresented": 1,
+        "HotkeyS": 2,
+        "HotkeyD": 0,
+        "CaptureCancelled": 2,
+        "ImagePosted": 0,
+        "TextPosted": 0,
+        "SelectionError": 0,
+        "CaptureError": 0,
+        "DOMPending": 0,
+        "ClosingAccepted": 0,
+        "DisposeReturned": 0,
+        "LoopReturned": 0
+      },
+      "selectionErrors": [],
+      "observedTextMatch": false,
+      "imagesDecodedAtSize": [],
+      "canvasMatches": [],
+      "pngAndDomMatches": [],
+      "captureCommands": [
+        "esc",
+        "right"
+      ],
+      "foregroundAfterCapture": {
+        "esc": "sample",
+        "esc-return": "sample",
+        "right": "sample",
+        "right-return": "sample"
+      },
+      "observedClient": {
+        "early": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 182,
+          "flatBlackOrWhite": false,
+          "uniformRgb": null
+        },
+        "esc-cancel": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "right-cancel": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    },
+    {
+      "id": "tcg-73",
+      "deliveryBuild": false,
+      "arch": "x64",
+      "case": "inspect",
+      "configuration": "cpu2d",
+      "exeSha256": "2243ea9d97e000079ef0cd4008ebc1123bd1c9c29bcf89fcbd4177d040002246",
+      "webViewSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "crashSignal": true,
+      "oom": false,
+      "guestExit": 126,
+      "diagnosticsOnly": true,
+      "logSha256": "213fda140baced28b00cd5bc5d44a6d8b3d308dc51c71fbf68561df4a72cd99f",
+      "cleanProfileBeforeLaunch": true,
+      "observer": "inspect13c",
+      "driverSha256": "bd731b477503b95a4c6f3d271b516e952c417bf60fef1cc8c238db76db6de595",
+      "closeTimeout": true,
+      "windowListRace": false,
+      "selectionWithoutMainFocus": [],
+      "pickerNotFound": [],
+      "extraGuestGraphicsOptions": "--disable-gpu --disable-gpu-compositing --disable-accelerated-2d-canvas --disable-direct-composition",
+      "hotkeyReservationChecks": {
+        "before": 0,
+        "ready": 3
+      },
+      "imageEvidence": {
+        "fast-image": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "fast-restored": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "fast-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "reverse-image": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "reverse-restored": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4",
+        "reverse-source": "4f2d475d2321fc66650fde82339f3ae4d6b2d2870a369209becf297eb0c4d766",
+        "workbench": "9ab258f4d6b8313378763199cfa271be3fc78a608ef943c0a7975c0905f196b4"
+      },
+      "windowTitle": "snug",
+      "guiDriverExit": 124,
+      "reachedBothHotkeys": true,
+      "scriptScope": "captureOnly",
+      "remainingProcessesAtClose": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "windowClosedByDriver": false,
+      "hotkeyReservationChecksMeaning": "0 两键空闲，3 两键占用。需结合窗口证据和实际交付判读。",
+      "observedPickerCount": 2,
+      "observedSelectionInputs": [],
+      "cancellationFocusOK": [],
+      "mainExit": null,
+      "sampleExit": null,
+      "diagnosticCopyOnly": true,
+      "events": [
+        "20 Begin",
+        "31783 PagePresented",
+        "32226 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "33955 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "35819 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "37823 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "39821 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "41829 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "43826 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "45876 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "47843 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "49823 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "51826 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "53819 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "55517 HotkeyS",
+        "56327 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "57882 DOM work=1 visible=1 modal=0 img=0 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "58329 ImagePosted",
+        "59070 NativePNG seq=1 verified=1 width=256 height=144 pixels=36864 match=1",
+        "59907 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "59911 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "61821 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "61821 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "63818 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "63818 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "65829 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "65829 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "67821 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "67821 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "69834 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "69837 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "71869 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "71872 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "73948 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "73948 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "76051 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "76054 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "76322 HotkeyS",
+        "77863 DOM work=1 visible=1 modal=1 img=1 width=256 height=144 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "77863 DOMPNG seq=1 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "79248 ImagePosted",
+        "79297 NativePNG seq=2 verified=1 width=224 height=112 pixels=25088 match=1",
+        "79868 DOM work=1 visible=1 modal=1 img=1 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "79868 DOMPNG seq=2 checked=1 src=0 currentSrc=0 complete=1 natural=0 same=0",
+        "81835 DOM work=1 visible=1 modal=1 img=1 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "81835 DOMPNG seq=2 checked=1 src=0 currentSrc=0 complete=1 natural=0 same=0",
+        "83816 DOM work=1 visible=1 modal=1 img=1 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "83817 DOMPNG seq=2 checked=1 src=0 currentSrc=0 complete=1 natural=0 same=0",
+        "85819 DOM work=1 visible=1 modal=1 img=1 width=0 height=0 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "85819 DOMPNG seq=2 checked=1 src=0 currentSrc=0 complete=1 natural=0 same=0",
+        "88149 DOM work=1 visible=1 modal=1 img=1 width=224 height=112 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "88149 DOMPNG seq=2 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "89819 DOM work=1 visible=1 modal=1 img=1 width=224 height=112 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "89819 DOMPNG seq=2 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "91841 DOM work=1 visible=1 modal=1 img=1 width=224 height=112 text=0 quoteR=0 quoteB=0 editorR=0 editorB=0 safe=1",
+        "91842 DOMPNG seq=2 checked=1 src=1 currentSrc=1 complete=1 natural=1 same=1",
+        "92780 ClosingEntered",
+        "92783 ClosingAccepted",
+        "92927 DisposeBegin"
+      ],
+      "registeredEvents": {
+        "PagePresented": 1,
+        "HotkeyS": 2,
+        "HotkeyD": 0,
+        "CaptureCancelled": 0,
+        "ImagePosted": 2,
+        "TextPosted": 0,
+        "SelectionError": 0,
+        "CaptureError": 0,
+        "DOMPending": 0,
+        "ClosingAccepted": 1,
+        "DisposeReturned": 0,
+        "LoopReturned": 0
+      },
+      "selectionErrors": [],
+      "observedTextMatch": false,
+      "imagesDecodedAtSize": [
+        "224x112",
+        "256x144"
+      ],
+      "canvasMatches": [],
+      "pngAndDomMatches": [
+        {
+          "seq": 1,
+          "width": 256,
+          "height": 144,
+          "exactNativePngPixels": 36864,
+          "sameImageInPreview": true,
+          "actualWindowPixelsVerified": false
+        },
+        {
+          "seq": 2,
+          "width": 224,
+          "height": 112,
+          "exactNativePngPixels": 25088,
+          "sameImageInPreview": true,
+          "actualWindowPixelsVerified": false
+        }
+      ],
+      "captureCommands": [
+        "fast",
+        "reverse"
+      ],
+      "foregroundAfterCapture": {
+        "fast": "app",
+        "fast-return": "app",
+        "reverse": "app",
+        "reverse-return": "app"
+      },
+      "observedClient": {
+        "fast-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "fast-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "reverse-image": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "reverse-restored": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        },
+        "reverse-source": {
+          "syntheticPatternPixelMatch": 36864
+        },
+        "workbench": {
+          "width": 1112,
+          "height": 726,
+          "distinctChannelValues": 1,
+          "flatBlackOrWhite": true,
+          "uniformRgb": "white"
+        }
+      },
+      "workbenchVisiblyRendered": false
+    }
+  ],
+  "history": [
+    {
+      "id": "tcg-02",
+      "exeSha256": "8b7356de3d758a7a8bd883a1970f667ba2e13447318b58a51a0c753f2f84ef1e",
+      "accepted": false,
+      "observation": "早期程序外层返回 0，同一轮 CrGpuMain 被客体因内存不足终止。独立小页面诊断显示 HTTP 200，中文内容相符。"
+    },
+    {
+      "id": "tcg-08",
+      "diagnosticSha256": "99a1aadcc8ce37e3de9f525f0703ef314120874fd72135d820c895532e9a7a08",
+      "appExit32": 12,
+      "timing": {
+        "markersMs": [
+          [
+            23,
+            "Begin"
+          ],
+          [
+            995,
+            "Startup"
+          ],
+          [
+            1804,
+            "TemporaryProfile"
+          ],
+          [
+            1804,
+            "WindowCreate"
+          ],
+          [
+            5256,
+            "WindowCreated"
+          ],
+          [
+            5301,
+            "MessageLoop"
+          ],
+          [
+            6046,
+            "Shown"
+          ],
+          [
+            6104,
+            "Initialize"
+          ],
+          [
+            6125,
+            "TimerStart"
+          ],
+          [
+            6129,
+            "EnvironmentBegin"
+          ],
+          [
+            6687,
+            "EnvironmentReady"
+          ],
+          [
+            6717,
+            "ProfileConfirmed"
+          ],
+          [
+            6718,
+            "ControllerBegin"
+          ],
+          [
+            36271,
+            "ControllerReady"
+          ],
+          [
+            36271,
+            "SettingsBegin"
+          ],
+          [
+            36528,
+            "SettingsReady"
+          ],
+          [
+            36902,
+            "FiltersReady"
+          ],
+          [
+            37005,
+            "NavigateBegin"
+          ],
+          [
+            37025,
+            "NavigateReturned"
+          ],
+          [
+            37610,
+            "NavigationStarting"
+          ],
+          [
+            38403,
+            "RequestMain"
+          ],
+          [
+            38620,
+            "SentMain"
+          ],
+          [
+            39681,
+            "ReceivedMain"
+          ],
+          [
+            50413,
+            "ContentLoading"
+          ],
+          [
+            50966,
+            "RequestJs"
+          ],
+          [
+            51004,
+            "SentJs"
+          ],
+          [
+            51048,
+            "RequestCss"
+          ],
+          [
+            51072,
+            "SentCss"
+          ],
+          [
+            51140,
+            "TimerTick"
+          ],
+          [
+            51196,
+            "TimerStop"
+          ],
+          [
+            51196,
+            "Fail"
+          ],
+          [
+            51218,
+            "Closing"
+          ],
+          [
+            51231,
+            "TimerDispose"
+          ],
+          [
+            51270,
+            "FormDispose"
+          ],
+          [
+            53303,
+            "MessageLoopEnded"
+          ],
+          [
+            53324,
+            "Cleanup"
+          ],
+          [
+            56154,
+            "EndNavigation"
+          ]
+        ],
+        "extraOccurrences": {}
+      },
+      "observation": "旧版使用同一个计时器，创建控件耗时 29.553 秒。发出 CSS 响应后 68 毫秒触发超时。"
+    }
+  ]
+}

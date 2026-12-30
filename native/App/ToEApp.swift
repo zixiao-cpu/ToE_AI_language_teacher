@@ -4,6 +4,19 @@ import AppKit
 enum ToEApp {
     @MainActor static func main() {
         let app = NSApplication.shared
+        if CommandLine.arguments.contains("--self-test") {
+            app.setActivationPolicy(.prohibited)
+            guard CommandLine.arguments.count == 2, app.activationPolicy() == .prohibited else { exit(64) }
+            // The WebKit process can stop replying even to evaluateJavaScript.
+            // Bound the diagnostic independently from its main run loop.
+            DispatchQueue.global().asyncAfter(deadline: .now() + 65) {
+                fputs("snug macOS 自检超时，请检查 WebKit 和本机可用资源。\n", stderr)
+                exit(25)
+            }
+            Task { exit(await DesktopCheck.run()) }
+            app.run()
+            return
+        }
         #if TOE_SMOKE
         if CommandLine.arguments.contains("--models-smoke") {
             app.setActivationPolicy(.prohibited)
@@ -60,7 +73,12 @@ private final class Controller: NSObject, NSApplicationDelegate {
         _ = try! preferences.save(testSettings, apiKey: nil)
         #endif
         main.onChange = { [weak self] change in
-            guard let self, change == .actions || change == .settings else { return }
+            guard let self else { return }
+            if change == .memory {
+                panels.forEach { $0.refresh(.memory) }
+                return
+            }
+            guard change == .actions || change == .settings else { return }
             overlay.dismiss()
             panels.forEach { $0.refresh(change) }
             if change == .settings {
@@ -80,9 +98,22 @@ private final class Controller: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let reply = main.terminationReply {
+            let alert = NSAlert()
+            alert.messageText = "箱子里有未保存的修改"
+            alert.informativeText = "退出会丢失这次编辑。你可以返回箱子保存修改，或另存副本。"
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: "返回编辑")
+            alert.addButton(withTitle: "放弃修改并退出").hasDestructiveAction = true
+            return alert.runModal() == .alertSecondButtonReturn
+        }
+        if reply == .terminateCancel { openVault() }
+        return reply
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if main.window.isVisible || main.window.isMiniaturized { main.show() }
-        else { openMain() }
+        main.show(main.reopenPage.map { ["page": $0] })
         return true
     }
 
@@ -135,7 +166,9 @@ private final class Controller: NSObject, NSApplicationDelegate {
     }
 
     private func invoke(screenshot: Bool) {
-        guard !preferences.recognitionPaused else { return }
+        // Dismissing the overlay cancels its task. A second key press during
+        // the system picker must not tear down the original capture.
+        guard !preferences.recognitionPaused, !capture.capturing else { return }
         overlay.dismiss()
         popupTask = Task { [self] in
             do {
@@ -196,7 +229,11 @@ private final class Controller: NSObject, NSApplicationDelegate {
         let panel = WebWindow(preferences: preferences, capture: capture, trigger: trigger, panel: event)
         panels.insert(panel)
         panel.onPanelClose = { [weak self] panel in self?.panels.remove(panel) }
-        panel.onChange = { [weak self] in self?.main.refresh($0) }
+        panel.onChange = { [weak self] change in
+            guard let self else { return }
+            main.refresh(change)
+            if change == .memory { panels.forEach { $0.refresh(.memory) } }
+        }
         panel.mainWindow = main
         panel.showPanel(at: point)
         return panel

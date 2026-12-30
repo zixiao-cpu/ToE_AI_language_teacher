@@ -5,10 +5,12 @@ import { closePanel, isToolPanel, type Settings } from '../bridge'
 import { Remember } from '../actions/Memory'
 import { SaveButton } from '../vault/SaveButton'
 import Markdown from '../vault/Markdown'
-import { useAction } from '../actions/useAction'
+import { responseModel, useAction, WaitingReply, type ResponseModel } from '../actions/useAction'
+import type { MicroAction } from '../actions/types'
 import { CopyButton, IconButton, ModelButton, Spinner, type OpenModels } from '../ui/common'
 import { useEscape } from '../ui/hooks'
-import { questionInput, questionLimit, sourceLimit, type Turn } from './conversation'
+import { questionInput, questionLimit, type Passage, type Turn } from './conversation'
+import { passageKey, Passages, usePassages } from './Passages'
 import './questions.css'
 
 const prompts = [
@@ -18,12 +20,13 @@ const prompts = [
   ['提炼结论', '请概括主要结论和依据。'],
 ]
 
-type ExchangeProps = Turn & { source?: string; busy?: boolean; regenerate?: () => void }
-const Exchange = memo(function Exchange({ question, answer, busy, source, regenerate }: ExchangeProps) {
+type ExchangeProps = Turn & { source?: string; busy?: boolean; waitingSince?: number; model?: string; regenerate?: () => void }
+const Exchange = memo(function Exchange({ question, answer, busy, waitingSince, model, source, regenerate }: ExchangeProps) {
   return <article class="qa-turn">
     <p class="qa-question" dir="auto">{question}</p>
+    {model && <small class="previous-model" title={model}>{busy ? '本次请求' : '回答来自'} · {model}</small>}
     {answer && <div class="qa-answer" dir="auto"><Markdown text={answer} /></div>}
-    {busy ? <span role="status"><Spinner />{answer ? '正在回复' : '正在思考…'}</span>
+    {busy ? <span role="status"><Spinner />{answer ? '正在回复' : <WaitingReply since={waitingSince} initial="正在思考…" />}</span>
       : <div class="qa-tools">
         <CopyButton text={answer} answer label="" title="复制回答" />
         {regenerate && <IconButton label="重新生成" icon={RotateCw} size={14} onClick={regenerate} />}
@@ -36,9 +39,11 @@ const Exchange = memo(function Exchange({ question, answer, busy, source, regene
 export type ChatSummary = { preview: string; busy: boolean; started: boolean }
 type Props = {
   active: boolean; selected?: boolean; settings: Settings; initialSource?: string; actionID?: string
-  localOnly?: boolean; openModels: OpenModels; onSummary?: (summary: ChatSummary) => void
+  localOnly?: boolean; actions?: MicroAction[]; openModels: OpenModels; onSummary?: (summary: ChatSummary) => void
 }
-type Attempt = { question: string; replace: boolean; stopped?: string }
+type Answer = Turn & { generatedBy: ResponseModel }
+type Attempt = { question: string; replace: boolean; stopped?: string; model: ResponseModel }
+type Transcript = { turns: Answer[]; draft: string; attempt?: Attempt; error: string }
 
 function fitInput(node: HTMLTextAreaElement) {
   node.style.height = 'auto'
@@ -46,30 +51,39 @@ function fitInput(node: HTMLTextAreaElement) {
 }
 
 export default function Questions({ active, selected = true, settings, initialSource = '', actionID = 'ask',
-  localOnly, openModels, onSummary }: Props) {
-  const [source, setSource] = useState(initialSource)
+  localOnly, actions, openModels, onSummary }: Props) {
+  const [full, setSource] = useState(initialSource)
+  const passages = usePassages(full)
+  const source = passages.text
+  const archives = useRef(new Map<string, Transcript>())
   const [withSource, setWithSource] = useState(!!initialSource)
   const [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState('')
-  const [turns, setTurns] = useState<Turn[]>([])
+  const [turns, setTurns] = useState<Answer[]>([])
   const [attempt, setAttempt] = useState<Attempt>()
-  const { run, stop, busy, partial, error, setError, dialog } = useAction(settings, active, { localOnly })
+  const { run, stop, busy, partial, error, setError, dialog, waitingSince } = useAction(settings, active, { localOnly, actions })
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const original = useRef<HTMLTextAreaElement>(null)
   const [follow, setFollow] = useState(true)
   const scrollTop = useRef(0)
   const cloud = settings.provider === 'cloud'
+  const chosen = responseModel(settings)
   const stopped = attempt?.stopped !== undefined
   const started = busy || turns.length > 0 || stopped
-  const validSource = source.length <= sourceLimit && (!withSource || !!source.trim())
+  const archived = Array.from(archives.current.values())
+  const first = archived.find(record => record.turns.length || record.attempt?.stopped !== undefined)
+  const anyStarted = started || !!first
+  const locked = anyStarted || archived.some(record => !!record.draft)
+  const validSource = !withSource || !!source.trim()
   const canSend = (text: string) => validSource && !busy && text.length <= questionLimit && !!text.trim()
-  const preview = (turns[0]?.question || attempt?.question || draft || source).trim().replace(/\s+/g, ' ').slice(0, 80)
+  const preview = (turns[0]?.question || attempt?.question || first?.turns[0]?.question || first?.attempt?.question || draft ||
+    archived.find(record => !!record.draft)?.draft || source).trim().replace(/\s+/g, ' ').slice(0, 80)
 
-  useLayoutEffect(() => { onSummary?.({ preview, busy, started }) }, [preview, busy, started])
+  useLayoutEffect(() => { onSummary?.({ preview, busy, started: anyStarted }) }, [preview, busy, anyStarted])
   useLayoutEffect(() => {
     if (!active) return
-    input.current?.focus()
+    if (isToolPanel || !matchMedia('(pointer: coarse)').matches) input.current?.focus()
     if (log.current && !follow) log.current.scrollTop = scrollTop.current
   }, [active])
   useLayoutEffect(() => {
@@ -105,13 +119,13 @@ export default function Questions({ active, selected = true, settings, initialSo
     // A regeneration replaces the final pair only after the new answer succeeds.
     const history = replace ? turns.slice(0, -1) : turns
     const question = questionInput(source, history, text)
-    setAttempt({ question: question.question, replace })
+    setAttempt({ question: question.question, replace, model: chosen })
     if (!replace) setDraft(question.question)
     setFollow(true)
     setExpanded(false)
-    input.current?.focus()
+    if (!matchMedia('(pointer: coarse)').matches) input.current?.focus()
     void run({ id: actionID, question }, answer => {
-      setTurns([...history, { question: question.question, answer }])
+      setTurns([...history, { question: question.question, answer, generatedBy: chosen }])
       setAttempt(undefined)
       if (!replace) setDraft('')
     })
@@ -126,7 +140,30 @@ export default function Questions({ active, selected = true, settings, initialSo
     setAttempt(undefined)
     setError('')
   }
+  function changePassage(range: Passage, edited: string) {
+    if (busy || (locked && edited !== full)) return
+    // Conversations, stopped streams and retries belong to a single range.
+    // In particular, no previous range goes into this one's cloud history.
+    if (edited !== full) {
+      archives.current.clear()
+      setSource(edited)
+      resetAttempt()
+    } else {
+      if (started || draft || error) archives.current.set(passageKey(passages.range), { turns, draft, attempt, error })
+      const saved = archives.current.get(passageKey(range))
+      archives.current.delete(passageKey(range))
+      setTurns(saved?.turns || [])
+      setDraft(saved?.draft || '')
+      setAttempt(saved?.attempt)
+      setError(saved?.error || '')
+    }
+    passages.choose(range, edited)
+    setFollow(true)
+    setExpanded(false)
+    if (original.current) original.current.scrollTop = 0
+  }
   function restartPanel() {
+    archives.current.clear()
     setTurns([])
     setDraft('')
     resetAttempt()
@@ -146,20 +183,32 @@ export default function Questions({ active, selected = true, settings, initialSo
           <Quote size={16} />原文
           {started && <ChevronDown size={14} />}
         </button> : <strong>问答</strong>}
-        {started ? isToolPanel && <button class="toe-text-button" onClick={restartPanel} disabled={busy}>
+        {locked ? isToolPanel && <button class="toe-text-button" onClick={restartPanel} disabled={busy}>
           <MessageCirclePlus size={15} />新对话
         </button> : <>
-          {source.length > sourceLimit && <span role="alert" class="toe-danger">原文超过 8,000 字符</span>}
-          {isToolPanel ? <button class="toe-text-button" onClick={() => original.current?.focus()}>
+          {isToolPanel ? !passages.long && <button class="toe-text-button" onClick={() => original.current?.focus()}>
             <PencilLine size={14} />修改原文</button> : <IconButton label="移除原文" icon={X}
-            onClick={() => { setWithSource(false); setSource(''); resetAttempt(); input.current?.focus() }} />}
+            onClick={() => {
+              setWithSource(false); setSource(''); passages.choose(); archives.current.clear()
+              resetAttempt(); input.current?.focus()
+            }} />}
         </>}
       </header>}
+      {withSource && passages.long && <Passages source={passages} busy={busy} locked={locked} change={changePassage}
+        hasDraft={p => !!(passageKey(passages.range) === passageKey(p) ? !busy && draft : archives.current.get(passageKey(p))?.draft)}
+        hasResult={p => !!(passageKey(passages.range) === passageKey(p) ? turns : archives.current.get(passageKey(p))?.turns)?.length} />}
       {withSource && (started
         ? <div class="qa-source" data-expanded={expanded} tabindex={0} dir="auto">{source}</div>
-        : <textarea class="qa-source" ref={original} aria-label="问答原文" value={source}
+        : <textarea class="qa-source" ref={original} aria-label="问答原文" value={source} readOnly={passages.long}
           placeholder="粘贴句子、段落或概念…" spellcheck={false} autocorrect="off" dir="auto"
-          onInput={event => { setSource(event.currentTarget.value); resetAttempt() }} />)}
+          onInput={event => {
+            if (event.currentTarget.readOnly) return
+            // A previous "使用全文" on a short replacement is not a custom
+            // range to reuse when the next paste needs multiple passages.
+            passages.choose()
+            setSource(event.currentTarget.value)
+            resetAttempt()
+          }} />)}
       {!started && withSource && <div class="qa-prompts" data-detailed={source.length < 100 && !error}>
         {prompts.map(([label, question]) => <button key={label} class="toe-outlined" title={question}
           disabled={!validSource} onClick={() => submit(question)}>
@@ -173,8 +222,10 @@ export default function Questions({ active, selected = true, settings, initialSo
           setFollow(node.scrollHeight - node.clientHeight - node.scrollTop < 36)
         }}>
         {visible.map((turn, index) => <Exchange source={source} key={index} {...turn}
+          model={chosen.key !== turn.generatedBy.key ? turn.generatedBy.label : undefined}
           regenerate={!busy && !error && !stopped && index === turns.length - 1 ? () => submit(turn.question, true) : undefined} />)}
-        {busy && attempt && <Exchange question={attempt.question} answer={partial} busy />}
+        {busy && attempt && <Exchange question={attempt.question} answer={partial} waitingSince={waitingSince}
+          model={chosen.key !== attempt.model.key ? attempt.model.label : undefined} busy />}
         {stopped && !attempt.replace && <div class="qa-turn qa-stopped">
           <p class="qa-question" dir="auto">{attempt.question}</p>
           {attempt.stopped && <div class="qa-answer" dir="auto"><Markdown text={attempt.stopped} /></div>}
@@ -182,6 +233,7 @@ export default function Questions({ active, selected = true, settings, initialSo
       </div>}
       {(error || stopped) && <div class={error ? 'qa-error' : 'qa-interrupted'} role={error ? 'alert' : 'status'}>
         <p>{error || (attempt?.replace ? '已停止重新生成，保留了原回答' : '已停止生成')}</p>
+        {attempt && attempt.model.key !== chosen.key && <p>重试将使用 {chosen.label}</p>}
         {attempt && <button class="toe-link" onClick={() => submit(attempt.question, attempt.replace)}><RotateCw size={13} />重试</button>}
         {error && <button class="toe-link" onClick={() => openModels()}>模型设置</button>}
       </div>}

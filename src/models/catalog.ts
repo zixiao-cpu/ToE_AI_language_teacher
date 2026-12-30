@@ -8,7 +8,7 @@ export type APIFormat = keyof typeof formats
 export type Provider = 'local' | 'cloud'
 export type Channel = {
   id: string; name: string; baseURL: string; provider: Provider; apiFormat: APIFormat
-  models: string[]; manual: string[]; hasKey: boolean; platform: boolean
+  models: string[]; manual: string[]; hasKey: boolean; needsKey?: boolean; platform: boolean
 }
 export type ChannelDraft = Omit<Channel, 'id' | 'models' | 'hasKey'> & { id?: string; apiKey?: string; discover: boolean; manualOnly: boolean }
 export type ModelRef = { id: string; model: string }
@@ -130,7 +130,7 @@ export function parsePaste(raw: string): PastedConfig {
 
 export function modelIDs(channel: Channel) {
   const ids = [...new Set([...channel.manual, ...channel.models])]
-  if (channel.provider === 'local') ids.push('')
+  if (channel.provider === 'local' && !ids.includes('')) ids.push('')
   return ids
 }
 

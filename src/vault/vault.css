@@ -21,6 +21,7 @@
 .vault-reader { padding: 0 clamp(16px,2vw,30px); }
 .vault-reader > header { border-bottom: 1px solid var(--quiet-line); }
 .vault-reader > footer { justify-content: end; border-top: 1px solid var(--quiet-line); padding: 10px 0; }
+.vault-narrow { display: none; }
 .vault-reader > [role=alert] { padding: 12px; font-size: 13px; }
 .vault-empty { display: flex; flex: 1; align-items: center; justify-content: center; flex-direction: column; text-align: center; gap: 12px; padding: 12px; }
 .vault-empty > svg { color: var(--accent); }
@@ -39,4 +40,29 @@
 .md-body :is(h2,h3) { margin-block: 18px 6px; }
 @media (max-width: 910px) {
   .vault-reader > header .toe-text-button { padding: 0 5px; }
+  .vault-reader > footer { flex-wrap: wrap; }
 }
+@media (max-width: 720px) {
+  .vault { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .vault:not([data-layer=folders]) > aside, .vault:not([data-layer=files]) .vault-index,
+  .vault:not([data-layer=reader]) .vault-reader { display: none; }
+  .vault > aside, .vault-index, .vault-reader { padding-inline: 14px; border: none; }
+  .vault-narrow { display: flex; font-size: 13px; }
+  .vault-start {
+    flex: 1; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 0 30px 12vh; text-align: center; line-height: 1.65; color: var(--muted);
+  }
+  .vault > aside > .vault-list:empty { display: none; }
+  .vault-trail { align-items: center; min-height: 44px; gap: 14px; }
+  .vault-trail button { flex: none; color: var(--accent); margin-left: -8px; }
+  .vault-trail strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .vault-index header { min-height: 50px; }
+  .vault-index header label { flex: 1; }
+  .vault-list button, .vault button { min-height: 40px; }
+  .vault-list button { padding: 12px; font-size: 15px; }
+  .vault-reader > header { flex-wrap: wrap; gap: 0 8px; padding: 6px 0; }
+  .vault-reader > header strong { flex: 1 0 100%; }
+  .vault-reader > footer { gap: 4px; }
+  .vault-reader > footer button { padding-inline: 8px; }
+}
+.vault-reader .note-draft { color: var(--muted); font-size: 12px; padding-top: 6px; }

@@ -16,6 +16,7 @@ export function sameShortcuts(a?: Shortcuts, b?: Shortcuts) {
 const keyName = (code: string) => code.replace(/^(Key|Digit)/, '')
 export function shortcutLabel(binding: string) {
   if (!binding) return ''
+  if (binding === 'Control+Enter' && typeof navigator !== 'undefined' && !/Mac/.test(navigator.platform)) return 'Ctrl + Enter'
   const flags = binding.split('+')
   const code = flags.pop()!
   return [flags.map(flag => labels[flag]).join(''), labels[code] ?? keyName(code)].filter(Boolean).join(' ')

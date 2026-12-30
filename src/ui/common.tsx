@@ -3,13 +3,13 @@ import type { ComponentProps } from 'preact'
 import { Check, ChevronDown, Cloud, Copy, LoaderCircle, Minus, Monitor, Plus, type LucideIcon } from 'lucide-preact'
 import { copyText, type Language, type Settings } from '../bridge'
 import type { Conversion, Format } from '../actions/conversion'
+import type { Passage } from '../ask/conversation'
 import { useFeedback } from './hooks'
 import { services } from '../models/catalog'
 import { productName } from '../../package.json'
 import logoURL from './logo.png'
 
 export type Target = Settings['target']
-export const historyLimit = 30
 
 export type WorkItem = {
   actionID: string
@@ -18,6 +18,7 @@ export type WorkItem = {
   format?: Format
   revision?: Conversion
   text: string
+  passage?: Passage
   result: string
   source: Language
   target: Target

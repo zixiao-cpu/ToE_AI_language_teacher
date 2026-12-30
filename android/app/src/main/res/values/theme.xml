@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">snug</string>
+    <string name="process_text">用 snug 处理</string>
+    <color name="window">#FFFFFF</color>
+    <color name="launcher">#F7F0E9</color>
+    <style name="Theme.Snug" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:colorAccent">#4A4AD8</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:statusBarColor">@color/window</item>
+        <item name="android:navigationBarColor">@color/window</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

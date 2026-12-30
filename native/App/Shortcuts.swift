@@ -70,10 +70,10 @@ final class Shortcuts {
 
     // Reserve new keys before writing preferences. Reconcile with the saved
     // settings even on failure, so an occupied key never drops the old keys.
-    func reserveChanges(from current: Settings, to draft: Settings) throws {
+    func reserveChanges(from current: Settings, to draft: Settings, paused: Bool) throws {
         try draft.validateShortcuts()
-        for id in ShortcutID.global {
-            guard let key = draft.shortcut(id), key.binding != current.shortcut(id)?.binding else { continue }
+        for (id, key) in draft.globalShortcuts(paused: paused) {
+            guard key.binding != current.shortcut(id)?.binding else { continue }
             guard register(key) else { throw ToEError("无法注册 \(key.label)，请检查是否被占用或换一个快捷键。") }
         }
     }
@@ -81,8 +81,7 @@ final class Shortcuts {
     func apply(_ settings: Settings, paused: Bool) {
         commands.removeAll()
         conflicts.removeAll()
-        for id in ShortcutID.global where !paused || id == .toggle {
-            guard let key = settings.shortcut(id) else { continue }
+        for (id, key) in settings.globalShortcuts(paused: paused) {
             if register(key) { commands[key.binding] = id }
             else { conflicts.append(key.label) }
         }

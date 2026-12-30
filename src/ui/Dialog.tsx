@@ -16,7 +16,9 @@ export function Dialog({ title, children, close, wide, confirm, submit, extra, b
   useLayoutEffect(() => {
     const node = ref.current!
     node.showModal()
-    node.querySelector<HTMLElement>('input:enabled:not([readonly]), textarea:enabled:not([readonly])')?.focus()
+    if (!matchMedia('(pointer: coarse)').matches) {
+      node.querySelector<HTMLElement>('input:enabled:not([readonly]), textarea:enabled:not([readonly])')?.focus()
+    }
     return () => node.close()
   }, [])
   const node = <dialog ref={ref} aria-label={title} class={'toe-dialog' + (wide ? ' toe-wide' : '')}

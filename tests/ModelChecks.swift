@@ -43,7 +43,11 @@ private final class ProtocolFixture: URLProtocol {
             }
             if gemini { precondition(url.query == "pageToken=cursor") }
             if claude { precondition(url.query == "after_id=talk") }
-            return reply(#"{"data":[{"id":"talk"},{"id":"unit-secret"},{"id":"text-embedding"},{"id":"more"},{"id":"talk"}]}"#)
+            return reply(#"{"data":[{"id":"talk"},{"id":"unit-secret"},{"id":"text-embedding"},{"id":"more"},{"id":"talk"}],"has_more":true,"last_id":"unit-secret"}"#)
+        }
+        if host == "echo.invalid" {
+            return reply(#"data: {"choices":[{"delta":{"content":"safe unit-"}}]}"# + "\n\n" +
+                #"data: {"choices":[{"delta":{"content":"\u0073ecret"}}]}"# + "\n\ndata: [DONE]\n\n", stream: true)
         }
         var data = request.httpBody ?? Data()
         if let input = request.httpBodyStream {
@@ -88,6 +92,13 @@ func checkModels() async throws {
     func reject(_ fn: () throws -> Void) {
         do { try fn(); preconditionFailure("Expected failure") } catch {}
     }
+    let shared = URLSessionConfiguration.ephemeral
+    shared.timeoutIntervalForResource = 72
+    let local = Translator(Service(settings: Settings(), key: ""), configuration: shared)
+    let streaming = local.sessionConfiguration(generating: true)
+    expect(streaming.timeoutIntervalForRequest == 90 && streaming.timeoutIntervalForResource == 600)
+    expect(local.sessionConfiguration(generating: false).timeoutIntervalForResource == 180)
+    expect(shared.timeoutIntervalForResource == 72)
     let cases: [(APIFormat, String)] = [(.chat,"chat"), (.responses,"responses"), (.anthropic,"claude"), (.gemini,"google")]
     for (format, host) in cases {
         let input = Settings(provider: .cloud, baseURL: "https://\(host).invalid", model: "talk", apiFormat: format)
@@ -96,6 +107,7 @@ func checkModels() async throws {
             config.protocolClasses = [ProtocolFixture.self]
             return Translator(Service(settings: input, key: "unit-secret"), configuration: config)
         }
+        expect(translator().sessionConfiguration(generating: true).timeoutIntervalForResource == 180)
         try await expect(translator().availableModels() == ["talk", "more"])
         if format == .chat { try await expect(translator().allowance().remaining == 97) }
         let messages: [ChatMessage] = [("system", "helpful"), ("user","one"), ("assistant","hi"), ("user","two")]
@@ -115,6 +127,68 @@ func checkModels() async throws {
     reject { _ = try parse(.anthropic, #"{"content":[{"type":"text","text":"no"}],"stop_reason":"max_tokens"}"#) }
     reject { _ = try parse(.gemini, #"{"candidates":[{"content":{"parts":[{"text":"no"}]},"finishReason":"SAFETY"}]}"#) }
     print("PASS four isolated provider protocols, headers, pagination, structured and streamed replies, failure boundaries")
+
+    let replyConfig = URLSessionConfiguration.ephemeral
+    replyConfig.protocolClasses = [ProtocolFixture.self]
+    let echo = Settings(provider: .cloud, baseURL: "https://echo.invalid", model: "talk")
+    var callbacks: [String] = []
+    do {
+        _ = try await Translator(Service(settings: echo, key: "unit-secret"), configuration: replyConfig)
+            .complete([("user","test")]) { callbacks.append($0) }
+        preconditionFailure("Reflected key reached the caller")
+    } catch {
+        expect(error.localizedDescription.contains("密钥") && !error.localizedDescription.contains("unit-"))
+        expect(callbacks == ["safe "])
+    }
+
+    func event(_ format: APIFormat, _ fragment: String) -> String {
+        switch format {
+        case .chat: return #"{"choices":[{"delta":{"content":"\#(fragment)"}}]}"#
+        case .responses: return #"{"type":"response.output_text.delta","delta":"\#(fragment)"}"#
+        case .anthropic: return #"{"type":"content_block_delta","delta":{"type":"text_delta","text":"\#(fragment)"}}"#
+        case .gemini: return #"{"candidates":[{"content":{"parts":[{"text":"\#(fragment)"}]}}]}"#
+        }
+    }
+    for (format, _) in cases {
+        var parser = TranslationStream(streaming: true, format: format, credential: "abababc")
+        let begin = "data: " + event(format, "🪶ababab") + "\n\n"
+        for byte in begin.utf8 { _ = try parser.push(byte) }
+        try expect(parser.preview() == "🪶")
+        let overlap = "data: " + event(format, "ab") + "\n\n"
+        for byte in overlap.utf8 { _ = try parser.push(byte) }
+        try expect(parser.preview() == "🪶ab")
+        reject {
+            for byte in ("data: " + event(format, #"\u0063"#) + "\n\n").utf8 { _ = try parser.push(byte) }
+        }
+    }
+    for key in ["unit-secret", "test", "x"] {
+        var parser = TranslationStream(streaming: false, credential: key)
+        for byte in event(.chat, key).utf8 { _ = try parser.push(byte) }
+        reject { _ = try parser.finish() }
+    }
+    var harmless = TranslationStream(streaming: true, credential: "unit-secret")
+    for byte in ("data: " + event(.chat, "unit-") + "\n\ndata: [DONE]\n\n").utf8 { _ = try harmless.push(byte) }
+    try expect(harmless.preview().isEmpty && harmless.finish() == "unit-")
+    var short = TranslationStream(streaming: true, credential: "x")
+    for byte in ("data: " + event(.chat, "x") + "\n\n").utf8 { _ = try short.push(byte) }
+    try expect(short.preview().isEmpty)
+    for byte in ("data: " + event(.chat, "yz") + "\n\ndata: [DONE]\n\n").utf8 { _ = try short.push(byte) }
+    try expect(short.finish() == "xyz")
+    print("PASS withheld credential prefixes, overlapping SSE deltas, short placeholders and escaped echoes in all four protocols")
+
+    for ending in ["\n", "\r", "\r\n"] {
+        let events = ["\u{feff}data: " + event(.chat, "一"), "", "data:", "", ": ping", "",
+                      "data: " + event(.chat, "二"), "", "data: [DONE] ", ""].joined(separator: ending)
+        try expect(parse(.chat, events, stream: true) == "一二")
+    }
+    let initial = #"data: {"type":"content_block_start","content_block":{"type":"text","text":"A"}}"#
+    try expect(parse(.anthropic, initial + "\n\ndata: " + event(.anthropic,"B") +
+                     "\n\ndata: {\"type\":\"message_stop\"}\n\n", stream: true) == "AB")
+    try expect(parse(.responses, #"{"output_text":"ok","error":null,"status":"completed"}"#) == "ok")
+    reject { _ = try parse(.responses, #"{"output_text":"partial","error":{"message":"sample"}}"#) }
+    var invalid = TranslationStream(streaming: true)
+    reject { for byte: UInt8 in [0x64, 0x61, 0x74, 0x61, 0x3a, 0xff, 10] { _ = try invalid.push(byte) } }
+    print("PASS CR, LF, CRLF, BOM, pings, invalid UTF-8, initial text blocks and output_text")
 
     let suite = "snug-model-" + UUID().uuidString
     let defaults = UserDefaults(suiteName: suite)!

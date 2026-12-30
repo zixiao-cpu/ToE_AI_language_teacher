@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../pack/Bundle.cs" />
+    <EmbeddedResource Include="../hotkeys/capture.png" LogicalName="Snug.Hotkeys.Capture.png" />
+  </ItemGroup>
+</Project>

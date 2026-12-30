@@ -1,0 +1,267 @@
+{
+  "environment": "macOS, local Docker, Wine 12.0-rc3, synthetic Xvfb screen. WebView2 fixed runtime 159.0.4402.78. No native Windows OS.",
+  "build": "0.6.2",
+  "architectures": {
+    "arm64": {
+      "exeSha256": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "runtimeSha256": "3dd5d6cf2b78998e815d2a3c7ad4921d33057cf11f07de2134a0177977c43c49",
+      "selfTestExitCodes": {
+        "default --self-test-core": 0,
+        "default --self-test-dpapi": 0,
+        "default --self-test-window": 0,
+        "default --self-test": 10,
+        "overridden --self-test": 70,
+        "overridden --self-test-window": 0,
+        "fixed pass 1": 75,
+        "fixed pass 2": 75
+      },
+      "pwsh7.7.1": {
+        "-IncludeWindow": 0,
+        "-IncludeWebView": 10,
+        "mismatch": 61,
+        "isolation": 70
+      },
+      "configuredUserFolderUntouched": true,
+      "missingRuntime": {
+        "titleCode": 10,
+        "copyButtonChanged": true,
+        "retryRestoredOriginalWindow": true
+      },
+      "beforeShortcutFix": {
+        "code": 75,
+        "ctrlAltDAndSFree": {
+          "before": true,
+          "whileErrorVisible": false,
+          "afterClose": true
+        }
+      },
+      "afterShortcutFix": {
+        "code": 75,
+        "ctrlAltDAndSFree": {
+          "before": true,
+          "whileErrorVisible": true,
+          "afterClose": true
+        }
+      },
+      "alternateGraphics": {
+        "cpu2d": {
+          "exitCode": 75,
+          "completion": false,
+          "rosettaAssertion": false,
+          "processAndProfileSamples": [
+            {
+              "delaySec": 0,
+              "profiles": 0,
+              "children": 1
+            },
+            {
+              "delaySec": 2,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 6,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 10,
+              "profiles": 0,
+              "children": 0
+            }
+          ]
+        },
+        "angle": {
+          "exitCode": 77,
+          "completion": false,
+          "rosettaAssertion": false,
+          "processAndProfileSamples": [
+            {
+              "delaySec": 0,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 2,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 6,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 10,
+              "profiles": 0,
+              "children": 0
+            }
+          ]
+        }
+      },
+      "pwshControl": {
+        "bootstrapOverride": "mscoree,mshtml=",
+        "before": 124,
+        "testScriptReachedBefore": false,
+        "afterRestoringDefaultDllResolution": 27,
+        "expected": 27
+      },
+      "pwshWineVersion": "12.0-rc3",
+      "scriptTestDouble": {
+        "scope": "Isolated copy bound to a synthetic test executable. Validates PowerShell exit status handling only. No WebView2 or GUI.",
+        "exitCodes": {
+          "normal": 0,
+          "silent": 65,
+          "wrong": 65,
+          "failure": 75,
+          "latereject": 28
+        }
+      }
+    },
+    "x64": {
+      "exeSha256": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "runtimeSha256": "480db2225ed98d5969e3a26f90dfb06c5954bfbda980fe789bbdb4b99b428ee5",
+      "selfTestExitCodes": {
+        "default --self-test-core": 0,
+        "default --self-test-dpapi": 0,
+        "default --self-test-window": 0,
+        "default --self-test": 10,
+        "overridden --self-test": 70,
+        "overridden --self-test-window": 0,
+        "fixed pass 1": 77,
+        "fixed pass 2": 74
+      },
+      "pwsh7.7.1": {
+        "-IncludeWindow": 0,
+        "-IncludeWebView": 10,
+        "mismatch": 61,
+        "isolation": 70
+      },
+      "configuredUserFolderUntouched": true,
+      "missingRuntime": {
+        "titleCode": 10,
+        "copyButtonChanged": true,
+        "retryRestoredOriginalWindow": true
+      },
+      "beforeShortcutFix": {
+        "code": 73,
+        "ctrlAltDAndSFree": {
+          "before": true,
+          "whileErrorVisible": true,
+          "afterClose": true
+        }
+      },
+      "afterShortcutFix": {
+        "code": 74,
+        "ctrlAltDAndSFree": {
+          "before": true,
+          "whileErrorVisible": true,
+          "afterClose": true
+        }
+      },
+      "alternateGraphics": {
+        "softpipe": {
+          "exitCode": 73,
+          "completion": false,
+          "rosettaAssertion": true,
+          "processAndProfileSamples": [
+            {
+              "delaySec": 0,
+              "profiles": 0,
+              "children": 1
+            },
+            {
+              "delaySec": 2,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 6,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 10,
+              "profiles": 0,
+              "children": 0
+            }
+          ]
+        },
+        "cpu2d": {
+          "exitCode": 73,
+          "completion": false,
+          "rosettaAssertion": true,
+          "processAndProfileSamples": [
+            {
+              "delaySec": 0,
+              "profiles": 0,
+              "children": 1
+            },
+            {
+              "delaySec": 2,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 6,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 10,
+              "profiles": 0,
+              "children": 0
+            }
+          ]
+        },
+        "angle": {
+          "exitCode": 73,
+          "completion": false,
+          "rosettaAssertion": true,
+          "processAndProfileSamples": [
+            {
+              "delaySec": 0,
+              "profiles": 0,
+              "children": 1
+            },
+            {
+              "delaySec": 2,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 6,
+              "profiles": 0,
+              "children": 0
+            },
+            {
+              "delaySec": 10,
+              "profiles": 0,
+              "children": 0
+            }
+          ]
+        }
+      },
+      "pwshControl": {
+        "bootstrapOverride": "mscoree,mshtml=",
+        "before": 124,
+        "testScriptReachedBefore": false,
+        "afterRestoringDefaultDllResolution": 27,
+        "expected": 27
+      },
+      "pwshWineVersion": "10.0",
+      "notes": "Rosetta reported assertions during Wine 12 fixed-runtime trials. The initial visible window trial stopped before a diagnostic was observed. A repeated run displayed code 74 and passed all three hotkey checks, but also logged a Rosetta assertion. PowerShell ran under Wine 10 after restoring default DLL resolution.",
+      "scriptTestDouble": {
+        "scope": "Isolated copy bound to a synthetic test executable. Validates PowerShell exit status handling only. No WebView2 or GUI.",
+        "exitCodes": {
+          "normal": 0,
+          "silent": 65,
+          "wrong": 65,
+          "failure": 75,
+          "latereject": 28
+        }
+      }
+    }
+  },
+  "alternateGraphicsNotes": "均为本地断网 Linux 容器内的独立自检。softpipe 只改变 Linux 图形配置。cpu2d 和 angle 另指定浏览器图形参数。各轮均未通过。delaySec 是相邻两次复查的间隔。"
+}

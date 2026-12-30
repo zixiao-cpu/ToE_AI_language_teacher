@@ -1,0 +1,265 @@
+{
+  "environment": "Wine 12.0-rc3, synthetic WinForms, default Wine DLL loading, independent control tests, no WebView2",
+  "runs": [
+    {
+      "environment": "wine-xvfb",
+      "selectionControl": "RichTextBox",
+      "arch": "Arm64",
+      "complete": true,
+      "failed": 3,
+      "checks": [
+        {
+          "name": "cancel-escape",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-right",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-capture-loss",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-tiny",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "quick-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "reverse-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "selected",
+          "passed": false,
+          "detail": "UI Automation timeout."
+        },
+        {
+          "name": "changed",
+          "passed": false,
+          "detail": "UI Automation timeout."
+        },
+        {
+          "name": "empty",
+          "passed": false,
+          "detail": "UI Automation timeout."
+        },
+        {
+          "name": "password",
+          "passed": true,
+          "detail": "Blocked by the password guard."
+        },
+        {
+          "name": "focus-changed",
+          "passed": true,
+          "detail": "Rejected the stale focus snapshot."
+        }
+      ],
+      "probeSha256": "c4ca3db294ca0dc2f30fc14b8922aefee191d10872351f1cb1a0afab7489307d"
+    },
+    {
+      "environment": "wine-xvfb",
+      "selectionControl": "TextBox",
+      "arch": "Arm64",
+      "complete": true,
+      "failed": 3,
+      "checks": [
+        {
+          "name": "cancel-escape",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-right",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-capture-loss",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-tiny",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "quick-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "reverse-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "selected",
+          "passed": false,
+          "detail": "No UI Automation selection available."
+        },
+        {
+          "name": "changed",
+          "passed": false,
+          "detail": "No UI Automation selection available."
+        },
+        {
+          "name": "empty",
+          "passed": false,
+          "detail": "No UI Automation selection available."
+        },
+        {
+          "name": "password",
+          "passed": true,
+          "detail": "Blocked by the password guard."
+        },
+        {
+          "name": "focus-changed",
+          "passed": true,
+          "detail": "Rejected the stale focus snapshot."
+        }
+      ],
+      "probeSha256": "c4ca3db294ca0dc2f30fc14b8922aefee191d10872351f1cb1a0afab7489307d"
+    },
+    {
+      "environment": "wine-xvfb",
+      "selectionControl": "RichTextBox",
+      "arch": "X64",
+      "complete": true,
+      "failed": 3,
+      "checks": [
+        {
+          "name": "cancel-escape",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-right",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-capture-loss",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-tiny",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "quick-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "reverse-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "selected",
+          "passed": false,
+          "detail": "UI Automation timeout."
+        },
+        {
+          "name": "changed",
+          "passed": false,
+          "detail": "UI Automation timeout."
+        },
+        {
+          "name": "empty",
+          "passed": false,
+          "detail": "UI Automation timeout."
+        },
+        {
+          "name": "password",
+          "passed": true,
+          "detail": "Blocked by the password guard."
+        },
+        {
+          "name": "focus-changed",
+          "passed": true,
+          "detail": "Rejected the stale focus snapshot."
+        }
+      ],
+      "probeSha256": "84e8554006702901f089edd2ee93c0730cbd4c38201f473e506a31672598ebd4"
+    },
+    {
+      "environment": "wine-xvfb",
+      "selectionControl": "TextBox",
+      "arch": "X64",
+      "complete": true,
+      "failed": 3,
+      "checks": [
+        {
+          "name": "cancel-escape",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-right",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-capture-loss",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "cancel-tiny",
+          "passed": true,
+          "detail": "Canceled. No pixels requested."
+        },
+        {
+          "name": "quick-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "reverse-drag",
+          "passed": true,
+          "detail": "Verified all 21504 synthetic PNG pixels."
+        },
+        {
+          "name": "selected",
+          "passed": false,
+          "detail": "No UI Automation selection available."
+        },
+        {
+          "name": "changed",
+          "passed": false,
+          "detail": "No UI Automation selection available."
+        },
+        {
+          "name": "empty",
+          "passed": false,
+          "detail": "No UI Automation selection available."
+        },
+        {
+          "name": "password",
+          "passed": true,
+          "detail": "Blocked by the password guard."
+        },
+        {
+          "name": "focus-changed",
+          "passed": true,
+          "detail": "Rejected the stale focus snapshot."
+        }
+      ],
+      "probeSha256": "84e8554006702901f089edd2ee93c0730cbd4c38201f473e506a31672598ebd4"
+    }
+  ]
+}

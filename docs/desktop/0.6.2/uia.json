@@ -1,0 +1,180 @@
+{
+  "environment": "本机 Wine 12.0-rc3，断网 Docker + Xvfb，合成 WinForms。该独立程序只测试本进程的控件，与真实 Ctrl+Alt+D 跨进程测试分列。",
+  "status": "未能取得普通文本。仅将无法确认目标时的拒绝计作保护动作，不将其计作取词成功。",
+  "runs": [
+    {
+      "arch": "x64",
+      "control": "text-box",
+      "locate": "GetFocusedElement",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "text-box",
+      "locate": "GetFocusedElement",
+      "get": "typed",
+      "end": "PID 未确认，停止",
+      "exit": 64
+    },
+    {
+      "arch": "x64",
+      "control": "text-box",
+      "locate": "ElementFromHandle",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "text-box",
+      "locate": "ElementFromHandle",
+      "get": "typed",
+      "end": "GetCurrentPattern / GetCurrentPatternAs → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "rich-text-box",
+      "locate": "GetFocusedElement",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "rich-text-box",
+      "locate": "GetFocusedElement",
+      "get": "typed",
+      "end": "PID 未确认，停止",
+      "exit": 64
+    },
+    {
+      "arch": "x64",
+      "control": "rich-text-box",
+      "locate": "ElementFromHandle",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "rich-text-box",
+      "locate": "ElementFromHandle",
+      "get": "typed",
+      "end": "GetCurrentPattern / GetCurrentPatternAs → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "text-box",
+      "locate": "GetFocusedElement",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "text-box",
+      "locate": "GetFocusedElement",
+      "get": "typed",
+      "end": "PID 未确认，停止",
+      "exit": 64
+    },
+    {
+      "arch": "arm64",
+      "control": "text-box",
+      "locate": "ElementFromHandle",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "text-box",
+      "locate": "ElementFromHandle",
+      "get": "typed",
+      "end": "GetCurrentPattern / GetCurrentPatternAs → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "rich-text-box",
+      "locate": "GetFocusedElement",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "rich-text-box",
+      "locate": "GetFocusedElement",
+      "get": "typed",
+      "end": "PID 未确认，停止",
+      "exit": 64
+    },
+    {
+      "arch": "arm64",
+      "control": "rich-text-box",
+      "locate": "ElementFromHandle",
+      "get": "generic",
+      "end": "GetCurrentPropertyValue(PID) → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "rich-text-box",
+      "locate": "ElementFromHandle",
+      "get": "typed",
+      "end": "GetCurrentPattern / GetCurrentPatternAs → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "text-box",
+      "locate": "ElementFromHandle",
+      "get": "cached",
+      "end": "AddTextPattern → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "x64",
+      "control": "rich-text-box",
+      "locate": "ElementFromHandle",
+      "get": "cached",
+      "end": "AddTextPattern → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "text-box",
+      "locate": "ElementFromHandle",
+      "get": "cached",
+      "end": "AddTextPattern → 0x80004001",
+      "exit": 1
+    },
+    {
+      "arch": "arm64",
+      "control": "rich-text-box",
+      "locate": "ElementFromHandle",
+      "get": "cached",
+      "end": "AddTextPattern → 0x80004001",
+      "exit": 1
+    }
+  ],
+  "helpers": {
+    "generic": {
+      "x64": "87bdcbd7404dcdffd3d04fe1d55675a8bbc55addb7a544eedd0f320bb9739f01",
+      "arm64": "dda3018ae78636ff6ff05b630bb6501593e84b49a55cb19d9adde3f655fe409d"
+    },
+    "typed": {
+      "x64": "f4528a45b76a75fe63155b3b49dbad412faf43ed231739c019f3a90b71af394f",
+      "arm64": "d3b4738165e05ec6e842e843b1d09bc988e0490107b07d82402f2373eb3efb74"
+    },
+    "cached": {
+      "x64": "307a7f07371409804036c5614116843544a969a6c55c5d94c0d5dd07f26a6cdd",
+      "arm64": "49cb5b3af81c3d708d3883b35c44367b74e7efbf8db92d49672ca3fc75af29cb"
+    }
+  }
+}

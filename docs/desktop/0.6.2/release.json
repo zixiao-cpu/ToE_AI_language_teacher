@@ -1,0 +1,139 @@
+{
+  "version": "0.6.2",
+  "environment": "本机离线重建及原包验证。Chrome 中的 C# 消息桥测试不代表原生 Windows 的 UI Automation 或 WebView2 可见窗口。",
+  "productionInputs": 93,
+  "testInputs": 6,
+  "directoryCleanupSimulation": {
+    "scope": "独立临时目录。使用同步回调模拟每次等待后的延迟写入，每次完整测试只能收到一次确认。",
+    "results": [
+      "rewrites=0 initial=0 result=0 deletes=1 waits=1 acknowledgements=1",
+      "rewrites=1 initial=0 result=0 deletes=2 waits=2 acknowledgements=1",
+      "rewrites=38 initial=0 result=0 deletes=39 waits=39 acknowledgements=1",
+      "rewrites=39 initial=0 result=28 deletes=40 waits=39 acknowledgements=0",
+      "rewrites=39 initial=77 result=77 deletes=40 waits=39 acknowledgements=0"
+    ]
+  },
+  "embeddedPages": {
+    "script": "assets/index-DZiwhMWi.js",
+    "checks": {
+      "windows_form_dirty_or_busy": true,
+      "waiting_notices": true,
+      "preview_queued_until_form_and_dialog_clear": true,
+      "defer_attribute_observed": true,
+      "open_only_on_acceptance": true,
+      "text_image_previews": true
+    },
+    "resources": {
+      "index.html": "207c6b89141c2c0e1da47e2810612bf119170231ace634828db10468933caf87",
+      "manifest.webmanifest": "bde4a5af53f70b19185508b019d94ef734ef027bb9e529ed1e79780e0649558e",
+      "sw.js": "f2e099aaf942221e94aa03b5ecb1ca58b9cdc942aeddaf00f0a1cc7946a53ed1",
+      "licenses/snug.LICENSE": "a6debcd1c5f57d5a9193a6b41027cb670e8dd76bc9959c764544a383f63b6c0f",
+      "licenses/FlowTranslate.LICENSE": "eacdc2190221a0f977bedf025e6e413560317cb38b65840231a63091df204e81",
+      "licenses/lucide-preact.LICENSE": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e",
+      "licenses/preact.LICENSE": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "icons/icon_512x512.png": "d20e70ade21f7898aa66798b3fc35a1b5f7cdde3610805b631ec4d916e2aeac0",
+      "icons/icon_192x192.png": "9f7f2c5c728aaa2f0f694e0e8a1b5df4dfebb1af73ca2795a2e2d3688f116eb0",
+      "assets/logo-BmcYCyWV.png": "fdb3d27d12a540c7d55ce4123aff259abb5af6eaceff65ed9fb25b158b5190a2",
+      "assets/style-_Qi8lE8m.css": "2ff76b76ab9760006060fe65658ed5352b52c4e2b3f8243ab823d4de6c33702d",
+      "assets/index-DZiwhMWi.js": "6f168a8df90b4990e3440e4a3d4ec8d29589acffe6bb2f229ad8be627d90aae1"
+    }
+  },
+  "coreAssertions": 358,
+  "webViewStartupAssertions": 116,
+  "uiScenarios": [
+    "PASS multiline 8,493 UTF-16 units, range boundaries, queued share, cancel and restore with full context",
+    "PASS six Windows viewport sizes, tab focus, keyboard model picker and Escape",
+    "PASS Windows memory-only draft order, UTF-8 limit, empty body, invalid text, discard and undo",
+    "PASS note import, dirty state, Ctrl+S, save and return, draft cancellation, persisted Markdown and reload",
+    "PASS local-only Q&A, Return newline, no send shortcut, keyboard button activation and per-range answers",
+    "PASS screenshot replacement cancel, failed model switch, retained draft and single retry commit",
+    "PASS queued text and screenshot, model draft preserved, cancel stays in settings and save resumes once",
+    "PASS Windows local stream after 240 simulated seconds, ten-minute cap and cancellation",
+    "PASS desktop first visible reply clock, background tabs and chats, stop, retry and stream cleanup",
+    "PASS isolated Google Chrome 159.0.8154.113 with simulated Windows host"
+  ],
+  "windows": {
+    "x64": {
+      "zip": "5fb9e7c89b0b3dc598234b208c449c24fbf4041427b27e8abd5558caa5b5f103",
+      "exe": "cb0efe23bec9b265d322926a2ca9d04f1cf55f14ef5387a3ff87c3b678c5cb73",
+      "identicalIndependentBuild": true,
+      "entriesVerified": 12,
+      "packagedChrome": [
+        "PASS x64 0.6.2 包内页面、资源、CSP 和原生握手",
+        "PASS x64 设置保存失败后保留选区和截图，取消后保留原页面和工作台，模型请求为零",
+        "PASS x64 长文 8493，换行、表情与两段切换",
+        "PASS x64 选词、凭据引用、HTTP 鉴权、流式中文、完成与停止、拒绝重定向",
+        "PASS x64 原生框选样图、预览和工作台 36,864 个像素、执行前零请求和执行后单次原图交付",
+        "PASS x64 原图、Markdown、关闭保护、页面重开、密钥删除、进程中断时另存内存草稿"
+      ],
+      "chromePreview": {
+        "sourceSize": [
+          256,
+          144
+        ],
+        "renderedBounds": [
+          340,
+          204,
+          344,
+          194
+        ],
+        "interiorSamples": 25056,
+        "exactSamples": 25056,
+        "maxChannelError": 0,
+        "countsByColor": [
+          2048,
+          5688,
+          5688,
+          5688,
+          5688,
+          256
+        ]
+      }
+    },
+    "arm64": {
+      "zip": "6ed1c2918fcccdedcf5a95ff95ca07da59820971005fed0a135b3f56753727fd",
+      "exe": "69e15178ea139252fa9955118d1f29ec5a005dafe4f86dac301a7fe21f9c0815",
+      "identicalIndependentBuild": true,
+      "entriesVerified": 12,
+      "packagedChrome": [
+        "PASS arm64 0.6.2 包内页面、资源、CSP 和原生握手",
+        "PASS arm64 设置保存失败后保留选区和截图，取消后保留原页面和工作台，模型请求为零",
+        "PASS arm64 长文 8493，换行、表情与两段切换",
+        "PASS arm64 选词、凭据引用、HTTP 鉴权、流式中文、完成与停止、拒绝重定向",
+        "PASS arm64 原生框选样图、预览和工作台 36,864 个像素、执行前零请求和执行后单次原图交付",
+        "PASS arm64 原图、Markdown、关闭保护、页面重开、密钥删除、进程中断时另存内存草稿"
+      ],
+      "chromePreview": {
+        "sourceSize": [
+          256,
+          144
+        ],
+        "renderedBounds": [
+          340,
+          204,
+          344,
+          194
+        ],
+        "interiorSamples": 25056,
+        "exactSamples": 25056,
+        "maxChannelError": 0,
+        "countsByColor": [
+          2048,
+          5688,
+          5688,
+          5688,
+          5688,
+          256
+        ]
+      }
+    }
+  },
+  "desktopSha256": "a480021e0723a6ce1d817a0ae8337d7a967eab2bf17db585280b8d43fad2e6ba",
+  "macOS": {
+    "zip": "abb9a2f386cae025ae8891553315e3941b4cc9e75fb4eccee1686246bdece6a2",
+    "signature": "ad hoc",
+    "notarized": false,
+    "arm64": "PASS snug macOS bundled WKWebView, native bridge, paragraphs and offline SSE",
+    "x86_64": "PASS snug macOS bundled WKWebView, native bridge, paragraphs and offline SSE"
+  }
+}

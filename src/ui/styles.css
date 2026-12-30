@@ -180,6 +180,8 @@
   color: var(--muted);
 }
 .toe-result-message[role="alert"] svg { color: #c76863; }
+.reply-clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qa-turn > [role=status]:has(.reply-clock) { height: auto; min-height: 26px; }
 .toe-result-message p { max-width: 340px; overflow-y: auto; }
 .toe-editor footer { display: flex; align-items: center; gap: 12px; flex: 0 0 40px; margin-top: 14px; }
 .toe-editor footer .toe-primary {

@@ -3,7 +3,8 @@ import type { JSX } from 'preact'
 import { ShieldCheck, Cloud, Cpu, Info, KeyRound, Monitor, SlidersHorizontal, Unplug, Zap } from 'lucide-preact'
 import { ActionSettings } from '../actions/Manager'
 import type { MicroAction } from '../actions/types'
-import { getSettings, isNative, listModels, saveSettings, testConnection, type Draft, type Recognition, type Settings } from '../bridge'
+import { device, keyPolicy } from '../portable/device'
+import { getSettings, isMac, listModels, saveSettings, testConnection, type Draft, type Recognition, type Settings } from '../bridge'
 import { sameShortcuts } from '../shortcuts'
 import { Dialog } from './Dialog'
 import { messageFor } from './hooks'
@@ -25,6 +26,7 @@ type Props = {
   settings: Settings; onSaved: (settings: Settings) => void
   actions: MicroAction[]; onActionsChange: (actions: MicroAction[]) => void
   openModels: () => void
+  shareWaiting: boolean
 }
 type Task = Settings['provider'] | 'save' | 'test' | 'models'
 type Notice = { text: string; error?: boolean; section: PreferenceSection }
@@ -42,11 +44,11 @@ function validate(draft: Draft, discovery: boolean) {
   } else {
     if (url.protocol !== 'https:') return '云端服务需要 HTTPS 地址。'
     if (!discovery && !draft.model) return '请填写云端模型名称。'
-    if (isNative && !draft.hasKey && !draft.apiKey) return '请填写云端 API Key。'
+    if (!draft.hasKey && !draft.apiKey) return '请填写云端 API Key。'
   }
 }
 
-export default function Preferences({ section, onSectionChange, settings, onSaved, recognition, actions, onActionsChange, openModels }: Props) {
+export default function Preferences({ section, onSectionChange, settings, onSaved, recognition, actions, onActionsChange, openModels, shareWaiting }: Props) {
   const [previewTest, setPreviewTest] = useState(false)
   const [models, setModels] = useState<string[]>([])
   const [lastSaved, setLastSaved] = useState(settings)
@@ -95,7 +97,9 @@ export default function Preferences({ section, onSectionChange, settings, onSave
       const { apiKey, ...profile } = draft
       const input: Draft = { ...profile, hasKey, baseURL: draft.baseURL.trim(), model: draft.model.trim() }
       if (apiKey !== undefined || !sameEndpoint) input.apiKey = apiKey?.trim() ?? ''
-      const invalid = validate(input, action === 'models')
+      const onlyGeneral = action === 'save' && !isMac && sameEndpoint && draft.channelID === settings.channelID &&
+        draft.model === settings.model && draft.apiKey === undefined
+      const invalid = onlyGeneral ? undefined : validate(input, action === 'models')
       if (invalid) {
         onSectionChange('models')
         setNotice({ section: 'models', text: invalid, error: true })
@@ -113,7 +117,7 @@ export default function Preferences({ section, onSectionChange, settings, onSave
         setLastSaved(saved)
         setDraft(saved)
         onSaved(saved)
-        setNotice({ section, text: isNative ? '设置已保存' : '更改仅在本次预览中生效。' })
+        setNotice({ section, text: '设置已保存' })
       }
     } catch (error) {
       setNotice({ section, text: messageFor(error), error: true })
@@ -124,14 +128,19 @@ export default function Preferences({ section, onSectionChange, settings, onSave
 
   const modelField = { id: 'toe-model', value: draft.model }
   const changeModel = (e: JSX.TargetedEvent<HTMLInputElement | HTMLSelectElement>) => edit({ model: e.currentTarget.value })
-  return <form class="toe-preferences" onSubmit={e => { e.preventDefault(); void submit('save') }}>
+  const deferShare = device === 'windows' && (changed || !!task)
+  const unsaved = section === 'actions' ? '常规或模型设置有未保存的更改' : '有未保存的更改'
+  const waiting = task ? '设置操作完成后可预览分享内容。' : '已暂存分享内容，保存设置后可预览。'
+  const status = feedback?.text || (changed ? unsaved : '更改将在保存后生效。')
+  return <form class="toe-preferences" data-defer-share={deferShare ? 'true' : undefined}
+    onSubmit={e => { e.preventDefault(); void submit('save') }}>
     {previewTest && <Dialog title="测试云端连接" close={() => setPreviewTest(false)}
       confirm={() => { setPreviewTest(false); void submit('test', true) }} submit="确认发送">
       <p>将请求 {draft.baseURL} 的 {draft.model} 翻译以下测试短句，服务商可能计费。</p>
       <blockquote>Good morning.</blockquote>
     </Dialog>}
     <nav aria-label="设置分类" class="toe-settings-nav">
-      {Object.entries(sections).map(([id, { title, icon: Icon }]) =>
+      {Object.entries(sections).filter(([id]) => isMac || id !== 'access').map(([id, { title, icon: Icon }]) =>
         <button key={id} type="button" data-section={id} aria-current={section === id ? 'page' : undefined}
           onClick={() => onSectionChange(id as PreferenceSection)}><Icon size={17} />{title}</button>)}
     </nav>
@@ -147,7 +156,7 @@ export default function Preferences({ section, onSectionChange, settings, onSave
             <button type="button" aria-pressed={!local} onClick={() => submit('cloud')}><Cloud size={16} />云端 API</button>
           </div>
           <p class="toe-help">{local ? '请先启动本机模型服务。连接失败不会自动切换至云端。'
-            : '发送前会展示内容。API Key 保存在本机钥匙串中。'}
+            : '发送前会展示内容。' + (isMac ? 'API Key 保存在本机钥匙串中。' : keyPolicy)}
             <button class="toe-link" type="button" onClick={openModels}>管理全部渠道</button></p>
           <label class="toe-field">服务预设
             <select value={presets.find(item => item.url === draft.baseURL)?.url ?? ''} onChange={e => {
@@ -173,10 +182,10 @@ export default function Preferences({ section, onSectionChange, settings, onSave
           <div class="toe-field">
             <div class="toe-model-line">
               <label for="toe-model">模型名称</label>
-              {isNative && <button type="button" class="toe-link"
+              <button type="button" class="toe-link"
                 onClick={() => models.length ? setModels([]) : submit('models')}>
                 {task === 'models' && <Spinner />}{models.length ? '手动填写' : local ? '读取本地模型' : '读取云端模型'}
-              </button>}
+              </button>
             </div>
             {models.length ? <select {...modelField} onChange={changeModel}>
               <option value="">{local ? '自动选择第一个可用模型' : '请选择模型'}</option>
@@ -189,9 +198,9 @@ export default function Preferences({ section, onSectionChange, settings, onSave
             <label for="toe-api-key">API Key{local && '（可选）'}</label>
             <div class="toe-key">
               <KeyRound size={15} />
-              <input id="toe-api-key" disabled={!isNative} type="password" autocomplete="new-password" spellcheck={false}
+              <input id="toe-api-key" type="password" autocomplete="new-password" spellcheck={false}
                 value={draft.apiKey ?? ''} onInput={e => edit({ apiKey: e.currentTarget.value || undefined })}
-                placeholder={!isNative ? '仅桌面版可填写' : hasKey ? '已保存，输入新密钥可替换' : '输入密钥'} />
+                placeholder={hasKey ? '已设置，输入新密钥可替换' : '输入密钥'} />
             </div>
             {local && sameEndpoint && lastSaved.hasKey &&
               <button type="button" class="toe-link" onClick={() => edit({ apiKey: hasKey ? '' : undefined })}>
@@ -203,9 +212,9 @@ export default function Preferences({ section, onSectionChange, settings, onSave
     </div>
     {(editable || changed || task) && <footer class="toe-actions">
       <div class={feedback?.error ? 'toe-danger' : ''} role="status">
-        {feedback?.text || (changed ? (section === 'actions' ? '常规或模型设置有未保存的更改' : '有未保存的更改') : '更改将在保存后生效。')}
+        {shareWaiting && deferShare && !feedback?.error ? waiting : status}
       </div>
-      {section === 'models' && <button type="button" class="toe-outlined" disabled={!!task || !isNative} onClick={() => submit('test')}>
+      {section === 'models' && <button type="button" class="toe-outlined" disabled={!!task} onClick={() => submit('test')}>
         {task === 'test' ? <Spinner /> : <Unplug size={15} />}测试连接
       </button>}
       <button type="submit" disabled={!!task} class="toe-primary">{task === 'save' && <Spinner />}保存设置</button>

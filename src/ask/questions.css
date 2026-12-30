@@ -106,7 +106,7 @@
 .qa-turn > [role=status] { margin-top: 3px; color: var(--muted); font-size: 13px; height: 26px; }
 .qa-error { color: #aa2f41; font-size: 13px; flex-wrap: wrap; max-height: 20vh; overflow: auto; margin-bottom: 10px; }
 .qa-error p { flex-basis: 100%; }
-.qa-interrupted { color: var(--muted); font-size: 13px; margin: 0 4px 10px; }
+.qa-interrupted { color: var(--muted); font-size: 13px; margin: 0 4px 10px; flex-wrap: wrap; overflow-wrap: anywhere; }
 .qa-page .qa-composer {
   position: relative; width: 100%;
   padding: 16px 13px 12px;
@@ -144,6 +144,18 @@
   .qa-thread-head { flex-basis: 44px; }
   .qa-main .qa[data-started=true] .qa-composer { padding-block: 12px 9px; }
   .qa-main .qa[data-started=true] .qa-composer footer { margin-top: 6px; }
+}
+@media (max-width: 720px) {
+  .qa-workspace .qa-sidebar { flex-basis: 100%; padding: 8px 12px; border: none; }
+  .qa-workspace .qa-thread-head { padding-inline: 10px; }
+  .qa-sidebar .qa-new, .qa-sidebar .qa-threads button, .qa-sidebar .qa-search { height: 42px; font-size: 15px; }
+  .qa-sidebar .qa-search input { font-size: 16px; }
+  .qa-workspace .qa-thread-head .toe-icon, .qa-sidebar .toe-icon { width: 40px; height: 40px; }
+  .qa-main .qa { padding: 0 13px 12px; }
+  .qa-main .qa-prompts { gap: 6px; margin-bottom: 16px; }
+  .qa-main .qa-meta > span { display: none; }
+  .qa-main .qa-composer footer { flex-wrap: wrap; }
+  .qa-main .qa-composer .qa-meta { max-width: calc(100% - 42px); }
 }
 .qa-panel .qa { padding: 13px 18px; }
 .qa-panel .qa-meta { padding: 9px 4px 0; justify-content: space-between; }

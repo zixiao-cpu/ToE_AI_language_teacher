@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import { Bookmark, Check, FolderPlus } from 'lucide-preact'
-import { closePanel, vault, type Clip } from '../bridge'
+import { closePanel, isMac, vault, type Clip } from '../bridge'
 import { useList, useFeedback, useTask } from '../ui/hooks'
 import { Dialog } from '../ui/Dialog'
 
@@ -26,7 +26,7 @@ function ClipForm({ clip, done, close }: { clip: Clip; done: (folder: string) =>
     {!!folders.length && <label>存入箱子<select disabled={busy} value={folder?.id} onChange={e => select(e.currentTarget.value)}>
       {folders.map(f => <option value={f.id} key={f.id}>{f.name}</option>)}
     </select></label>}
-    <button class="toe-link" disabled={busy} onClick={connect}><FolderPlus size={15} />选择或新建文件夹</button>
+    <button class="toe-link" disabled={busy} onClick={connect}><FolderPlus size={15} />{isMac ? '选择或新建文件夹' : '新建箱子'}</button>
     <label>标签<input value={tags} disabled={busy} placeholder="用逗号分隔，可留空" onInput={e => setTags(e.currentTarget.value)} /></label>
     {(error || loadError) && <p role="alert">{error || loadError}</p>}
   </Dialog>

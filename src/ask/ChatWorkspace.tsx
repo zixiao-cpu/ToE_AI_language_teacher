@@ -12,6 +12,7 @@ type Props = {
   entry?: ChatEntry; active: boolean; settings: Settings; localSettings?: Settings
   actions: MicroAction[]; openModels: OpenModels
 }
+const narrowWindow = '(max-width: 720px)'
 
 function createThread(id: number, entry?: ChatEntry): Thread {
   return { id, source: '', actionID: 'ask', localOnly: false, preview: '', busy: false, started: false, ...entry }
@@ -25,7 +26,12 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
   const counter = useRef(0)
   const [threads, setThreads] = useState<Thread[]>([createThread(0)])
   const [selected, select] = useState(0)
-  const [collapsed, collapse] = useState(false)
+  const [narrow, setNarrow] = useState(() => matchMedia(narrowWindow).matches)
+  const [folded, fold] = useState(false)
+  const [browsing, browse] = useState(false)
+  const collapsed = narrow ? !browsing : folded
+  const showChat = !narrow || !browsing
+  const collapse = (next: boolean) => narrow ? browse(!next) : fold(next)
   const [query, setQuery] = useState('')
   const [modal, setModal] = useState<'rename' | 'delete'>()
   const [name, setName] = useState('')
@@ -36,6 +42,7 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
   function open(next?: ChatEntry) {
     setQuery('')
     setModal(undefined)
+    browse(false)
     const blank = !next && threads.find(empty)
     if (blank) {
       if (blank.id === selected) document.querySelector<HTMLTextAreaElement>('.qa-workspace .qa-composer textarea')?.focus()
@@ -47,6 +54,12 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
     select(thread.id)
   }
   useLayoutEffect(() => { if (entry) open(entry) }, [entry])
+  useLayoutEffect(() => {
+    const media = matchMedia(narrowWindow)
+    const resize = () => { setNarrow(media.matches); browse(false) }
+    media.addEventListener('change', resize)
+    return () => media.removeEventListener('change', resize)
+  }, [])
 
   function update(id: number, change: Partial<Thread>) {
     setThreads(list => {
@@ -74,7 +87,7 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
     {!collapsed && <aside aria-label="会话列表" class="qa-sidebar">
       <header>
         <button class="qa-new" onClick={() => open()}><SquarePen size={16} />新对话</button>
-        <IconButton label="收起侧栏" icon={PanelLeftClose} onClick={() => collapse(true)} />
+        <IconButton label="收起侧栏" data-mobile-back={narrow ? '' : undefined} icon={PanelLeftClose} onClick={() => collapse(true)} />
       </header>
       <label class="qa-search"><Search size={14} />
         <input type="search" placeholder="搜索对话标题" aria-label="搜索对话" value={query} onInput={e => setQuery(e.currentTarget.value)} />
@@ -82,7 +95,7 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
       <h2>最近对话</h2>
       <div class="qa-threads">
         {recent.map(thread => <button key={thread.id} aria-current={thread.id === selected ? 'page' : undefined}
-          title={title(thread)} onClick={() => select(thread.id)}>
+          title={title(thread)} onClick={() => { select(thread.id); browse(false) }}>
           <span>{title(thread)}</span>
           {thread.busy ? <Spinner /> : !thread.started && <small>草稿</small>}
         </button>)}
@@ -90,7 +103,7 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
       </div>
       <footer><History size={14} />退出应用后清除对话</footer>
     </aside>}
-    <div class="qa-main">
+    <div class="qa-main" hidden={!showChat}>
       <header class="qa-thread-head">
         {collapsed && <>
           <IconButton label="展开侧栏" icon={PanelLeftOpen} onClick={() => collapse(false)} />
@@ -106,7 +119,8 @@ export default function ChatWorkspace({ active, entry, settings, localSettings, 
         </>}
       </header>
       {threads.map(thread => <Questions key={thread.id} selected={selected === thread.id}
-        active={active && selected === thread.id} initialSource={thread.source} localOnly={thread.localOnly}
+        active={active && showChat && selected === thread.id} initialSource={thread.source} localOnly={thread.localOnly}
+        actions={actions}
         settings={thread.localOnly ? localSettings! : settings} openModels={openModels}
         actionID={thread.actionID === 'ask' && !enabled ? 'directQuestion' : thread.actionID}
         onSummary={summary => update(thread.id, summary)} />)}
